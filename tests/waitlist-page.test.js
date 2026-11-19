@@ -40,6 +40,7 @@ const QUESTIONS = [
   ['Does the free account or a free trial count?', "No. Founding status starts with your first paid subscription. A first payment that is refunded or reversed doesn't count."],
   ['Can I give my place to someone else?', "No. Founding places are personal and can't be transferred or exchanged for anything. Claiming a place needs a verified phone number — one place per number."],
   ['Does the 30% combine with other discounts?', 'No. If another percentage discount applies, you get whichever saves you more.'],
+  ['How does the queue work?', "Your place is your sign-up order, and friends who join with your link move you up, up to a limit. The first 500 at invite time can claim a founding place by subscribing. A referral counts only when the friend's address is new."],
   ['What if I cancel?', 'You have 90 days after your last paid period ends to subscribe again and keep everything. After that, the place passes to the next member in line.'],
 ];
 const META_DESCRIPTION = '500 founding places. 30% off subscription payments while you stay subscribed, 25% more plan Credits, early access to new features and priority support.';

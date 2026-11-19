@@ -11,11 +11,17 @@ import { test, afterEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { DatabaseSync } from 'node:sqlite';
+import { onRequestGet as onRequestR } from '../functions/r/[code].js';
+import { importSql } from '../tools/kv-to-d1.mjs';
+import { refCode } from '../functions/_lib/waitlist-core.js';
 import { onRequestPost, onRequestGet } from '../functions/api/waitlist.js';
 import {
   waitlistForm, waitlistResultPage, waitlistResultMeta, WAITLIST_RESULT_KINDS, CONSENT_TEXT, WAITLIST_CAP, THANKS_MESSAGE,
 } from '../site/lib/waitlist-form.js';
-import { placesText, messageFor, placesUpdater } from '../site/assets/js/waitlist.js';
+import {
+  placesText, messageFor, placesUpdater, THANKS, positionTitle, shareUrl, refFromSearch, saneLink, thanksView,
+} from '../site/assets/js/waitlist.js';
 import { WAITLIST_PLACES } from '../site/lib/founding.js';
 import { escHtml } from '../site/lib/esc.js';
 import siteConfig from '../site/config.js';
@@ -37,75 +43,63 @@ const MSG = {
   down: 'The waitlist is temporarily unavailable.',
 };
 const sha = (s) => createHash('sha256').update(s, 'utf8').digest('hex');
-const keyOf = (email) => `e:${sha(email.trim().toLowerCase())}`;
+const linkOf = async (email) => `${ORIGIN}/r/${await refCode(SECRET, email.trim().toLowerCase())}`;
 const ch = (code) => String.fromCharCode(code);
 
 // ─── fakes ──────────────────────────────────────────────────────────────────────────────────────
 
-class FakeKV {
+const PLACES_SQL = 'SELECT COUNT(*) AS n FROM joins';
+
+// A real SQLite (node:sqlite) behind the slice of the D1 API the Function uses: prepare().bind().first()/run().
+// Failures are injected per statement; `clock`/`opCost` model D1 latency.
+class FakeD1 {
   constructor() {
-    this.store = new Map();
-    this.ops = [];
-    this.failGet = null;   // (key) => boolean
-    this.failPut = null;   // (key) => boolean
-    this.failList = false;
-    this.putError = 'KV put() limit exceeded for the day.';
-    this.pageSize = 1000;  // KV may return fewer keys than `limit`; tests shrink this to force pages
-    this.clock = null;     // a fake clock the ops advance, to model KV latency
+    this.db = new DatabaseSync(':memory:');
+    this.db.exec(readFileSync(new URL('../d1/0001_joins.sql', import.meta.url), 'utf8'));
+    this.reads = 0;
+    this.placesQueries = 0;
+    this.runs = 0;
+    this.failRead = null;   // (sql) => boolean
+    this.failWrite = null;  // (sql) => boolean
+    this.writeError = 'D1_ERROR: D1 write limit exceeded for the day.';
+    this.clock = null;
     this.opCost = 0;
-    // Real KV allows one write per second per key: a second put to a key already written in this
-    // "second" fails with 429. Off unless a test turns it on.
-    this.sameKeyLimit = false;
-    this.written = new Set();
-    // A barrier: the first `holdGets` gets wait for each other, so racing joins both read "absent".
-    this.holdGets = 0;
-    this.waiting = [];
   }
 
-  tick() { if (this.clock) this.clock.now += this.opCost; }
-
-  async get(key) {
-    this.ops.push(['get', key]);
-    this.tick();
-    if (this.holdGets > 0) {
-      const absent = !this.store.has(key);
-      await new Promise((resolve) => {
-        this.waiting.push(resolve);
-        if (this.waiting.length >= this.holdGets) { this.holdGets = 0; this.waiting.splice(0).forEach((r) => r()); }
-      });
-      if (absent) return null; // both racers read before either wrote
-    }
-    if (this.failGet && this.failGet(key)) throw new Error('KV GET failed: 500 Internal Server Error');
-    return this.store.has(key) ? this.store.get(key) : null;
+  prepare(sql) {
+    const tick = () => { if (this.clock) this.clock.now += this.opCost; };
+    return {
+      bind: (...args) => ({
+        first: async () => {
+          this.reads += 1; tick();
+          if (sql === PLACES_SQL) this.placesQueries += 1;
+          if (this.failRead && this.failRead(sql)) throw new Error('D1_ERROR: read failed');
+          return this.db.prepare(sql).get(...args) ?? null;
+        },
+        run: async () => {
+          this.runs += 1; tick();
+          if (this.failWrite && this.failWrite(sql)) throw new Error(this.writeError);
+          return { meta: { changes: Number(this.db.prepare(sql).run(...args).changes) } };
+        },
+      }),
+      first: async () => this.prepare(sql).bind().first(),
+    };
   }
 
-  async put(key, value, opts) {
-    this.ops.push(['put', key, opts]);
-    this.tick();
-    if (this.sameKeyLimit && this.written.has(key)) {
-      throw new Error('KV PUT failed: 429 Too Many Requests');
-    }
-    this.written.add(key);
-    if (this.failPut && this.failPut(key)) throw new Error(this.putError);
-    if (typeof value !== 'string') throw new TypeError('fake KV stores strings only');
-    this.store.set(key, value);
+  count() { return this.db.prepare('SELECT COUNT(*) AS n FROM joins').get().n; }
+  row(email) { return this.db.prepare('SELECT * FROM joins WHERE email_hash = ?').get(sha(email.trim().toLowerCase())) ?? null; }
+  has(email) { return this.row(email) !== null; }
+  all() { return this.db.prepare('SELECT * FROM joins ORDER BY id').all(); }
+  add(email, { ts = '2026-10-07T00:00:00.000Z', referrals = 0 } = {}) {
+    const code = sha(`code:${email}`).slice(0, 10);
+    this.db.prepare('INSERT OR IGNORE INTO joins (email_hash, email, ts, ref_code, referrals) VALUES (?, ?, ?, ?, ?)')
+      .run(sha(email.toLowerCase()), email, ts, code, referrals);
+    return code;
   }
-
-  async list({ prefix = '', limit = 1000, cursor } = {}) {
-    this.ops.push(['list', prefix, limit, cursor]);
-    this.tick();
-    if (this.failList) throw new Error('KV list failed');
-    const names = [...this.store.keys()].filter((k) => k.startsWith(prefix)).sort();
-    const start = cursor ? Number(cursor) : 0;
-    const n = Math.min(limit, this.pageSize);
-    const keys = names.slice(start, start + n).map((name) => ({ name }));
-    const end = start + keys.length;
-    return end >= names.length ? { keys, list_complete: true } : { keys, list_complete: false, cursor: String(end) };
-  }
-
-  puts() { return this.ops.filter((o) => o[0] === 'put'); }
-  count(op) { return this.ops.filter((o) => o[0] === op).length; }
+  seed(n) { for (let i = 0; i < n; i += 1) this.add(`seed${i}@example.com`); }
+  writes() { return this.runs; }
 }
+
 
 // A caches.default stand-in honouring Cache-Control max-age against Date.now().
 class FakeCache {
@@ -144,7 +138,7 @@ class FakeCache {
   }
 
   rateBuckets() { return [...this.entries.keys()].filter((k) => k.includes('/__waitlist/rl/')); }
-  flag() { return this.entries.get(`${ORIGIN}/__waitlist/kv-down`); }
+  flag() { return this.entries.get(`${ORIGIN}/__waitlist/store-down`); }
 }
 
 function installCache() {
@@ -157,8 +151,8 @@ afterEach(() => {
   mock.timers.reset();
 });
 
-function env(kv = new FakeKV(), extra = {}) {
-  return { WAITLIST: kv, WAITLIST_SECRET: SECRET, WAITLIST_HOST: HOST, ...extra };
+function env(d1 = new FakeD1(), extra = {}) {
+  return { DB: d1, WAITLIST_SECRET: SECRET, WAITLIST_HOST: HOST, ...extra };
 }
 
 /** A fake clock whose sleep advances it instantly; `slept` records every floor wait. */
@@ -228,71 +222,68 @@ async function assertJson(res, status, message) {
   return j;
 }
 
-function seed(kv, n) {
-  for (let i = 0; i < n; i += 1) kv.store.set(`e:${sha(`seed${i}@example.com`)}`, JSON.stringify({ email: `seed${i}@example.com`, ts: '2026-10-07T00:00:00.000Z' }));
-}
-
 // ─── POST: success and storage ──────────────────────────────────────────────────────────────────
 
-test('a new address is stored as exactly {email, ts} under a hashed key: one KV write, no counter', async () => {
-  const kv = new FakeKV();
+test('a new address is stored as one row: hashed key, address as typed, sign-up order, a derived ref_code', async () => {
+  const d1 = new FakeD1();
   const before = Date.now();
-  const res = await post(env(kv));
-  assert.deepEqual(await assertJson(res, 200, SUCCESS.message), SUCCESS);
+  const res = await post(env(d1));
+  const j = await assertJson(res, 200, SUCCESS.message);
+  assert.deepEqual(j, { ...SUCCESS, link: await linkOf('ada@example.com') });
 
-  const key = keyOf('ada@example.com');
-  assert.deepEqual([...kv.store.keys()], [key]);
-  assert.equal(kv.puts().length, 1, 'exactly one KV write per new sign-up');
-  const value = JSON.parse(kv.store.get(key));
-  assert.deepEqual(Object.keys(value).sort(), ['email', 'ts']);
-  assert.equal(value.email, 'ada@example.com');
-  assert.match(value.ts, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/);
-  assert.ok(Date.parse(value.ts) >= before - 1000 && Date.parse(value.ts) <= Date.now() + 1000);
+  const rows = d1.all();
+  assert.equal(rows.length, 1);
+  assert.equal(d1.writes(), 1, 'exactly one write per new sign-up');
+  const r = rows[0];
+  assert.deepEqual([r.id, r.email_hash, r.email, r.referred_by, r.referrals], [1, sha('ada@example.com'), 'ada@example.com', null, 0]);
+  assert.equal(r.ref_code, (await linkOf('ada@example.com')).split('/r/')[1]);
+  assert.match(r.ref_code, /^[0-9a-f]{10}$/);
+  assert.match(r.ts, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/);
+  assert.ok(Date.parse(r.ts) >= before - 1000 && Date.parse(r.ts) <= Date.now() + 1000);
 });
 
 test('the key is the sha256 of the fully lower-cased address; the address is stored as typed (trimmed)', async () => {
-  const kv = new FakeKV();
-  await post(env(kv), { fields: { email: '  Ada.Obi@Example.COM  ' } });
-  assert.deepEqual([...kv.store.keys()], [`e:${sha('ada.obi@example.com')}`]);
-  assert.equal(JSON.parse(kv.store.get(keyOf('ada.obi@example.com'))).email, 'Ada.Obi@Example.COM');
+  const d1 = new FakeD1();
+  await post(env(d1), { fields: { email: '  Ada.Obi@Example.COM  ' } });
+  assert.equal(d1.row('ada.obi@example.com').email, 'Ada.Obi@Example.COM');
 
-  // A@x.com then a@x.com: one key, and the second is treated as existing (no write)
-  const kv2 = new FakeKV();
-  await post(env(kv2), { fields: { email: 'A@x.com' } });
-  const writes = kv2.puts().length;
-  await post(env(kv2), { fields: { email: 'a@x.com' } });
-  assert.equal(kv2.puts().length, writes);
-  assert.deepEqual([...kv2.store.keys()], [`e:${sha('a@x.com')}`]);
-  assert.equal(JSON.parse(kv2.store.get(`e:${sha('a@x.com')}`)).email, 'A@x.com');
+  // A@x.com then a@x.com: one row, and the second is treated as existing (no write)
+  const d12 = new FakeD1();
+  await post(env(d12), { fields: { email: 'A@x.com' } });
+  const writes = d12.writes();
+  await post(env(d12), { fields: { email: 'a@x.com' } });
+  assert.equal(d12.writes(), writes);
+  assert.equal(d12.count(), 1);
+  assert.equal(d12.row('a@x.com').email, 'A@x.com');
 });
 
 test('JSON bodies are accepted as well as form posts', async () => {
-  const kv = new FakeKV();
-  const res = await post(env(kv), {
+  const d1 = new FakeD1();
+  const res = await post(env(d1), {
     body: JSON.stringify({ email: 'json@example.com', adult: 'yes', bg_ref: '' }),
     headers: { 'Content-Type': 'application/json' },
   });
   await assertJson(res, 200, SUCCESS.message);
-  assert.ok(kv.store.has(keyOf('json@example.com')));
+  assert.ok(d1.has('json@example.com'));
 });
 
 // ─── test 10: enumeration ───────────────────────────────────────────────────────────────────────
 
 test('ENUMERATION: a new and an existing address get identical status, headers and body (JSON)', async () => {
-  const kv = new FakeKV();
-  const first = await snap(await post(env(kv)));
-  const putsAfterFirst = kv.puts().length;
-  const second = await snap(await post(env(kv)));
+  const d1 = new FakeD1();
+  const first = await snap(await post(env(d1)));
+  const putsAfterFirst = d1.writes();
+  const second = await snap(await post(env(d1)));
   assert.deepEqual(second, first);
   assert.equal(first.status, 200);
-  assert.deepEqual(JSON.parse(first.body), SUCCESS);
-  assert.equal(kv.puts().length, putsAfterFirst, 'an existing address writes nothing');
+  assert.deepEqual(JSON.parse(first.body), { ...SUCCESS, link: await linkOf('ada@example.com') });
+  assert.equal(d1.writes(), putsAfterFirst, 'an existing address writes nothing');
 });
 
 test('ENUMERATION: a new and an existing address get identical 303s on the no-JS path', async () => {
-  const kv = new FakeKV();
-  const first = await snap(await post(env(kv), { js: false }));
-  const second = await snap(await post(env(kv), { js: false }));
+  const d1 = new FakeD1();
+  const first = await snap(await post(env(d1), { js: false }));
+  const second = await snap(await post(env(d1), { js: false }));
   assert.deepEqual(second, first);
   assert.equal(first.status, 303);
   assert.ok(first.headers.some(([k, v]) => k === 'location' && v === '/waitlist/thanks/'));
@@ -301,87 +292,87 @@ test('ENUMERATION: a new and an existing address get identical 303s on the no-JS
 test('ENUMERATION (C1): once a KV write fails, new and existing addresses get identical 503s', async () => {
   mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-10-07T21:30:00Z') });
   const cache = installCache();
-  const kv = new FakeKV();
-  await post(env(kv), { fields: { email: 'existing@example.com' }, ip: '192.0.2.10' });
-  assert.ok(kv.store.has(keyOf('existing@example.com')));
+  const d1 = new FakeD1();
+  await post(env(d1), { fields: { email: 'existing@example.com' }, ip: '192.0.2.10' });
+  assert.ok(d1.has('existing@example.com'));
 
-  kv.failPut = () => true; // the daily write limit is exhausted
-  const fresh = await snap(await post(env(kv), { fields: { email: 'new1@example.com' }, ip: '192.0.2.11' }));
+  d1.failWrite = () => true; // the daily write limit is exhausted
+  const fresh = await snap(await post(env(d1), { fields: { email: 'new1@example.com' }, ip: '192.0.2.11' }));
   assert.equal(fresh.status, 503);
   assert.deepEqual(JSON.parse(fresh.body), { ok: false, message: MSG.down });
 
-  const gets = kv.count('get');
-  const existing = await snap(await post(env(kv), { fields: { email: 'existing@example.com' }, ip: '192.0.2.12' }));
-  const fresh2 = await snap(await post(env(kv), { fields: { email: 'new2@example.com' }, ip: '192.0.2.13' }));
+  const gets = d1.count('get');
+  const existing = await snap(await post(env(d1), { fields: { email: 'existing@example.com' }, ip: '192.0.2.12' }));
+  const fresh2 = await snap(await post(env(d1), { fields: { email: 'new2@example.com' }, ip: '192.0.2.13' }));
   assert.deepEqual(existing, fresh);
   assert.deepEqual(fresh2, fresh);
-  assert.equal(kv.count('get'), gets, 'the kv-down flag is checked BEFORE the record is read');
+  assert.equal(d1.count('get'), gets, 'the store-down flag is checked BEFORE the record is read');
 
   // a limit error holds the flag until the next 00:00 UTC (2h30m away)
   assert.equal(cache.flag().maxAge, 2.5 * 3600);
   // no-JS: identical 303s too
-  const a = await snap(await post(env(kv), { js: false, fields: { email: 'existing@example.com' }, ip: '192.0.2.14' }));
-  const b = await snap(await post(env(kv), { js: false, fields: { email: 'new3@example.com' }, ip: '192.0.2.15' }));
+  const a = await snap(await post(env(d1), { js: false, fields: { email: 'existing@example.com' }, ip: '192.0.2.14' }));
+  const b = await snap(await post(env(d1), { js: false, fields: { email: 'new3@example.com' }, ip: '192.0.2.15' }));
   assert.deepEqual(a, b);
   assert.equal(a.status, 303);
   assert.ok(a.headers.some(([k, v]) => k === 'location' && v === '/waitlist/unavailable/'));
 });
 
-test('C1: a non-limit write error holds the kv-down flag for 60 s, then joins resume', async () => {
+test('C1: a non-limit write error holds the store-down flag for 60 s, then joins resume', async () => {
   mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-10-07T10:00:00Z') });
   const cache = installCache();
-  const kv = new FakeKV();
-  kv.store.set(keyOf('existing@example.com'), JSON.stringify({ email: 'existing@example.com', ts: 'x' }));
-  kv.putError = 'KV PUT failed: 500 Internal Server Error';
-  kv.failPut = () => true;
-  assert.equal((await post(env(kv), { fields: { email: 'new@example.com' } })).status, 503);
+  const d1 = new FakeD1();
+  d1.add('existing@example.com');
+  d1.writeError = 'D1_ERROR: 500 Internal Server Error';
+  d1.failWrite = () => true;
+  assert.equal((await post(env(d1), { fields: { email: 'new@example.com' } })).status, 503);
   assert.equal(cache.flag().maxAge, 60);
-  assert.equal((await post(env(kv), { fields: { email: 'existing@example.com' } })).status, 503);
-  kv.failPut = null;
+  assert.equal((await post(env(d1), { fields: { email: 'existing@example.com' } })).status, 503);
+  d1.failWrite = null;
   mock.timers.tick(61 * 1000);
-  assert.equal((await post(env(kv), { fields: { email: 'existing@example.com' } })).status, 200);
+  assert.equal((await post(env(d1), { fields: { email: 'existing@example.com' } })).status, 200);
 });
 
 test('honeypot (bg_ref): a filled field gets the normal success and stores nothing', async () => {
-  const real = await snap(await post(env(new FakeKV()), { fields: { email: 'real@example.com' } }));
-  const kv = new FakeKV();
-  const bot = await snap(await post(env(kv), { fields: { email: 'bot@example.com', bg_ref: 'http://spam.example' } }));
+  const real = await snap(await post(env(new FakeD1()), { fields: { email: 'bot@example.com' } }));
+  const d1 = new FakeD1();
+  const bot = await snap(await post(env(d1), { fields: { email: 'bot@example.com', bg_ref: 'http://spam.example' } }));
   assert.deepEqual(bot, real);
-  assert.equal(kv.puts().length, 0);
-  assert.equal(kv.store.size, 0);
-  const kv2 = new FakeKV();
-  const r = await post(env(kv2), { js: false, fields: { bg_ref: 'x' } });
+  assert.equal(d1.writes(), 0);
+  assert.equal(d1.count(), 0);
+  const d12 = new FakeD1();
+  const r = await post(env(d12), { js: false, fields: { bg_ref: 'x' } });
   assert.equal(r.status, 303);
   assert.equal(r.headers.get('Location'), '/waitlist/thanks/');
-  assert.equal(kv2.store.size, 0);
+  assert.equal(d12.count(), 0);
 });
 
 // ─── I1: minimum response time ──────────────────────────────────────────────────────────────────
 
 test('TIMING (I1): success and 503 outcomes on the join path all take at least 1000 ms', async () => {
-  // KV latency is modelled at 120 ms per op: an existing address costs one read, a new one a read
+  // D1 latency is modelled at 120 ms per op: an existing address costs one read, a new one two reads
   // and a write. Without the floor the two would differ by 120 ms.
   const outcomes = {};
   const timed = async (label, setup, opts) => {
     const clock = fakeTiming();
-    const kv = new FakeKV();
-    kv.clock = clock;
-    kv.opCost = 120;
-    setup(kv);
-    const res = await post(env(kv), { ...opts, clock });
+    const d1 = new FakeD1();
+    d1.clock = clock;
+    d1.opCost = 120;
+    setup(d1);
+    const res = await post(env(d1), { ...opts, clock });
     outcomes[label] = { status: res.status, end: clock.now, slept: clock.slept };
   };
   await timed('new', () => {});
-  await timed('existing', (kv) => kv.store.set(keyOf('ada@example.com'), '{"email":"ada@example.com","ts":"x"}'));
+  await timed('existing', (d1) => d1.add('ada@example.com'));
   await timed('honeypot', () => {}, { fields: { bg_ref: 'x' } });
-  await timed('put-503', (kv) => { kv.failPut = () => true; });
-  await timed('get-503', (kv) => { kv.failGet = () => true; });
+  await timed('put-503', (d1) => { d1.failWrite = () => true; });
+  await timed('get-503', (d1) => { d1.failRead = () => true; });
   for (const [label, o] of Object.entries(outcomes)) {
     assert.ok([200, 503].includes(o.status), label);
     assert.equal(o.end, FLOOR_MS, `${label} ends at the floor (slept ${o.slept})`);
     assert.equal(o.slept.length, 1, `${label} slept once`);
   }
-  assert.equal(outcomes.new.slept[0], FLOOR_MS - 240);
+  assert.equal(outcomes.new.slept[0], FLOOR_MS - 360);
   assert.equal(outcomes.existing.slept[0], FLOOR_MS - 120);
 
   // unconfigured 503 is floored too; an outcome already past the floor does not sleep
@@ -389,7 +380,7 @@ test('TIMING (I1): success and 503 outcomes on the join path all take at least 1
   assert.equal((await post({}, { clock: c1 })).status, 503);
   assert.equal(c1.now, FLOOR_MS);
   const c2 = fakeTiming();
-  const slow = new FakeKV();
+  const slow = new FakeD1();
   slow.clock = c2;
   slow.opCost = 500;
   assert.equal((await post(env(slow), { clock: c2 })).status, 200);
@@ -407,12 +398,12 @@ test('TIMING (I1): the real default sleep is used when no clock is injected', as
 
 test('missing or wrong 18+ confirmation → 400, nothing stored', async () => {
   for (const adult of [undefined, '', 'no', 'YES ', 'on', 'true']) {
-    const kv = new FakeKV();
+    const d1 = new FakeD1();
     const fields = { email: 'ada@example.com', bg_ref: '' };
     if (adult !== undefined) fields.adult = adult;
-    const res = await post(env(kv), { body: new URLSearchParams(fields) });
+    const res = await post(env(d1), { body: new URLSearchParams(fields) });
     await assertJson(res, 400, MSG.adult);
-    assert.equal(kv.store.size, 0, `adult=${JSON.stringify(adult)}`);
+    assert.equal(d1.count(), 0, `adult=${JSON.stringify(adult)}`);
   }
 });
 
@@ -432,27 +423,27 @@ test('malformed, formula-leading and non-ASCII addresses → 400, nothing stored
   ];
   assert.equal(bad.at(-1).length, 255);
   for (const email of bad) {
-    const kv = new FakeKV();
-    const res = await post(env(kv), { fields: { email } });
+    const d1 = new FakeD1();
+    const res = await post(env(d1), { fields: { email } });
     await assertJson(res, 400, MSG.email);
-    assert.equal(kv.store.size, 0, `stored ${JSON.stringify(email)}`);
+    assert.equal(d1.count(), 0, `stored ${JSON.stringify(email)}`);
   }
   // premise: valid shapes, including the 254-char boundary, are accepted
   for (const email of [`${'a'.repeat(242)}@example.com`, 'ada+wl@example.com.ng', "o'brien@mail.example.org",
     'a.b_c-d@sub-1.example.io', 'x=y@example.com']) {
-    const kv = new FakeKV();
-    await assertJson(await post(env(kv), { fields: { email } }), 200, SUCCESS.message);
-    assert.equal(kv.store.size, 1, email);
+    const d1 = new FakeD1();
+    await assertJson(await post(env(d1), { fields: { email } }), 200, SUCCESS.message);
+    assert.equal(d1.count(), 1, email);
   }
 });
 
 test('a JSON body with non-string fields or a non-object body → 400, nothing stored', async () => {
   for (const body of ['{"email":["a@example.com"],"adult":"yes"}', '{"email":"a@example.com","adult":true}', '[]', 'null', '{bad']) {
-    const kv = new FakeKV();
-    const res = await post(env(kv), { body, headers: { 'Content-Type': 'application/json' } });
+    const d1 = new FakeD1();
+    const res = await post(env(d1), { body, headers: { 'Content-Type': 'application/json' } });
     assert.equal(res.status, 400, body);
     assertHardened(res);
-    assert.equal(kv.store.size, 0);
+    assert.equal(d1.count(), 0);
   }
 });
 
@@ -461,14 +452,14 @@ test('a 3 KB body → 413 whether or not Content-Length declares it; 2048 bytes 
     const base = new URLSearchParams({ email: 'ada@example.com', adult: 'yes', bg_ref: '', pad: '' }).toString();
     return base + 'x'.repeat(n - base.length);
   };
-  const kv = new FakeKV();
-  let res = await post(env(kv), { body: pad(3072), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+  const d1 = new FakeD1();
+  let res = await post(env(d1), { body: pad(3072), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
   assert.equal(res.status, 413);
   assertHardened(res);
-  res = await post(env(kv), { body: pad(3072), headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Content-Length': '3072' } });
+  res = await post(env(d1), { body: pad(3072), headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Content-Length': '3072' } });
   assert.equal(res.status, 413);
-  assert.equal(kv.store.size, 0);
-  res = await post(env(kv), { body: pad(2048), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+  assert.equal(d1.count(), 0);
+  res = await post(env(d1), { body: pad(2048), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
   await assertJson(res, 200, SUCCESS.message);
 });
 
@@ -480,11 +471,11 @@ test('an unsupported content type → 415', async () => {
 
 test('a cross-origin POST → 403; same-origin and absent Origin are accepted', async () => {
   for (const origin of ['https://evil.example', 'http://betgaffer.com', 'https://betgaffer.com.evil.example', 'null']) {
-    const kv = new FakeKV();
-    const res = await post(env(kv), { headers: { Origin: origin } });
+    const d1 = new FakeD1();
+    const res = await post(env(d1), { headers: { Origin: origin } });
     assert.equal(res.status, 403, origin);
     assertHardened(res);
-    assert.equal(kv.store.size, 0);
+    assert.equal(d1.count(), 0);
   }
   await assertJson(await post(env(), { headers: { Origin: null } }), 200, SUCCESS.message);
 });
@@ -494,15 +485,15 @@ test('a cross-origin POST → 403; same-origin and absent Origin are accepted', 
 test('missing KV binding, secret (or a short secret) or host → 503 on POST and GET', async () => {
   const cases = [
     { WAITLIST_SECRET: SECRET, WAITLIST_HOST: HOST },
-    { WAITLIST: new FakeKV(), WAITLIST_HOST: HOST },
-    { WAITLIST: new FakeKV(), WAITLIST_SECRET: 'too-short', WAITLIST_HOST: HOST },
-    { WAITLIST: new FakeKV(), WAITLIST_SECRET: '', WAITLIST_HOST: HOST },
-    { WAITLIST: new FakeKV(), WAITLIST_SECRET: SECRET },
-    { WAITLIST: new FakeKV(), WAITLIST_SECRET: SECRET, WAITLIST_HOST: '' },
+    { DB: new FakeD1(), WAITLIST_HOST: HOST },
+    { DB: new FakeD1(), WAITLIST_SECRET: 'too-short', WAITLIST_HOST: HOST },
+    { DB: new FakeD1(), WAITLIST_SECRET: '', WAITLIST_HOST: HOST },
+    { DB: new FakeD1(), WAITLIST_SECRET: SECRET },
+    { DB: new FakeD1(), WAITLIST_SECRET: SECRET, WAITLIST_HOST: '' },
     {},
   ];
   // premise: the same env with the host present works
-  await assertJson(await post({ WAITLIST: new FakeKV(), WAITLIST_SECRET: SECRET, WAITLIST_HOST: HOST }), 200, SUCCESS.message);
+  await assertJson(await post({ DB: new FakeD1(), WAITLIST_SECRET: SECRET, WAITLIST_HOST: HOST }), 200, SUCCESS.message);
   for (const e of cases) {
     await assertJson(await post(e), 503, MSG.down);
     await assertJson(await get(e), 503, MSG.down);
@@ -515,66 +506,45 @@ test('missing KV binding, secret (or a short secret) or host → 503 on POST and
 test('HOST (I2): off the configured host (e.g. <project>.pages.dev) joins and places → 503, floored', async () => {
   const cache = installCache();
   for (const origin of ['https://betgaffer-site.pages.dev', 'https://abc123.betgaffer-site.pages.dev', 'https://www.betgaffer.com']) {
-    const kv = new FakeKV();
+    const d1 = new FakeD1();
     const mk = (js) => {
       const h = { Accept: js ? 'application/json' : 'text/html', Origin: origin, 'CF-Connecting-IP': IP };
       return new Request(`${origin}/api/waitlist`, { method: 'POST', headers: h, body: new URLSearchParams({ email: 'ada@example.com', adult: 'yes', bg_ref: '' }) });
     };
     const clock = fakeTiming();
-    const res = await run(onRequestPost, mk(true), env(kv), { clock });
+    const res = await run(onRequestPost, mk(true), env(d1), { clock });
     await assertJson(res, 503, MSG.down);
     assert.equal(clock.now, FLOOR_MS, `${origin}: the floor applies`);
-    const nojs = await run(onRequestPost, mk(false), env(kv));
+    const nojs = await run(onRequestPost, mk(false), env(d1));
     assert.equal(nojs.status, 303);
     assert.equal(nojs.headers.get('Location'), '/waitlist/unavailable/');
-    const g = await run(onRequestGet, new Request(`${origin}/api/waitlist`), env(kv));
+    const g = await run(onRequestGet, new Request(`${origin}/api/waitlist`), env(d1));
     await assertJson(g, 503, MSG.down);
-    assert.equal(kv.ops.length, 0, `${origin}: KV untouched`);
+    assert.equal(d1.reads + d1.runs, 0, `${origin}: D1 untouched`);
   }
   assert.equal(cache.entries.size, 0, 'no rate-limit bucket, flag or places entry off-host');
   // the configured host is matched case-insensitively from the env value
-  await assertJson(await post(env(new FakeKV(), { WAITLIST_HOST: ' BetGaffer.com ' })), 200, SUCCESS.message);
+  await assertJson(await post(env(new FakeD1(), { WAITLIST_HOST: ' BetGaffer.com ' })), 200, SUCCESS.message);
 });
 
-test('RACE (re-review I1): two simultaneous joins for the same NEW address both succeed identically', async () => {
+test('RACE: two simultaneous joins for the same NEW address both succeed identically, one row, no outage flag', async () => {
   const cache = installCache();
-  const kv = new FakeKV();
-  kv.sameKeyLimit = true;
-  kv.holdGets = 2;
+  const d1 = new FakeD1();
   const [a, b] = await Promise.all([
-    post(env(kv), { fields: { email: 'twin@example.com' }, ip: '192.0.2.21' }),
-    post(env(kv), { fields: { email: 'twin@example.com' }, ip: '192.0.2.22' }),
+    post(env(d1), { fields: { email: 'twin@example.com' }, ip: '192.0.2.21' }),
+    post(env(d1), { fields: { email: 'twin@example.com' }, ip: '192.0.2.22' }),
   ]);
-  assert.equal(kv.puts().length, 2, 'premise: both racers wrote, and the second write hit the per-key limit');
   const sa = await snap(a);
   assert.equal(sa.status, 200);
   assert.deepEqual(await snap(b), sa);
-  assert.equal(cache.flag(), undefined, 'a same-key 429 is not an outage: no kv-down flag');
-  assert.ok(kv.store.has(keyOf('twin@example.com')));
-  // and the next join for anyone still works
-  await assertJson(await post(env(kv), { fields: { email: 'after@example.com' }, ip: '192.0.2.23' }), 200, SUCCESS.message);
-});
-
-test('RACE: a put rejected with 429 / Too Many Requests is a success without the flag; other errors are not', async () => {
-  for (const msg of ['KV PUT failed: 429 Too Many Requests', 'too many requests', 'HTTP 429']) {
-    const cache = installCache();
-    const kv = new FakeKV();
-    kv.failPut = () => true;
-    kv.putError = msg;
-    await assertJson(await post(env(kv)), 200, SUCCESS.message);
-    assert.equal(cache.flag(), undefined, msg);
-  }
-  // premise: a daily-limit error still refuses and sets the flag
-  const cache = installCache();
-  const kv = new FakeKV();
-  kv.failPut = () => true;
-  await assertJson(await post(env(kv)), 503, MSG.down);
-  assert.ok(cache.flag());
+  assert.equal(cache.flag(), undefined);
+  assert.equal(d1.count(), 1);
+  await assertJson(await post(env(d1), { fields: { email: 'after@example.com' }, ip: '192.0.2.23' }), 200, SUCCESS.message);
 });
 
 test('TIMING: an unexpected throw inside join is a floored 503, never an unhandled error', async () => {
   const throwing = {
-    WAITLIST: new FakeKV(),
+    DB: new FakeD1(),
     WAITLIST_HOST: HOST,
     get WAITLIST_SECRET() { throw new Error('binding exploded'); },
   };
@@ -588,15 +558,15 @@ test('TIMING: an unexpected throw inside join is a floored 503, never an unhandl
 
 test('KV failures (the record read, the record write, the daily write limit) → 503, never success', async () => {
   const scenarios = [
-    (kv) => { kv.failGet = () => true; },
-    (kv) => { kv.failPut = () => true; },
-    (kv) => { kv.failPut = () => true; kv.putError = 'KV PUT failed: 500'; },
+    (d1) => { d1.failRead = () => true; },
+    (d1) => { d1.failWrite = () => true; },
+    (d1) => { d1.failWrite = () => true; d1.writeError = 'KV PUT failed: 500'; },
   ];
   for (const arm of scenarios) {
-    const kv = new FakeKV();
-    arm(kv);
-    await assertJson(await post(env(kv)), 503, MSG.down);
-    const nojs = await post(env(kv), { js: false, fields: { email: 'other@example.com' } });
+    const d1 = new FakeD1();
+    arm(d1);
+    await assertJson(await post(env(d1)), 503, MSG.down);
+    const nojs = await post(env(d1), { js: false, fields: { email: 'other@example.com' } });
     assert.equal(nojs.status, 303);
     assert.equal(nojs.headers.get('Location'), '/waitlist/unavailable/');
   }
@@ -606,25 +576,21 @@ test('KV failures (the record read, the record write, the daily write limit) →
 
 test('RATE LIMIT: the 21st attempt from one IP within the hour → 429; nothing IP-derived reaches KV', async () => {
   const cache = installCache();
-  const kv = new FakeKV();
+  const d1 = new FakeD1();
   for (let i = 1; i <= 20; i += 1) {
-    const res = await post(env(kv), { fields: { email: `user${i}@example.com` } });
+    const res = await post(env(d1), { fields: { email: `user${i}@example.com` } });
     assert.equal(res.status, 200, `attempt ${i}`);
   }
-  await assertJson(await post(env(kv), { fields: { email: 'user21@example.com' } }), 429, MSG.slow);
-  assert.ok(!kv.store.has(keyOf('user21@example.com')), 'the limited attempt stored nothing');
-  const nojs = await post(env(kv), { js: false, fields: { email: 'user22@example.com' } });
+  await assertJson(await post(env(d1), { fields: { email: 'user21@example.com' } }), 429, MSG.slow);
+  assert.ok(!d1.has('user21@example.com'), 'the limited attempt stored nothing');
+  const nojs = await post(env(d1), { js: false, fields: { email: 'user22@example.com' } });
   assert.equal(nojs.status, 303);
   assert.equal(nojs.headers.get('Location'), '/waitlist/slow-down/');
 
-  await assertJson(await post(env(kv), { ip: '198.51.100.9', fields: { email: 'other@example.com' } }), 200, SUCCESS.message);
+  await assertJson(await post(env(d1), { ip: '198.51.100.9', fields: { email: 'other@example.com' } }), 200, SUCCESS.message);
 
-  assert.equal(kv.store.size, 21);
-  for (const [k, v] of kv.store) {
-    assert.match(k, /^e:[0-9a-f]{64}$/);
-    assert.ok(!k.includes(IP) && !v.includes(IP), `IP found in ${k}`);
-    assert.deepEqual(Object.keys(JSON.parse(v)).sort(), ['email', 'ts']);
-  }
+  assert.equal(d1.count(), 21);
+  for (const r of d1.all()) assert.ok(!JSON.stringify(r).includes(IP), `IP found in row ${r.id}`);
   assert.ok(cache.entries.size >= 1);
   for (const [k, e] of cache.entries) {
     assert.ok(!k.includes(IP) && !e.body.includes(IP), `raw IP in cache entry ${k}`);
@@ -634,23 +600,23 @@ test('RATE LIMIT: the 21st attempt from one IP within the hour → 429; nothing 
 
 test('RATE LIMIT (I2): IPv6 addresses share a bucket per /56, whatever the notation', async () => {
   const cache = installCache();
-  const kv = new FakeKV();
+  const d1 = new FakeD1();
   // rotate both the interface ID and the subnet byte (low byte of group 3) inside 2001:db8:1:200::/56
   for (let i = 1; i <= 20; i += 1) {
     const ip = `2001:db8:1:2${(i * 12).toString(16).padStart(2, '0')}::${i.toString(16)}`;
-    assert.equal((await post(env(kv), { ip, fields: { email: `v6-${i}@example.com` } })).status, 200, ip);
+    assert.equal((await post(env(d1), { ip, fields: { email: `v6-${i}@example.com` } })).status, 200, ip);
   }
   assert.equal(cache.rateBuckets().length, 1, 'one bucket for the whole /56');
   for (const ip of ['2001:db8:1:2ff:ffff:ffff:ffff:ffff', '2001:0DB8:0001:0200:a:b:c:d', '2001:db8:1:200::', '2001:db8:1:2a0:0:0:0:1%eth0']) {
-    assert.equal((await post(env(kv), { ip, fields: { email: 'rotated@example.com' } })).status, 429, ip);
+    assert.equal((await post(env(d1), { ip, fields: { email: 'rotated@example.com' } })).status, 429, ip);
   }
   // a different /56 is a different bucket: the high byte of group 3 or an earlier group differs
-  assert.equal((await post(env(kv), { ip: '2001:db8:1:300::1', fields: { email: 'next56@example.com' } })).status, 200);
-  assert.equal((await post(env(kv), { ip: '2001:db8::1', fields: { email: 'zero56@example.com' } })).status, 200);
+  assert.equal((await post(env(d1), { ip: '2001:db8:1:300::1', fields: { email: 'next56@example.com' } })).status, 200);
+  assert.equal((await post(env(d1), { ip: '2001:db8::1', fields: { email: 'zero56@example.com' } })).status, 200);
   assert.equal(cache.rateBuckets().length, 3);
   // IPv4 buckets stay per address
-  assert.equal((await post(env(kv), { ip: '192.0.2.1', fields: { email: 'v4a@example.com' } })).status, 200);
-  assert.equal((await post(env(kv), { ip: '192.0.2.2', fields: { email: 'v4b@example.com' } })).status, 200);
+  assert.equal((await post(env(d1), { ip: '192.0.2.1', fields: { email: 'v4a@example.com' } })).status, 200);
+  assert.equal((await post(env(d1), { ip: '192.0.2.2', fields: { email: 'v4b@example.com' } })).status, 200);
   assert.equal(cache.rateBuckets().length, 5);
   for (const k of cache.entries.keys()) assert.ok(!/2001|db8|192\.0\.2/i.test(k), `raw address in cache key ${k}`);
 });
@@ -658,45 +624,45 @@ test('RATE LIMIT (I2): IPv6 addresses share a bucket per /56, whatever the notat
 test('RATE LIMIT: the window closes after an hour', async () => {
   mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-10-07T10:00:00Z') });
   installCache();
-  const kv = new FakeKV();
-  for (let i = 0; i < 20; i += 1) await post(env(kv), { fields: { email: `w${i}@example.com` } });
-  assert.equal((await post(env(kv), { fields: { email: 'late@example.com' } })).status, 429);
+  const d1 = new FakeD1();
+  for (let i = 0; i < 20; i += 1) await post(env(d1), { fields: { email: `w${i}@example.com` } });
+  assert.equal((await post(env(d1), { fields: { email: 'late@example.com' } })).status, 429);
   mock.timers.tick(59 * 60 * 1000);
-  assert.equal((await post(env(kv), { fields: { email: 'late@example.com' } })).status, 429);
+  assert.equal((await post(env(d1), { fields: { email: 'late@example.com' } })).status, 429);
   mock.timers.tick(61 * 1000);
-  assert.equal((await post(env(kv), { fields: { email: 'late@example.com' } })).status, 200);
+  assert.equal((await post(env(d1), { fields: { email: 'late@example.com' } })).status, 200);
 });
 
 test('RATE LIMIT: invalid attempts count too (a flood of junk is throttled)', async () => {
   installCache();
-  const kv = new FakeKV();
-  for (let i = 0; i < 20; i += 1) assert.equal((await post(env(kv), { fields: { email: 'nope' } })).status, 400);
-  assert.equal((await post(env(kv))).status, 429);
+  const d1 = new FakeD1();
+  for (let i = 0; i < 20; i += 1) assert.equal((await post(env(d1), { fields: { email: 'nope' } })).status, 400);
+  assert.equal((await post(env(d1))).status, 429);
 });
 
 test('without caches.default (or with a failing cache) the backstop is skipped, not fatal', async () => {
-  const kv = new FakeKV();
+  const d1 = new FakeD1();
   for (let i = 0; i < 25; i += 1) {
-    assert.equal((await post(env(kv), { fields: { email: `n${i}@example.com` } })).status, 200);
+    assert.equal((await post(env(d1), { fields: { email: `n${i}@example.com` } })).status, 200);
   }
   const cache = installCache();
   cache.fail = true;
   for (let i = 0; i < 25; i += 1) {
-    assert.equal((await post(env(kv), { fields: { email: `f${i}@example.com` } })).status, 200);
+    assert.equal((await post(env(d1), { fields: { email: `f${i}@example.com` } })).status, 200);
   }
-  assert.equal(kv.store.size, 50);
+  assert.equal(d1.count(), 50);
 });
 
 test('cache writes go through waitUntil when it exists, and are awaited inline when it does not', async () => {
   installCache();
-  const kv = new FakeKV();
-  const a = await post(env(kv), { fields: { email: 'wu1@example.com' } });
+  const d1 = new FakeD1();
+  const a = await post(env(d1), { fields: { email: 'wu1@example.com' } });
   assert.ok(a.pending >= 1, 'the rate-limit counter write was handed to waitUntil');
-  const g = await get(env(kv));
+  const g = await get(env(d1));
   assert.ok(g.pending >= 1, 'the places cache write was handed to waitUntil');
 
   const cache = installCache();
-  const b = await post(env(new FakeKV()), { fields: { email: 'wu2@example.com' }, waitUntil: false });
+  const b = await post(env(new FakeD1()), { fields: { email: 'wu2@example.com' }, waitUntil: false });
   assert.equal(b.status, 200);
   assert.equal(cache.rateBuckets().length, 1, 'written inline without waitUntil');
 });
@@ -728,14 +694,13 @@ test('the Function never logs an email address or an IP', async () => {
   for (const m of methods) mock.method(console, m, (...a) => { lines.push(a.map(String).join(' ')); });
   try {
     installCache();
-    const kv = new FakeKV();
-    await post(env(kv), { fields: { email: 'secret.person@example.com' } });
-    kv.failPut = () => true;
-    await post(env(kv), { fields: { email: 'secret.person2@example.com' } });
-    kv.failGet = () => true;
-    kv.failList = true;
-    await get(env(kv));
-    await post(env(kv), { fields: { email: 'bad' } });
+    const d1 = new FakeD1();
+    await post(env(d1), { fields: { email: 'secret.person@example.com' } });
+    d1.failWrite = () => true;
+    await post(env(d1), { fields: { email: 'secret.person2@example.com' } });
+    d1.failRead = () => true;
+    await get(env(d1));
+    await post(env(d1), { fields: { email: 'bad' } });
   } finally {
     for (const m of methods) console[m].mock.restore();
   }
@@ -745,78 +710,65 @@ test('the Function never logs an email address or an IP', async () => {
   }
 });
 
-// ─── GET: places left (list-based) ──────────────────────────────────────────────────────────────
+// ─── GET: places left (one COUNT) ──────────────────────────────────────────────────────────────
 
-test('GET places_left = max(0, 500 − number of e: keys), floored at 0, hardened; applications is the same count, uncapped', async () => {
+test('GET places_left = max(0, 500 − number of rows), floored at 0, hardened; applications is the same count, uncapped', async () => {
   for (const [n, left] of [[0, 500], [1, 499], [123, 377], [499, 1], [500, 0], [731, 0]]) {
-    const kv = new FakeKV();
-    seed(kv, n);
-    kv.store.set('meta:count', '9999'); // a stray non-record key is not counted
-    const res = await get(env(kv));
+    const d1 = new FakeD1();
+    d1.seed(n);
+    const res = await get(env(d1));
     assert.equal(res.status, 200);
     assertHardened(res);
     assert.deepEqual(await res.json(), { places_left: left, cap: 500, applications: n }, `n=${n}`);
-    for (const op of kv.ops.filter((o) => o[0] === 'list')) {
-      assert.equal(op[1], 'e:');
-      assert.equal(op[2], 1000);
-    }
   }
 });
 
-test('GET paginates through every record -- applications is never capped at 500 (operator 2026-10-19)', async () => {
-  let kv = new FakeKV();
-  seed(kv, 731);
-  kv.pageSize = 100;
-  assert.deepEqual(await (await get(env(kv))).json(), { places_left: 0, cap: 500, applications: 731 });
-  assert.equal(kv.count('list'), 8, 'follows the cursor past 500, to list_complete');
-
-  kv = new FakeKV();
-  seed(kv, 123);
-  kv.pageSize = 100;
-  assert.deepEqual(await (await get(env(kv))).json(), { places_left: 377, cap: 500, applications: 123 });
-  assert.equal(kv.count('list'), 2, 'follows the cursor to list_complete');
+test('GET applications is never capped at 500 (operator 2026-10-19)', async () => {
+  const d1 = new FakeD1();
+  d1.seed(731);
+  assert.deepEqual(await (await get(env(d1))).json(), { places_left: 0, cap: 500, applications: 731 });
 });
 
 test('GET is cached for 600 s via the Cache API, and the client still sees no-store', async () => {
   mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-10-07T10:00:00Z') });
   const cache = installCache();
-  const kv = new FakeKV();
-  seed(kv, 10);
-  assert.deepEqual(await (await get(env(kv))).json(), { places_left: 490, cap: 500, applications: 10 });
-  seed(kv, 11);
-  const lists = kv.count('list');
+  const d1 = new FakeD1();
+  d1.seed(10);
+  assert.deepEqual(await (await get(env(d1))).json(), { places_left: 490, cap: 500, applications: 10 });
+  d1.seed(11);
+  const lists = d1.placesQueries;
   mock.timers.tick(599 * 1000);
-  const cached = await get(env(kv));
+  const cached = await get(env(d1));
   assertHardened(cached);
   assert.deepEqual(await cached.json(), { places_left: 490, cap: 500, applications: 10 });
-  assert.equal(kv.count('list'), lists, 'served from cache without a KV list');
+  assert.equal(d1.placesQueries, lists, 'served from cache without a KV list');
   assert.ok([...cache.entries.values()].some((e) => e.maxAge === 600));
   mock.timers.tick(2 * 1000);
-  assert.deepEqual(await (await get(env(kv))).json(), { places_left: 489, cap: 500, applications: 11 });
+  assert.deepEqual(await (await get(env(d1))).json(), { places_left: 489, cap: 500, applications: 11 });
 });
 
 test('GET: a KV list error → 503', async () => {
-  const kv = new FakeKV();
-  kv.failList = true;
-  await assertJson(await get(env(kv)), 503, MSG.down);
+  const d1 = new FakeD1();
+  d1.failRead = (q) => q === PLACES_SQL;
+  await assertJson(await get(env(d1)), 503, MSG.down);
 });
 
 test('GET: a failed list is remembered for 60 s — 503 without re-listing, then a fresh count', async () => {
   mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-10-07T10:00:00Z') });
   const cache = installCache();
-  const kv = new FakeKV();
-  seed(kv, 7);
-  kv.failList = true;
-  await assertJson(await get(env(kv)), 503, MSG.down);
-  assert.equal(kv.count('list'), 1);
+  const d1 = new FakeD1();
+  d1.seed(7);
+  d1.failRead = (q) => q === PLACES_SQL;
+  await assertJson(await get(env(d1)), 503, MSG.down);
+  assert.equal(d1.placesQueries, 1);
   assert.ok([...cache.entries.values()].some((e) => e.maxAge === 60), 'the failure marker lives 60 s');
-  kv.failList = false;
+  d1.failRead = null;
   mock.timers.tick(59 * 1000);
-  await assertJson(await get(env(kv)), 503, MSG.down);
-  assert.equal(kv.count('list'), 1, 'no re-list while the marker is live');
+  await assertJson(await get(env(d1)), 503, MSG.down);
+  assert.equal(d1.placesQueries, 1, 'no re-list while the marker is live');
   mock.timers.tick(2 * 1000);
-  assert.deepEqual(await (await get(env(kv))).json(), { places_left: 493, cap: 500, applications: 7 });
-  assert.equal(kv.count('list'), 2);
+  assert.deepEqual(await (await get(env(d1))).json(), { places_left: 493, cap: 500, applications: 7 });
+  assert.equal(d1.placesQueries, 2);
 });
 
 test('the waitlist cap has one value everywhere: founding.js, config, the form, the Function', async () => {
@@ -851,6 +803,167 @@ test('the Function is self-contained for workerd: no node: imports, no require',
   assert.ok(!/\bprocess\./.test(src) && !/\bBuffer\b/.test(src), 'node globals');
   assert.ok(!/console\.\w+\([^)]*\b(email|ip)\b/i.test(src), 'a console call mentions email/ip');
   assert.ok(!/meta:count/.test(src), 'no counter key: places are counted from the records');
+});
+
+// ─── F136: queue position, personal link, referrals ─────────────────────────────────────────────
+
+const codeOf = async (email) => (await linkOf(email)).split('/r/')[1];
+let joinSeq = 0;
+const join = (d1, email, { ref, ...extra } = {}, e = {}) => post(env(d1, e), { ...extra, ip: `192.0.2.${(joinSeq += 1) % 250 + 1}`, fields: { email, ...(ref ? { ref } : {}) } });
+const SHOW = { SHOW_POSITION: '1' };
+const positionOfEmail = async (d1, email, e = SHOW) => (await (await join(d1, email, {}, e)).json()).position;
+
+test('position: three joins are 1, 2, 3, shown only when SHOW_POSITION is on; the link is always there', async () => {
+  const d1 = new FakeD1();
+  for (const [i, who] of ['a@example.com', 'b@example.com', 'c@example.com'].entries()) {
+    const j = await (await join(d1, who, {}, SHOW)).json();
+    assert.equal(j.position, i + 1);
+    assert.equal(j.link, await linkOf(who));
+  }
+  const off = await (await join(d1, 'a@example.com')).json();
+  assert.ok(!('position' in off), 'flag off: no position in the answer');
+  assert.equal(off.link, await linkOf('a@example.com'));
+});
+
+test("a join with a member's ref lifts that member above an earlier joiner with no referrals", async () => {
+  const d1 = new FakeD1();
+  await join(d1, 'first@example.com');
+  await join(d1, 'second@example.com');
+  assert.equal(await positionOfEmail(d1, 'second@example.com'), 2);
+  await join(d1, 'friend@example.com', { ref: await codeOf('second@example.com') });
+  assert.equal(await positionOfEmail(d1, 'second@example.com'), 1);
+  assert.equal(await positionOfEmail(d1, 'first@example.com'), 2, 'only the referrer moves; the friend takes their own place');
+  assert.equal(await positionOfEmail(d1, 'friend@example.com'), 3);
+  assert.equal(d1.row('friend@example.com').referred_by, await codeOf('second@example.com'));
+});
+
+test('ties keep sign-up order: equal referrals, the earlier id ranks first', async () => {
+  const d1 = new FakeD1();
+  await join(d1, 'a@example.com');
+  await join(d1, 'b@example.com');
+  await join(d1, 'x@example.com', { ref: await codeOf('b@example.com') });
+  await join(d1, 'y@example.com', { ref: await codeOf('a@example.com') });
+  assert.equal(await positionOfEmail(d1, 'a@example.com'), 1);
+  assert.equal(await positionOfEmail(d1, 'b@example.com'), 2);
+});
+
+test('the cap: referrals above REFERRAL_CAP stop moving the referrer (the count still grows)', async () => {
+  const d1 = new FakeD1();
+  const e = { SHOW_POSITION: '1', REFERRAL_CAP: '2' };
+  await join(d1, 'a@example.com', {}, e);
+  await join(d1, 'b@example.com', {}, e);
+  await join(d1, 'c@example.com', {}, e);
+  for (let i = 0; i < 2; i += 1) await join(d1, `f${i}@example.com`, { ref: await codeOf('b@example.com') }, e);
+  assert.equal(await positionOfEmail(d1, 'b@example.com', e), 1);
+  // c has 5 referrals, b has 2: both count as 2, so b (earlier) stays above c
+  for (let i = 0; i < 5; i += 1) await join(d1, `g${i}@example.com`, { ref: await codeOf('c@example.com') }, e);
+  assert.equal(d1.row('c@example.com').referrals, 5);
+  assert.equal(await positionOfEmail(d1, 'b@example.com', e), 1);
+  assert.equal(await positionOfEmail(d1, 'c@example.com', e), 2);
+});
+
+test('an existing address gets the same answer, and rejoining counts no second referral', async () => {
+  const d1 = new FakeD1();
+  await join(d1, 'host@example.com');
+  const code = await codeOf('host@example.com');
+  const first = await snap(await join(d1, 'friend@example.com', { ref: code }, SHOW));
+  const again = await snap(await join(d1, 'friend@example.com', { ref: code }, SHOW));
+  assert.deepEqual(again, first);
+  assert.equal(d1.row('host@example.com').referrals, 1);
+  assert.equal(d1.count(), 2);
+});
+
+test('a bad ref (malformed, unknown, or your own code) is ignored: a normal success, no referral, no referred_by', async () => {
+  const d1 = new FakeD1();
+  await join(d1, 'host@example.com');
+  for (const [i, ref] of ['nope', 'ZZZZZZZZZZ', 'ffffffffff', '../etc/passwd', await codeOf('self4@example.com')].entries()) {
+    await assertJson(await join(d1, `self${i}@example.com`, { ref }), 200, SUCCESS.message);
+    assert.equal(d1.row(`self${i}@example.com`).referred_by, null, ref);
+  }
+  assert.equal(d1.row('host@example.com').referrals, 0);
+});
+
+test('the ref also works from a JSON body; a no-JS post is unchanged (303)', async () => {
+  const d1 = new FakeD1();
+  await join(d1, 'host@example.com');
+  const res = await post(env(d1), {
+    body: JSON.stringify({ email: 'j@example.com', adult: 'yes', bg_ref: '', ref: await codeOf('host@example.com') }),
+    headers: { 'Content-Type': 'application/json' },
+  });
+  assert.equal(res.status, 200);
+  assert.equal(d1.row('host@example.com').referrals, 1);
+  const nojs = await join(d1, 'n@example.com', { js: false });
+  assert.equal(nojs.status, 303);
+  assert.equal(nojs.headers.get('Location'), '/waitlist/thanks/');
+});
+
+test('REFERRAL_CAP is read as a whole number, else the default of 20', async () => {
+  const d1 = new FakeD1();
+  await join(d1, 'host@example.com');
+  await join(d1, 'late@example.com');
+  for (let i = 0; i < 21; i += 1) await join(d1, `f${i}@example.com`, { ref: await codeOf('late@example.com') });
+  // late has 21 (counts 20) and the earlier host has 0: late is first at the default cap, however the setting is mangled
+  for (const cap of [undefined, 'abc', '-3', '1.5', '']) {
+    assert.equal(await positionOfEmail(d1, 'late@example.com', { SHOW_POSITION: '1', REFERRAL_CAP: cap }), 1, String(cap));
+  }
+  assert.equal(await positionOfEmail(d1, 'late@example.com', { SHOW_POSITION: '1', REFERRAL_CAP: '0' }), 2, 'a cap of 0 counts none');
+});
+
+test('the API never returns a referred address: the answer carries only message, link and position (Legal AA)', async () => {
+  const d1 = new FakeD1();
+  await join(d1, 'host@example.com');
+  const code = await codeOf('host@example.com');
+  const j = await (await join(d1, 'friend@example.com', { ref: code }, SHOW)).json();
+  assert.deepEqual(Object.keys(j).sort(), ['link', 'message', 'ok', 'position']);
+  const places = await (await get(env(d1))).text();
+  assert.ok(!places.includes('friend@') && !places.includes('host@'));
+  const src = readFileSync(new URL('../functions/api/waitlist.js', import.meta.url), 'utf8');
+  assert.ok(!/SELECT[^;]*\bemail\b[^;]*FROM joins/i.test(src), 'no query reads an address back');
+});
+
+test('KV to D1 import: sign-up order becomes ids 1..n, ref codes match the Function, the next join is n+1', async () => {
+  const records = [
+    { email: 'third@example.com', ts: '2026-10-09T00:00:00.000Z' },
+    { email: "O'Brien@Example.com", ts: '2026-10-07T00:00:00.000Z' },
+    { email: 'second@example.com', ts: '2026-10-08T00:00:00.000Z' },
+  ];
+  const d1 = new FakeD1();
+  d1.db.exec(await importSql(records, SECRET));
+  assert.deepEqual(d1.all().map((r) => [r.id, r.email]), [[1, "O'Brien@Example.com"], [2, 'second@example.com'], [3, 'third@example.com']]);
+  assert.equal(d1.row("o'brien@example.com").ref_code, await codeOf("O'Brien@Example.com"));
+  assert.equal(await positionOfEmail(d1, 'third@example.com'), 3);
+  await join(d1, 'new@example.com');
+  assert.equal(d1.row('new@example.com').id, 4);
+  await assert.rejects(importSql(records, 'short'), /WAITLIST_SECRET/);
+});
+
+// ─── GET /r/<code> ──────────────────────────────────────────────────────────────────────────────
+
+const rGet = (code, { ip = IP, e = { WAITLIST_SECRET: SECRET } } = {}) => onRequestR({
+  request: new Request(`${ORIGIN}/r/${code}`, { headers: { 'CF-Connecting-IP': ip } }),
+  env: e,
+  params: { code: [code] },
+});
+
+test('/r/<code>: 302 to /waitlist/?r=<code> for a well-formed code, to / for anything else; no-store', async () => {
+  const ok = await rGet('0123456789');
+  assert.equal(ok.status, 302);
+  assert.equal(ok.headers.get('Location'), '/waitlist/?r=0123456789');
+  assert.equal(ok.headers.get('Cache-Control'), 'no-store');
+  for (const bad of ['short', '0123456789a', 'ZZZZZZZZZZ', '..%2f..%2fx', '']) {
+    const r = await rGet(bad);
+    assert.equal(r.status, 302);
+    assert.equal(r.headers.get('Location'), '/', bad);
+  }
+});
+
+test('/r/<code> is rate-limited per IP (R-421): the 121st request in the hour is 429; another IP is unaffected', async () => {
+  installCache();
+  for (let i = 0; i < 120; i += 1) assert.equal((await rGet('0123456789')).status, 302, `request ${i + 1}`);
+  const over = await rGet('0123456789');
+  assert.equal(over.status, 429);
+  assert.equal(over.headers.get('Retry-After'), '3600');
+  assert.equal((await rGet('0123456789', { ip: '198.51.100.9' })).status, 302);
 });
 
 // ─── the build-time form ────────────────────────────────────────────────────────────────────────
@@ -1024,10 +1137,56 @@ test('messageFor: the server message when it is a sane string, else a status fal
   assert.equal(messageFor(200, { ok: true }), SUCCESS.message);
 });
 
+test('the thanks screen carries Legal set AA\'s exact lines (F136)', () => {
+  assert.deepEqual({ ...THANKS }, {
+    title: "You're on the founding waitlist.",
+    body: 'The first 500 at invite time can claim a founding place by subscribing. Friends who join with your link move you up the queue, up to a limit. Ties keep sign-up order.',
+    label: 'Your link',
+    whatsapp: 'Share on WhatsApp',
+    x: 'Share on X',
+    copy: 'Copy link',
+    shared: 'Shared. Your place updates when a friend joins.',
+  });
+  assert.equal(positionTitle(14), "You're number 14 on the founding waitlist.");
+  const link = 'https://betgaffer.com/r/0123456789';
+  const wa = decodeURIComponent(shareUrl('whatsapp', link).split('text=')[1]);
+  assert.equal(wa, `I'm on the BetGaffer founding waitlist, a sport prediction platform with Gaffer, an AI assistant that reads your ticket before you stake. Join with my link and I move up: ${link} (18+)`);
+  const x = decodeURIComponent(shareUrl('x', link).split('text=')[1]);
+  assert.equal(x, `On the founding waitlist for @BetGaffer: recommended picks graded in public, misses included, and Gaffer reads your ticket before you stake. Join with my link and I move up: ${link} 18+`);
+  assert.ok(shareUrl('whatsapp', link).startsWith('https://wa.me/?text='));
+  assert.ok(shareUrl('x', link).startsWith('https://twitter.com/intent/tweet?text='));
+});
+
+test('thanks copy never promises: no date, countdown, Credits figure, "guaranteed" or "win"', () => {
+  const all = [...Object.values(THANKS), positionTitle(1), shareUrl('whatsapp', 'l'), shareUrl('x', 'l')].map((t) => decodeURIComponent(t)).join(' ');
+  assert.ok(!/guarantee|countdown|\bwin\b|credits|soon|\b20\d\d\b/i.test(all), all);
+});
+
+test('refFromSearch / saneLink / thanksView: only a well-formed code and this site\'s own /r/ link get through', () => {
+  assert.equal(refFromSearch('?r=0123456789'), '0123456789');
+  for (const bad of ['', '?r=', '?r=XYZ', '?r=0123456789a', '?x=0123456789', '?r=<script>']) assert.equal(refFromSearch(bad), '', bad);
+  const origin = 'https://betgaffer.com';
+  assert.equal(saneLink(`${origin}/r/0123456789`, origin), `${origin}/r/0123456789`);
+  for (const bad of ['https://evil.example/r/0123456789', `${origin}/r/short`, `${origin}/x/0123456789`, `${origin}/r/0123456789/extra`, 7, null]) {
+    assert.equal(saneLink(bad, origin), '', String(bad));
+  }
+  assert.deepEqual(thanksView({ link: `${origin}/r/0123456789` }, origin), { title: THANKS.title, link: `${origin}/r/0123456789` });
+  assert.equal(thanksView({ link: `${origin}/r/0123456789`, position: 5 }, origin).title, positionTitle(5));
+  assert.equal(thanksView({ link: `${origin}/r/0123456789`, position: '5' }, origin).title, THANKS.title, 'position must be a number');
+  assert.equal(thanksView({ message: 'x' }, origin), null, 'no link: the plain thanks message stands');
+});
+
 test('the browser module never parses server data as HTML and touches no DOM on import', () => {
   const src = readFileSync(new URL('../site/assets/js/waitlist.js', import.meta.url), 'utf8');
   assert.ok(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function/.test(src));
   assert.match(src, /textContent/);
   assert.match(src, /\bAccept['"]?\s*:\s*['"]application\/json['"]/);
   assert.ok(!/^\s*import\b/m.test(src), 'self-contained: it is served alone, without site/lib');
+});
+
+test('the /waitlist/ queue line and thanks styles ship (F136)', async () => {
+  const { QUEUE_LINE } = await import('../site/content/waitlist.js');
+  assert.equal(QUEUE_LINE, 'Join the waitlist, and move up as friends join with your link.');
+  const css = readFileSync(new URL('../site/assets/css/waitlist.css', import.meta.url), 'utf8');
+  for (const c of ['.bg-wl-thanks{', '.bg-wl-thanks__actions{']) assert.ok(css.includes(c), c);
 });

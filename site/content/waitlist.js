@@ -40,6 +40,10 @@ const STEPS = Object.freeze([
     + 'everything. After that, the place passes to the next member in line.'],
 ]);
 
+export const QUEUE_LINE = 'Join the waitlist, and move up as friends join with your link.';
+const QUEUE_ANSWER = 'Your place is your sign-up order, and friends who join with your link move you up, up to a limit. '
+  + `The first ${fmtInt(WAITLIST_PLACES)} at invite time can claim a founding place by subscribing. A referral counts only when the friend's address is new.`;
+
 const QUESTIONS = Object.freeze([
   ['When does Bet Gaffer launch?',
     "Invites go out in batches. Join the waitlist and we'll email you when yours is ready."],
@@ -54,6 +58,7 @@ const QUESTIONS = Object.freeze([
     + 'verified phone number — one place per number.'],
   [`Does the ${DISCOUNT_PCT}% combine with other discounts?`,
     'No. If another percentage discount applies, you get whichever saves you more.'],
+  ['How does the queue work?', QUEUE_ANSWER],
   ['What if I cancel?',
     `You have ${GRACE_DAYS} days after your last paid period ends to subscribe again and keep everything. After that, `
     + 'the place passes to the next member in line.'],
@@ -160,6 +165,7 @@ export function render(cfg, { waitlistHtml } = {}) {
 <section class="bg-fd__join" aria-labelledby="fd-join-h">
 <h2 class="vh" id="fd-join-h">Join the founding waitlist</h2>
 <p class="bg-fd__full" data-waitlist-full hidden>${escHtml(FULL_LINE)}</p>
+<p class="t-b">${escHtml(QUEUE_LINE)}</p>
 ${waitlistHtml}
 </section>
 ${gafferAside()}

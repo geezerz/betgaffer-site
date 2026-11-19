@@ -1,7 +1,7 @@
 # Deploying and operating betgaffer.com
 
 Operator guide. The site is a static build of this repository served by **Cloudflare Pages**, plus one
-Pages Function (`functions/api/waitlist.js`) backed by **Workers KV**. Work through the sections in
+Pages Function (`functions/api/waitlist.js`) backed by **D1** (plus `/r/[code]`). Work through the sections in
 order the first time; sections 11–12 are for after launch.
 
 Cloudflare moves settings around its dashboard from time to time. Where a menu path below doesn't
@@ -104,13 +104,20 @@ refuses `show_prices: true` while `tiers` is empty.
 
 ## 5. Waitlist storage and settings
 
-- [ ] Storage & databases → **Workers KV** → **Create instance** → `betgaffer-waitlist`.
-- [ ] Pages project → Settings → **Bindings** (older dashboards: Settings → Functions → KV
-      namespace bindings) → **Production** → KV namespace: variable name `WAITLIST`, namespace
-      `betgaffer-waitlist`. Do not bind it in Preview.
+- [ ] Storage & databases → **D1** → **Create database** `betgaffer-waitlist`, then create the one table:
+      `wrangler d1 execute betgaffer-waitlist --remote --file d1/0001_joins.sql`.
+- [ ] Pages project → Settings → **Bindings** → **Production** → D1 database: variable name `DB`,
+      database `betgaffer-waitlist`. Do not bind it in Preview.
+- [ ] One-off import of the existing KV records (sign-up order becomes ids 1..n): export the `e:` values
+      to `kv-export.json` (`[{"email","ts"}, ...]`), then
+      `WAITLIST_SECRET=<the secret> node tools/kv-to-d1.mjs kv-export.json > import.sql` and
+      `wrangler d1 execute betgaffer-waitlist --remote --file import.sql`. Delete both files afterwards (they hold
+      addresses); leave the KV namespace read-only until the D1 count matches, then remove it.
 - [ ] Settings → **Variables and Secrets** → **Production** → **Add**:
   - [ ] `WAITLIST_HOST` = `betgaffer.com` (plain text). Any other host, including
         `<project>.pages.dev`, gets 503 from the waitlist — those hosts bypass the WAF rule.
+  - [ ] Optional: `REFERRAL_CAP` (default 20) and `SHOW_POSITION` (`1` shows the queue position on the thanks
+        screen; default off until the operator decides D31).
   - [ ] `WAITLIST_SECRET` = 32 or more random characters, type **Secret** (encrypted). Generate one:
 
 ```sh
@@ -128,7 +135,7 @@ node tools/new-secret.mjs --key C:/Users/<you>/Desktop/betgaffer-secrets/streaks
 - [ ] Bindings and variables apply to **new** deployments only: Deployments → latest production →
       **⋯** → **Retry deployment** (or push a commit).
 
-Without the binding, the secret (or a secret under 32 characters) or `WAITLIST_HOST`, the waitlist
+Without the `DB` binding, the secret (or a secret under 32 characters) or `WAITLIST_HOST`, the waitlist
 answers "temporarily unavailable" (503). It never pretends to succeed.
 
 ## 6. Security settings
@@ -234,7 +241,7 @@ curl -s -o /dev/null -w '%{http_code}\n' https://<project>.pages.dev/api/waitlis
 ```
 
 - [ ] Every line matches its comment.
-- [ ] Join the waitlist once from a phone with your own address, find it in the KV browser
+- [ ] Join the waitlist once from a phone with your own address, find it in the D1 console
       (section 12), then delete it. That rehearses the data-subject runbook.
 - [ ] Open the home page with JavaScript disabled: fixtures, picks and the contact address are
       all visible.
@@ -251,40 +258,39 @@ never edit `days/` or `index.json` by hand. `node site/verify.js` in a fresh clo
 fails.
 
 **Data-subject requests** (they arrive at contact@betgaffer.com). Reply within **30 days**; you may ask the person to
-confirm from the address concerned. Each address is stored under one key, `e:` + the SHA-256 of
-the address fully lower-cased:
+confirm from the address concerned. Each address is one row of `joins`, found by `email_hash`, the
+SHA-256 of the address fully lower-cased:
 
 ```sh
-node -e "console.log('e:'+require('crypto').createHash('sha256').update(process.argv[1].trim().toLowerCase()).digest('hex'))" "Someone@Example.com"
+node -e "console.log(require('crypto').createHash('sha256').update(process.argv[1].trim().toLowerCase()).digest('hex'))" "Someone@Example.com"
 ```
 
-Then Storage & databases → **Workers KV** → `betgaffer-waitlist` → **KV Pairs** → find the key.
+Then Storage & databases → **D1** → `betgaffer-waitlist` → **Console**: `SELECT * FROM joins WHERE email_hash = '<hash>'`.
+Ranks use row ids, so never renumber; delete rows only. A deleted member's referral count stays with whoever they referred.
 
 | Request | Action |
 |---|---|
 | Access / portability | Copy the value (`{"email":…,"ts":…}`) into the reply |
-| Erasure, withdraw consent, objection, restriction | Delete the key; confirm by email |
-| Rectification | Delete the old key; add a key for the corrected address with `{"email":"<corrected>","ts":"<original ts>"}` |
-| Under 18 | Delete the key |
+| Erasure, withdraw consent, objection, restriction | Delete the row; confirm by email |
+| Rectification | `UPDATE joins SET email = ?, email_hash = ? WHERE email_hash = ?` (the new hash; the referral link is tied to the old address, so the member should use the link they have) |
+| Under 18 | `DELETE FROM joins WHERE email_hash = ?` |
 
-Deleting a key frees a founding place; the places line catches up within about 10 minutes.
+Deleting a row frees a founding place; the places line catches up within about 10 minutes.
 
 **Retention sweep.** The privacy policy promises: kept until 12 months after full launch, and never
 more than 24 months after joining.
 
-- [ ] At launch: set a reminder for launch + 12 months; on that day delete every key (or delete the
-      namespace and bind a fresh empty one).
-- [ ] If launch is late, from 24 months after the waitlist opened: once a month, delete every entry
-      whose `ts` is more than 24 months old.
+- [ ] At launch: set a reminder for launch + 12 months; on that day `DELETE FROM joins`.
+- [ ] If launch is late, from 24 months after the waitlist opened: once a month, `DELETE FROM joins WHERE`
+      `ts` is more than 24 months old.
 
 **Accepted residual risks**
 
-- After a global KV write failure, the "storage is down" flag is per data centre, so for a while an
+- After a D1 write failure, the "storage is down" flag is per data centre, so for a while an
   existing address can still get the normal answer in a data centre that hasn't seen a failure.
 - Junk sign-ups can use up founding places. The places line is a count of stored addresses, not a
   promise; delete obvious junk if it matters.
-- Free KV allows 1,000 writes and 1,000 list operations a day. Past the write cap the waitlist
-  answers "temporarily unavailable" until 00:00 UTC. The Workers Paid plan removes both caps.
+- Free D1 allows 100,000 row writes a day. Past it the waitlist answers "temporarily unavailable" until 00:00 UTC.
 
 **Cutover: streaks (D558).** When betgaffer.com becomes the app, the app serves the same public `/streaks/`,
 `/streaks/<market>/` and `/streaks/<series>/<day>/` pages at the same paths, so posted links keep working. They are a named

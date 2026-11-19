@@ -24,6 +24,56 @@ const FALLBACK = Object.freeze({
   sending: 'Sending…',
 });
 
+// The thanks screen (F136; Legal set AA 2026-11-20, exact lines). The link is the member's own to share:
+// two share intents and a copy button, no contact upload, no address book. The server never returns
+// anyone else's address, so nothing here can show who joined.
+export const THANKS = Object.freeze({
+  title: "You're on the founding waitlist.",
+  body: 'The first 500 at invite time can claim a founding place by subscribing. Friends who join with your link '
+    + 'move you up the queue, up to a limit. Ties keep sign-up order.',
+  label: 'Your link',
+  whatsapp: 'Share on WhatsApp',
+  x: 'Share on X',
+  copy: 'Copy link',
+  shared: 'Shared. Your place updates when a friend joins.',
+});
+export const positionTitle = (n) => `You're number ${n} on the founding waitlist.`;
+
+const SHARE_TEXT = Object.freeze({
+  whatsapp: (link) => `I'm on the BetGaffer founding waitlist, a sport prediction platform with Gaffer, an AI assistant that reads your ticket before you stake. Join with my link and I move up: ${link} (18+)`,
+  x: (link) => `On the founding waitlist for @BetGaffer: recommended picks graded in public, misses included, and Gaffer reads your ticket before you stake. Join with my link and I move up: ${link} 18+`,
+});
+
+/** The share intent URL for 'whatsapp' or 'x'. */
+export function shareUrl(kind, link) {
+  const text = encodeURIComponent(SHARE_TEXT[kind](link));
+  return kind === 'whatsapp' ? `https://wa.me/?text=${text}` : `https://twitter.com/intent/tweet?text=${text}`;
+}
+
+const REF_RE = /^[0-9a-f]{10}$/;
+const LINK_PREFIX = '/r/';
+
+/** The ref code from a location.search string, or '' when absent or malformed. */
+export function refFromSearch(search) {
+  const r = new URLSearchParams(search || '').get('r');
+  return r !== null && REF_RE.test(r) ? r : '';
+}
+
+/** The link only when it is this site's own /r/<code>, so a tampered answer cannot plant a foreign URL. */
+export function saneLink(link, origin) {
+  if (typeof link !== 'string' || !link.startsWith(origin)) return '';
+  const path = link.slice(origin.length);
+  return path.startsWith(LINK_PREFIX) && REF_RE.test(path.slice(LINK_PREFIX.length)) ? link : '';
+}
+
+/** { title, link } for a success payload; position only as a positive integer. */
+export function thanksView(data, origin) {
+  const link = saneLink(data && data.link, origin);
+  if (!link) return null;
+  const n = data.position;
+  return { title: Number.isInteger(n) && n > 0 ? positionTitle(n) : THANKS.title, link };
+}
+
 // = site/lib/num.js fmtInt (this module is served alone and cannot import it -- see the header
 // comment; tests/num.test.js's ONE-formatter guard allowlists this exact duplicate, and
 // tests/waitlist.test.js asserts it produces identical output). Unlike places/cap (always <= 500
@@ -120,7 +170,46 @@ function loadPlaces() {
   return placesPromise;
 }
 
-function enhance(form) {
+function el(doc, tag, props = {}, text = '') {
+  const node = doc.createElement(tag);
+  for (const [k, v] of Object.entries(props)) node.setAttribute(k, v);
+  node.textContent = text;
+  return node;
+}
+
+/** Builds the thanks block (title, body, link, WhatsApp / X / copy) after the form and hides the form. */
+function showThanks(form, view, win) {
+  const doc = form.ownerDocument;
+  const box = el(doc, 'section', { class: 'bg-wl-thanks', 'data-waitlist-thanks': '', tabindex: '-1' });
+  box.append(el(doc, 'h2', { class: 't-d2' }, view.title), el(doc, 'p', { class: 't-b' }, THANKS.body));
+  box.append(el(doc, 'label', { class: 'bg-wl__label', for: 'wl-link' }, THANKS.label));
+  const field = el(doc, 'input', { class: 'bg-wl__input', id: 'wl-link', type: 'text', readonly: '', value: view.link });
+  const actions = el(doc, 'div', { class: 'bg-wl-thanks__actions' });
+  const note = el(doc, 'p', { class: 'bg-wl__status', role: 'status', 'aria-live': 'polite' });
+  const said = () => { note.textContent = THANKS.shared; note.setAttribute('data-state', 'ok'); };
+  for (const [kind, label] of [['whatsapp', THANKS.whatsapp], ['x', THANKS.x]]) {
+    const a = el(doc, 'a', { class: 'bg-btn', href: shareUrl(kind, view.link), target: '_blank', rel: 'noopener noreferrer' }, label);
+    a.addEventListener('click', said);
+    actions.append(a);
+  }
+  const copy = el(doc, 'button', { class: 'bg-btn', type: 'button' }, THANKS.copy);
+  copy.addEventListener('click', async () => {
+    try {
+      await win.navigator.clipboard.writeText(view.link);
+    } catch {
+      field.select(); // the clipboard API is refused in some in-app browsers: the field is selected to copy by hand
+    }
+    said();
+  });
+  actions.append(copy);
+  box.append(field, actions, note);
+  form.hidden = true;
+  form.after(box);
+  box.focus();
+}
+
+function enhance(form, win = typeof window === 'undefined' ? null : window) {
+  const ref = win ? refFromSearch(win.location.search) : '';
   const status = form.querySelector('[data-waitlist-status]');
   const button = form.querySelector('button[type="submit"]');
   let busy = false;
@@ -142,12 +231,14 @@ function enhance(form) {
       const res = await fetch(form.action || ENDPOINT, {
         method: 'POST',
         headers: { Accept: 'application/json' },
-        body: new URLSearchParams(new FormData(form)),
+        body: new URLSearchParams([...new FormData(form), ...(ref ? [['ref', ref]] : [])]),
         credentials: 'same-origin',
       });
       const data = await readJson(res);
       const ok = res.ok && data !== null && data.ok === true;
-      say(messageFor(res.status, data), ok ? 'ok' : 'error');
+      const view = ok ? thanksView(data, win.location.origin) : null;
+      if (view) showThanks(form, view, win);
+      else say(messageFor(res.status, data), ok ? 'ok' : 'error');
       if (ok) form.reset();
     } catch {
       say(FALLBACK.offline, 'error');

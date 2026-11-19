@@ -1,47 +1,50 @@
 // Cloudflare Pages Function: POST /api/waitlist (join), GET /api/waitlist (places left).
-// Spec §8 S2–S5, §10; plan S14 and Task 7 (+ Task 7 security review).
+// Spec §8 S2–S5, §10; plan S14 and Task 7; F136 (operator R-525): D1 store, queue position, referral link.
 //
-// Runs in workerd: Web APIs only (fetch types, crypto.subtle, Cache API). No node: imports, no
-// imports at all — this file is deployed as-is.
+// Runs in workerd: Web APIs only (fetch types, crypto.subtle, Cache API, D1). No node: imports; the
+// only imports are the shared helpers in ../_lib (bundled by Pages).
 //
 // Bindings (Pages project → Settings → Functions):
-//   WAITLIST         KV namespace. One key per address: `e:<hex sha256(lower-cased address)>` →
-//                    {"email": <as typed, trimmed>, "ts": <ISO time>}. Nothing else is stored.
-//   WAITLIST_SECRET  secret, ≥ 32 characters: the HMAC key for the per-IP rate-limit bucket.
+//   DB               D1 database, one table (d1/0001_joins.sql): joins(id, email_hash UNIQUE, email, ts,
+//                    ref_code UNIQUE, referred_by, referrals). The id is the sign-up order.
+//   WAITLIST_SECRET  secret, ≥ 32 characters: the HMAC key for the per-IP rate-limit bucket and the
+//                    referral code (first 10 hex of HMAC(secret, lower-cased address)).
 //   WAITLIST_HOST    the one hostname the waitlist answers on (e.g. "betgaffer.com"). Any other
 //                    host — <project>.pages.dev, preview aliases, www — gets 503: those bypass the
 //                    WAF rule and the Cache API, so every protection below would be off there.
+//   REFERRAL_CAP     optional, default 20: referrals above it stop counting toward the rank.
+//   SHOW_POSITION    optional, "1" to put the queue position in the JSON answer (operator decision D31;
+//                    default off, so the answer carries the link only).
 //
-// Budget (free plan): KV allows 1,000 writes and 1,000 lists a day, one write per second per key,
-// and is eventually consistent; the Cache API works on a custom domain only. So a new address costs
-// exactly one write, an existing one none; the places line counts `e:` keys with list() at most once
-// per 600 s per data centre (cached; a failed list is remembered for 60 s); the per-IP limit is a
-// Cache-API backstop to the WAF rule (docs/DEPLOY.md), keyed on HMAC(secret, IPv4 address or IPv6
-// /56) — nothing IP-derived reaches KV.
+// Rank: referrals (capped) descending, then sign-up order. A new address costs one insert, plus one
+// update when its valid ref names a member; an existing one costs none. The places line is one COUNT,
+// cached 600 s per data centre. The per-IP limit is a Cache-API backstop to the WAF rule
+// (docs/DEPLOY.md), keyed on HMAC(secret, IPv4 address or IPv6 /56) — nothing IP-derived reaches D1.
 //
-// Enumeration (spec S3): a new and an existing address get the same response. Two side channels are
-// narrowed too: (1) when a KV write fails (e.g. the daily write limit), a Cache-API "kv-down" flag
-// makes every join IN THAT DATA CENTRE answer 503 before any record is read. The Cache API is per
-// data centre, so after a global write exhaustion an existing address can still read 200 in a data
-// centre where no write has failed yet, until the first new-address attempt there sets its flag.
-// That residual risk is accepted on the free plan (the Workers Paid plan removes the daily write
-// cap). A same-key 429 (two racing joins for one new address) is a success, not an outage, and sets
-// no flag. (2) success and 503 joins are padded to a 1,000 ms minimum, so the extra write a new
-// address costs is not visible in the timing.
+// Enumeration (spec S3, relaxed by F136): a new and an existing address get the same answer SHAPE and
+// the same text; the link is derived from the address, so an address owner gets their own link either
+// way. When a write fails a Cache-API "store-down" flag makes every join in that data centre answer 503
+// before any record is read. Success and 503 joins are padded to a 1,000 ms minimum.
+//
+// shortcut: the insert and the referrer update are two statements, so a crash between them loses one
+// referral count; upgrade to a batch with a conditional update if that ever matters.
 //
 // Privacy: this file never logs an email address or an IP.
+
+import {
+  cacheStore, cacheKey, cacheWrite, cacheRead, sha256Hex, refCode, overLimit,
+} from '../_lib/waitlist-core.js';
 
 const CAP = 500;                  // = site/config.js waitlist_places = founding.js WAITLIST_PLACES (asserted by tests/waitlist.test.js)
 const MAX_BODY = 2048;
 const RATE_LIMIT = 20;            // attempts per bucket per window (loose: carrier NAT puts many behind one IP)
-const RATE_WINDOW_S = 3600;
 const PLACES_CACHE_S = 600;
-const KV_DOWN_S = 60;             // flag lifetime after a write error that is not the daily limit
-const LIST_PAGE = 1000;
-const MAX_LIST_PAGES = 10;        // a bound on the pagination loop; 500 records never need more than one page
+const DOWN_S = 60;                // flag lifetime after a write error that is not the daily limit
+const DEFAULT_REFERRAL_CAP = 20;
 const MIN_SECRET = 32;
 const JOIN_FLOOR_MS = 1000;
-const PLACES_FAIL_S = 60;         // a failed list is answered 503 from cache for this long
+const PLACES_FAIL_S = 60;         // a failed count is answered 503 from cache for this long
+const REF_RE = /^[0-9a-f]{10}$/;
 
 const MESSAGES = Object.freeze({
   // Must equal THANKS_MESSAGE in site/lib/waitlist-form.js (this file cannot import site code;
@@ -96,8 +99,8 @@ function json(status, payload) {
 }
 
 /** The one response builder for POST: JSON for the script, a 303 to a result page for no-JS. */
-function outcome(request, { status, message }) {
-  if (wantsJson(request)) return json(status, { ok: status === 200, message });
+function outcome(request, { status, message, ...share }) {
+  if (wantsJson(request)) return json(status, { ok: status === 200, message, ...share });
   return new Response(null, { status: 303, headers: { ...BASE_HEADERS, Location: RESULT_PAGE[status] } });
 }
 
@@ -106,9 +109,8 @@ const result = (status, message) => ({ status, message });
 // ─── helpers ────────────────────────────────────────────────────────────────────────────────────
 
 function configured(env) {
-  return Boolean(env && env.WAITLIST
-    && typeof env.WAITLIST.get === 'function' && typeof env.WAITLIST.put === 'function'
-    && typeof env.WAITLIST.list === 'function'
+  return Boolean(env && env.DB
+    && typeof env.DB.prepare === 'function'
     && typeof env.WAITLIST_SECRET === 'string' && env.WAITLIST_SECRET.length >= MIN_SECRET
     && typeof env.WAITLIST_HOST === 'string' && env.WAITLIST_HOST.trim() !== '');
 }
@@ -118,55 +120,7 @@ function onHost(request, env) {
   return new URL(request.url).hostname === env.WAITLIST_HOST.trim().toLowerCase();
 }
 
-/** KV's one-write-per-second-per-key refusal: another join for the same address is storing it. */
-const sameKeyRace = (err) => /429|too many/i.test(err && typeof err.message === 'string' ? err.message : String(err));
 
-function cacheStore() {
-  try {
-    const c = globalThis.caches;
-    return c && c.default && typeof c.default.match === 'function' && typeof c.default.put === 'function'
-      ? c.default : null;
-  } catch {
-    return null;
-  }
-}
-
-const cacheKey = (request, path) => new Request(`${new URL(request.url).origin}/__waitlist/${path}`, { method: 'GET' });
-
-/** A cache write that never fails the request: handed to waitUntil when present, else awaited. */
-async function cacheWrite(context, cache, key, body, maxAge) {
-  const write = (async () => {
-    try {
-      await cache.put(key, new Response(body, {
-        headers: { 'Content-Type': 'application/json', 'Cache-Control': `max-age=${maxAge}` },
-      }));
-    } catch { /* the cache is a backstop / optimisation */ }
-  })();
-  if (typeof context.waitUntil === 'function') context.waitUntil(write);
-  else await write;
-}
-
-async function cacheRead(cache, key) {
-  try {
-    const hit = await cache.match(key);
-    return hit ? await hit.json() : null;
-  } catch {
-    return null;
-  }
-}
-
-const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
-
-async function sha256Hex(text) {
-  return hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
-}
-
-async function hmacHex(secret, text) {
-  const key = await crypto.subtle.importKey(
-    'raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'],
-  );
-  return hex(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(text)));
-}
 
 class BodyTooLarge extends Error {}
 
@@ -212,7 +166,7 @@ function parseFields(kind, text) {
     if (data === null || typeof data !== 'object' || Array.isArray(data)) return null;
     field = (k) => (Object.prototype.hasOwnProperty.call(data, k) ? data[k] : undefined);
   }
-  return { email: field('email'), adult: field('adult'), honeypot: field('bg_ref') };
+  return { email: field('email'), adult: field('adult'), honeypot: field('bg_ref'), ref: field('ref') };
 }
 
 function bodyKind(request) {
@@ -233,97 +187,36 @@ function checkEmail(raw) {
   return EMAIL_RE.test(email) ? email : null;
 }
 
-/**
- * The rate-limit identity: an IPv4 address as-is, an IPv6 address reduced to its /56 (one
- * subscriber typically holds a /56 or larger, so rotating the low 72 bits must not buy fresh buckets).
- * Unparseable input is used verbatim — it is only ever hashed.
- */
-function rateIdentity(ip) {
-  let s = ip.trim().toLowerCase();
-  if (!s.includes(':')) return `v4:${s}`;
-  s = s.replace(/%.*$/, '');                             // zone id
-  const v4tail = /^(.*:)(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(s);
-  if (v4tail) {                                          // dotted IPv4 tail → two hex groups
-    const o = v4tail.slice(2).map(Number);
-    if (o.some((n) => n > 255)) return `raw:${s}`;
-    s = `${v4tail[1]}${((o[0] << 8) | o[1]).toString(16)}:${((o[2] << 8) | o[3]).toString(16)}`;
-  }
-  const halves = s.split('::');
-  if (halves.length > 2) return `raw:${s}`;
-  const head = halves[0] ? halves[0].split(':') : [];
-  const tail = halves.length === 2 && halves[1] ? halves[1].split(':') : [];
-  let groups;
-  if (halves.length === 2) {
-    const missing = 8 - head.length - tail.length;
-    if (missing < 1) return `raw:${s}`;
-    groups = [...head, ...Array(missing).fill('0'), ...tail];
-  } else {
-    groups = head;
-  }
-  if (groups.length !== 8 || !groups.every((g) => /^[0-9a-f]{1,4}$/.test(g))) return `raw:${s}`;
-  const n = groups.map((g) => parseInt(g, 16));
-  if (n.slice(0, 5).every((x) => x === 0) && n[5] === 0xffff) {   // IPv4-mapped: per IPv4 address
-    return `v4:${n[6] >> 8}.${n[6] & 255}.${n[7] >> 8}.${n[7] & 255}`;
-  }
-  // /56: groups 0-2 and the high byte of group 3 (ISPs commonly delegate a /56 per subscriber).
-  return `v6:${n.slice(0, 3).map((x) => x.toString(16)).join(':')}:${(n[3] & 0xff00).toString(16)}::/56`;
-}
-
-/**
- * Per-IP backstop. Returns true when this attempt is over the limit. Skipped (false) when the Cache
- * API or the client IP is unavailable, or when the cache throws: a backstop must never take the
- * form down.
- */
-async function overLimit(context, env) {
-  const { request } = context;
-  const cache = cacheStore();
-  const ip = request.headers.get('CF-Connecting-IP');
-  if (!cache || !ip) return false;
-  try {
-    const bucket = await hmacHex(env.WAITLIST_SECRET, `rl:${rateIdentity(ip)}`);
-    const key = cacheKey(request, `rl/${bucket}`);
-    const now = Math.floor(Date.now() / 1000);
-    let start = now;
-    let count = 0;
-    const v = await cacheRead(cache, key);
-    if (v && Number.isInteger(v.start) && Number.isInteger(v.count)
-      && v.start <= now && now - v.start < RATE_WINDOW_S && v.count >= 0) {
-      ({ start, count } = v);
-    }
-    count += 1;
-    if (count > RATE_LIMIT) return true;
-    const remaining = Math.max(1, start + RATE_WINDOW_S - now);
-    await cacheWrite(context, cache, key, JSON.stringify({ start, count }), remaining);
-    return false;
-  } catch {
-    return false;
-  }
-}
-
-/** Seconds the kv-down flag should live: to the next 00:00 UTC for the daily limit, else 60. */
-function kvDownSeconds(err) {
+/** Seconds the store-down flag should live: to the next 00:00 UTC for the daily limit, else 60. */
+function downSeconds(err) {
   const message = err && typeof err.message === 'string' ? err.message : String(err);
-  if (!/limit/i.test(message)) return KV_DOWN_S;
+  if (!/limit/i.test(message)) return DOWN_S;
   const nowS = Math.floor(Date.now() / 1000);
   return Math.max(1, 86400 - (nowS % 86400));
 }
 
-/**
- * Every `e:` record, counted with list(). Used for BOTH the waitlist places (capped at CAP) and the
- * honest total number of applications (operator 2026-10-19: "a true reflection of how many people
- * have applied" -- uncapped, since applications keep being accepted after the 500 founding places are
- * gone). No early exit at CAP any more: MAX_LIST_PAGES (10 x LIST_PAGE = 10,000) is the only bound.
- */
-async function countRecords(kv) {
-  let count = 0;
-  let cursor;
-  for (let page = 0; page < MAX_LIST_PAGES; page += 1) {
-    const r = await kv.list(cursor ? { prefix: 'e:', limit: LIST_PAGE, cursor } : { prefix: 'e:', limit: LIST_PAGE });
-    count += Array.isArray(r && r.keys) ? r.keys.length : 0;
-    if (!r || r.list_complete || !r.cursor) break;
-    cursor = r.cursor;
-  }
-  return count;
+const referralCap = (env) => {
+  const raw = String(env.REFERRAL_CAP ?? '').trim();
+  const n = Number(raw);
+  return raw !== '' && Number.isInteger(n) && n >= 0 ? n : DEFAULT_REFERRAL_CAP;
+};
+
+/** 1 + the members ranked above row `id`: more capped referrals, or equal and signed up earlier. */
+async function positionOf(db, id, referrals, cap) {
+  const mine = Math.min(referrals, cap);
+  const row = await db.prepare(
+    'SELECT COUNT(*) AS n FROM joins WHERE MIN(referrals, ?) > ? OR (MIN(referrals, ?) = ? AND id < ?)',
+  ).bind(cap, mine, cap, mine, id).first();
+  return 1 + (row ? row.n : 0);
+}
+
+const linkFor = (env, code) => ({ link: `https://${env.WAITLIST_HOST.trim().toLowerCase()}/r/${code}` });
+
+/** The JSON a successful join adds to the message: the personal link, and the position when the flag is on. */
+async function shareFields(env, db, code, row) {
+  const out = linkFor(env, code);
+  if (env.SHOW_POSITION === '1') out.position = await positionOf(db, row.id, row.referrals, referralCap(env));
+  return out;
 }
 
 // ─── join ───────────────────────────────────────────────────────────────────────────────────────
@@ -351,10 +244,13 @@ async function join(context) {
   if (!fields) return result(400, MESSAGES.unreadable);
 
   // Every readable same-origin attempt counts, valid or not.
-  if (await overLimit(context, env)) return result(429, MESSAGES.slow);
+  if (await overLimit(context, env.WAITLIST_SECRET, 'rl', RATE_LIMIT)) return result(429, MESSAGES.slow);
 
   // Honeypot: indistinguishable from a real success, and nothing is stored.
-  if (fields.honeypot !== undefined && fields.honeypot !== '') return result(200, MESSAGES.ok);
+  if (fields.honeypot !== undefined && fields.honeypot !== '') {
+    const lower = typeof fields.email === 'string' ? fields.email.trim().toLowerCase() : '';
+    return { ...result(200, MESSAGES.ok), ...linkFor(env, await refCode(env.WAITLIST_SECRET, lower)) };
+  }
 
   if (fields.adult !== 'yes') return result(400, MESSAGES.adult);
   const email = checkEmail(fields.email);
@@ -363,35 +259,37 @@ async function join(context) {
   // While a write has recently failed, every join is refused BEFORE any record is read: otherwise
   // an existing address (read only) would succeed while a new one (needs a write) would fail.
   const cache = cacheStore();
-  const downKey = cacheKey(request, 'kv-down');
+  const downKey = cacheKey(request, 'store-down');
   if (cache && (await cacheRead(cache, downKey))) return result(503, MESSAGES.down);
 
-  const kv = env.WAITLIST;
-  let key;
-  let existing;
+  const db = env.DB;
+  const lower = email.toLowerCase();
+  let code;
+  let row;
   try {
-    key = `e:${await sha256Hex(email.toLowerCase())}`;
-    existing = await kv.get(key);
-  } catch {
-    console.error('waitlist: storage read error on join'); // fixed text: no address, no IP, no key
+    const hash = await sha256Hex(lower);
+    code = await refCode(env.WAITLIST_SECRET, lower);
+    row = await db.prepare('SELECT id, referrals FROM joins WHERE email_hash = ?').bind(hash).first();
+    if (row === null) {
+      // A ref that names no member (or is malformed, or is this address) is ignored, never an error.
+      const ref = typeof fields.ref === 'string' && REF_RE.test(fields.ref) && fields.ref !== code ? fields.ref : null;
+      const referrer = ref ? await db.prepare('SELECT 1 AS ok FROM joins WHERE ref_code = ?').bind(ref).first() : null;
+      // INSERT OR IGNORE: two racing joins for one new address leave one row; only the winner counts a referral.
+      const ins = await db.prepare(
+        'INSERT OR IGNORE INTO joins (email_hash, email, ts, ref_code, referred_by) VALUES (?, ?, ?, ?, ?)',
+      ).bind(hash, email, new Date().toISOString(), code, referrer ? ref : null).run();
+      if (referrer && ins.meta.changes === 1) {
+        await db.prepare('UPDATE joins SET referrals = referrals + 1 WHERE ref_code = ?').bind(ref).run();
+      }
+      row = await db.prepare('SELECT id, referrals FROM joins WHERE email_hash = ?').bind(hash).first();
+    }
+    if (row === null) throw new Error('row missing after insert');
+    return { ...result(200, MESSAGES.ok), ...(await shareFields(env, db, code, row)) };
+  } catch (err) {
+    console.error('waitlist: storage error on join'); // fixed text: no address, no IP, no key
+    if (cache) await cacheWrite(context, cache, downKey, '{"down":true}', downSeconds(err));
     return result(503, MESSAGES.down);
   }
-  if (existing === null) {
-    try {
-      await kv.put(key, JSON.stringify({ email, ts: new Date().toISOString() }));
-    } catch (err) {
-      // Two simultaneous joins for one new address: KV refuses the second write with 429 because
-      // the first is storing the same record. That is a success, not an outage — answering 503
-      // (or setting the flag) would reveal the race and let anyone trip the flag cheaply.
-      if (!sameKeyRace(err)) {
-        console.error('waitlist: storage write error on join');
-        if (cache) await cacheWrite(context, cache, downKey, '{"down":true}', kvDownSeconds(err));
-        return result(503, MESSAGES.down);
-      }
-    }
-  }
-  // Identical for a new and an existing address (spec S3).
-  return result(200, MESSAGES.ok);
 }
 
 export async function onRequestPost(context) {
@@ -421,7 +319,7 @@ export async function onRequestGet(context) {
   const key = cacheKey(request, 'places');
   if (cache) {
     const v = await cacheRead(cache, key);
-    if (v && v.down === true) return json(503, { ok: false, message: MESSAGES.down }); // recent list failure
+    if (v && v.down === true) return json(503, { ok: false, message: MESSAGES.down }); // recent count failure
     if (v && Number.isInteger(v.places_left) && v.places_left >= 0 && v.places_left <= CAP && v.cap === CAP
       && Number.isInteger(v.applications) && v.applications >= 0) {
       return json(200, { places_left: v.places_left, cap: CAP, applications: v.applications });
@@ -430,10 +328,10 @@ export async function onRequestGet(context) {
 
   let count;
   try {
-    count = await countRecords(env.WAITLIST);
+    count = (await env.DB.prepare('SELECT COUNT(*) AS n FROM joins').first()).n;
   } catch {
-    console.error('waitlist: storage list error on places');
-    // Remember the failure briefly so a burst of page views does not re-list (and burn list budget).
+    console.error('waitlist: storage count error on places');
+    // Remember the failure briefly so a burst of page views does not re-query.
     if (cache) await cacheWrite(context, cache, key, '{"down":true}', PLACES_FAIL_S);
     return json(503, { ok: false, message: MESSAGES.down });
   }
