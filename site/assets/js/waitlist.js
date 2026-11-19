@@ -53,9 +53,9 @@ export function shareUrl(kind, link) {
 const REF_RE = /^[0-9a-f]{10}$/;
 const LINK_PREFIX = '/r/';
 
-/** The ref code from a location.search string, or '' when absent or malformed. */
-export function refFromSearch(search) {
-  const r = new URLSearchParams(search || '').get('r');
+/** The ref code from a location.hash string (#r=<code>), or '' when absent or malformed. */
+export function refFromHash(hash) {
+  const r = new URLSearchParams(String(hash || '').replace(/^#/, '')).get('r');
   return r !== null && REF_RE.test(r) ? r : '';
 }
 
@@ -209,7 +209,7 @@ function showThanks(form, view, win) {
 }
 
 function enhance(form, win = typeof window === 'undefined' ? null : window) {
-  const ref = win ? refFromSearch(win.location.search) : '';
+  const ref = win ? refFromHash(win.location.hash) : '';
   const status = form.querySelector('[data-waitlist-status]');
   const button = form.querySelector('button[type="submit"]');
   let busy = false;

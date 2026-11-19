@@ -20,7 +20,7 @@ import {
   waitlistForm, waitlistResultPage, waitlistResultMeta, WAITLIST_RESULT_KINDS, CONSENT_TEXT, WAITLIST_CAP, THANKS_MESSAGE,
 } from '../site/lib/waitlist-form.js';
 import {
-  placesText, messageFor, placesUpdater, THANKS, positionTitle, shareUrl, refFromSearch, saneLink, thanksView,
+  placesText, messageFor, placesUpdater, THANKS, positionTitle, shareUrl, refFromHash, saneLink, thanksView,
 } from '../site/assets/js/waitlist.js';
 import { WAITLIST_PLACES } from '../site/lib/founding.js';
 import { escHtml } from '../site/lib/esc.js';
@@ -58,6 +58,8 @@ class FakeD1 {
     this.db.exec(readFileSync(new URL('../d1/0001_joins.sql', import.meta.url), 'utf8'));
     this.reads = 0;
     this.placesQueries = 0;
+    this.holdLookups = 0;   // the first n address look-ups wait for each other, so racing joins both see "absent"
+    this.waiting = [];
     this.runs = 0;
     this.failRead = null;   // (sql) => boolean
     this.failWrite = null;  // (sql) => boolean
@@ -70,9 +72,19 @@ class FakeD1 {
     const tick = () => { if (this.clock) this.clock.now += this.opCost; };
     return {
       bind: (...args) => ({
+        sql,
+        args,
         first: async () => {
           this.reads += 1; tick();
           if (sql === PLACES_SQL) this.placesQueries += 1;
+          if (this.holdLookups > 0 && sql.includes('WHERE email_hash')) {
+            const row = this.db.prepare(sql).get(...args) ?? null;
+            await new Promise((resolve) => {
+              this.waiting.push(resolve);
+              if (this.waiting.length >= this.holdLookups) { this.holdLookups = 0; this.waiting.splice(0).forEach((r) => r()); }
+            });
+            return row;
+          }
           if (this.failRead && this.failRead(sql)) throw new Error('D1_ERROR: read failed');
           return this.db.prepare(sql).get(...args) ?? null;
         },
@@ -84,6 +96,24 @@ class FakeD1 {
       }),
       first: async () => this.prepare(sql).bind().first(),
     };
+  }
+
+  /** D1 batch: the statements run in one transaction; any failure rolls all back. One write op. */
+  async batch(stmts) {
+    this.runs += 1;
+    if (this.clock) this.clock.now += this.opCost;
+    this.db.exec('BEGIN');
+    try {
+      const out = stmts.map((st) => {
+        if (this.failWrite && this.failWrite(st.sql)) throw new Error(this.writeError);
+        return { meta: { changes: Number(this.db.prepare(st.sql).run(...st.args).changes) } };
+      });
+      this.db.exec('COMMIT');
+      return out;
+    } catch (err) {
+      this.db.exec('ROLLBACK');
+      throw err;
+    }
   }
 
   count() { return this.db.prepare('SELECT COUNT(*) AS n FROM joins').get().n; }
@@ -909,6 +939,20 @@ test('REFERRAL_CAP is read as a whole number, else the default of 20', async () 
   assert.equal(await positionOfEmail(d1, 'late@example.com', { SHOW_POSITION: '1', REFERRAL_CAP: '0' }), 2, 'a cap of 0 counts none');
 });
 
+test('referral is atomic: a failing count update rolls the insert back; a racing duplicate counts once', async () => {
+  const d1 = new FakeD1();
+  await join(d1, 'host@example.com');
+  const code = await codeOf('host@example.com');
+  d1.failWrite = (q) => q.startsWith('UPDATE joins SET referrals');
+  assert.equal((await join(d1, 'friend@example.com', { ref: code })).status, 503);
+  assert.ok(!d1.has('friend@example.com'), 'no row without its count');
+  assert.equal(d1.row('host@example.com').referrals, 0);
+  d1.failWrite = null;
+  d1.holdLookups = 2;
+  await Promise.all([join(d1, 'twin@example.com', { ref: code }), join(d1, 'twin@example.com', { ref: code })]);
+  assert.equal(d1.row('host@example.com').referrals, 1);
+});
+
 test('the API never returns a referred address: the answer carries only message, link and position (Legal AA)', async () => {
   const d1 = new FakeD1();
   await join(d1, 'host@example.com');
@@ -945,10 +989,10 @@ const rGet = (code, { ip = IP, e = { WAITLIST_SECRET: SECRET } } = {}) => onRequ
   params: { code: [code] },
 });
 
-test('/r/<code>: 302 to /waitlist/?r=<code> for a well-formed code, to / for anything else; no-store', async () => {
+test('/r/<code>: 302 to /waitlist/#r=<code> for a well-formed code, to / for anything else; no-store', async () => {
   const ok = await rGet('0123456789');
   assert.equal(ok.status, 302);
-  assert.equal(ok.headers.get('Location'), '/waitlist/?r=0123456789');
+  assert.equal(ok.headers.get('Location'), '/waitlist/#r=0123456789');
   assert.equal(ok.headers.get('Cache-Control'), 'no-store');
   for (const bad of ['short', '0123456789a', 'ZZZZZZZZZZ', '..%2f..%2fx', '']) {
     const r = await rGet(bad);
@@ -1162,9 +1206,9 @@ test('thanks copy never promises: no date, countdown, Credits figure, "guarantee
   assert.ok(!/guarantee|countdown|\bwin\b|credits|soon|\b20\d\d\b/i.test(all), all);
 });
 
-test('refFromSearch / saneLink / thanksView: only a well-formed code and this site\'s own /r/ link get through', () => {
-  assert.equal(refFromSearch('?r=0123456789'), '0123456789');
-  for (const bad of ['', '?r=', '?r=XYZ', '?r=0123456789a', '?x=0123456789', '?r=<script>']) assert.equal(refFromSearch(bad), '', bad);
+test('refFromHash / saneLink / thanksView: only a well-formed code and this site\'s own /r/ link get through', () => {
+  assert.equal(refFromHash('#r=0123456789'), '0123456789');
+  for (const bad of ['', '#', '#r=', '#r=XYZ', '#r=0123456789a', '#x=0123456789', '#r=<script>']) assert.equal(refFromHash(bad), '', bad);
   const origin = 'https://betgaffer.com';
   assert.equal(saneLink(`${origin}/r/0123456789`, origin), `${origin}/r/0123456789`);
   for (const bad of ['https://evil.example/r/0123456789', `${origin}/r/short`, `${origin}/x/0123456789`, `${origin}/r/0123456789/extra`, 7, null]) {

@@ -26,9 +26,6 @@
 // way. When a write fails a Cache-API "store-down" flag makes every join in that data centre answer 503
 // before any record is read. Success and 503 joins are padded to a 1,000 ms minimum.
 //
-// shortcut: the insert and the referrer update are two statements, so a crash between them loses one
-// referral count; upgrade to a batch with a conditional update if that ever matters.
-//
 // Privacy: this file never logs an email address or an IP.
 
 import {
@@ -275,12 +272,12 @@ async function join(context) {
       const ref = typeof fields.ref === 'string' && REF_RE.test(fields.ref) && fields.ref !== code ? fields.ref : null;
       const referrer = ref ? await db.prepare('SELECT 1 AS ok FROM joins WHERE ref_code = ?').bind(ref).first() : null;
       // INSERT OR IGNORE: two racing joins for one new address leave one row; only the winner counts a referral.
-      const ins = await db.prepare(
+      const insert = db.prepare(
         'INSERT OR IGNORE INTO joins (email_hash, email, ts, ref_code, referred_by) VALUES (?, ?, ?, ?, ?)',
-      ).bind(hash, email, new Date().toISOString(), code, referrer ? ref : null).run();
-      if (referrer && ins.meta.changes === 1) {
-        await db.prepare('UPDATE joins SET referrals = referrals + 1 WHERE ref_code = ?').bind(ref).run();
-      }
+      ).bind(hash, email, new Date().toISOString(), code, referrer ? ref : null);
+      // One transaction: the referrer's count moves only if this insert added a row (changes() = 1).
+      if (referrer) await db.batch([insert, db.prepare('UPDATE joins SET referrals = referrals + 1 WHERE ref_code = ? AND changes() = 1').bind(ref)]);
+      else await insert.run();
       row = await db.prepare('SELECT id, referrals FROM joins WHERE email_hash = ?').bind(hash).first();
     }
     if (row === null) throw new Error('row missing after insert');
