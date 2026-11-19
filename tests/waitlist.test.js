@@ -841,7 +841,15 @@ const codeOf = async (email) => (await linkOf(email)).split('/r/')[1];
 let joinSeq = 0;
 const join = (d1, email, { ref, ...extra } = {}, e = {}) => post(env(d1, e), { ...extra, ip: `192.0.2.${(joinSeq += 1) % 250 + 1}`, fields: { email, ...(ref ? { ref } : {}) } });
 const SHOW = { SHOW_POSITION: '1' };
-const positionOfEmail = async (d1, email, e = SHOW) => (await (await join(d1, email, {}, e)).json()).position;
+// The rank read straight from the table (the Function never reveals it for an existing address).
+const positionOfEmail = async (d1, email, e = SHOW) => {
+  const raw = Number(e.REFERRAL_CAP);
+  const cap = String(e.REFERRAL_CAP ?? '').trim() !== '' && Number.isInteger(raw) && raw >= 0 ? raw : 20;
+  const me = d1.row(email);
+  const above = d1.all().filter((r) => Math.min(r.referrals, cap) > Math.min(me.referrals, cap)
+    || (Math.min(r.referrals, cap) === Math.min(me.referrals, cap) && r.id < me.id));
+  return above.length + 1;
+};
 
 test('position: three joins are 1, 2, 3, shown only when SHOW_POSITION is on; the link is always there', async () => {
   const d1 = new FakeD1();
@@ -850,9 +858,9 @@ test('position: three joins are 1, 2, 3, shown only when SHOW_POSITION is on; th
     assert.equal(j.position, i + 1);
     assert.equal(j.link, await linkOf(who));
   }
-  const off = await (await join(d1, 'a@example.com')).json();
+  const off = await (await join(d1, 'z@example.com')).json();
   assert.ok(!('position' in off), 'flag off: no position in the answer');
-  assert.equal(off.link, await linkOf('a@example.com'));
+  assert.equal(off.link, await linkOf('z@example.com'));
 });
 
 test("a join with a member's ref lifts that member above an earlier joiner with no referrals", async () => {
@@ -892,13 +900,16 @@ test('the cap: referrals above REFERRAL_CAP stop moving the referrer (the count 
   assert.equal(await positionOfEmail(d1, 'c@example.com', e), 2);
 });
 
-test('an existing address gets the same answer, and rejoining counts no second referral', async () => {
+test('an existing address gets its link but never its position back (no rank oracle); rejoining counts no second referral', async () => {
   const d1 = new FakeD1();
   await join(d1, 'host@example.com');
   const code = await codeOf('host@example.com');
-  const first = await snap(await join(d1, 'friend@example.com', { ref: code }, SHOW));
-  const again = await snap(await join(d1, 'friend@example.com', { ref: code }, SHOW));
-  assert.deepEqual(again, first);
+  const first = await (await join(d1, 'friend@example.com', { ref: code }, SHOW)).json();
+  const again = await (await join(d1, 'friend@example.com', { ref: code }, SHOW)).json();
+  assert.equal(first.position, 2);
+  assert.ok(!('position' in again), 'POST never returns the rank of an existing address');
+  assert.equal(again.link, first.link);
+  assert.deepEqual({ ...again, position: undefined }, { ...first, position: undefined });
   assert.equal(d1.row('host@example.com').referrals, 1);
   assert.equal(d1.count(), 2);
 });
@@ -999,6 +1010,22 @@ test('/r/<code>: 302 to /waitlist/#r=<code> for a well-formed code, to / for any
     assert.equal(r.status, 302);
     assert.equal(r.headers.get('Location'), '/', bad);
   }
+});
+
+test('/r/<code> fails closed without a usable secret (R-421)', async () => {
+  for (const e of [{}, { WAITLIST_SECRET: 'short' }]) {
+    const r = await rGet('0123456789', { e });
+    assert.equal(r.status, 503);
+    assert.equal(r.headers.get('Location'), null);
+  }
+});
+
+test('GET places is rate-limited in code too (R-421): the 301st read in the hour is 429', async () => {
+  installCache();
+  const d1 = new FakeD1();
+  const read = () => run(onRequestGet, new Request(ENDPOINT, { headers: { Accept: 'application/json', 'CF-Connecting-IP': IP } }), env(d1));
+  for (let i = 0; i < 300; i += 1) assert.equal((await read()).status, 200, `read ${i + 1}`);
+  await assertJson(await read(), 429, MSG.slow);
 });
 
 test('/r/<code> is rate-limited per IP (R-421): the 121st request in the hour is 429; another IP is unaffected', async () => {

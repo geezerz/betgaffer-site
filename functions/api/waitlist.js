@@ -35,6 +35,7 @@ import {
 const CAP = 500;                  // = site/config.js waitlist_places = founding.js WAITLIST_PLACES (asserted by tests/waitlist.test.js)
 const MAX_BODY = 2048;
 const RATE_LIMIT = 20;            // attempts per bucket per window (loose: carrier NAT puts many behind one IP)
+const PLACES_RATE_LIMIT = 300;    // places reads per bucket per hour: a page view is one GET, and the answer is cached
 const PLACES_CACHE_S = 600;
 const DOWN_S = 60;                // flag lifetime after a write error that is not the daily limit
 const DEFAULT_REFERRAL_CAP = 20;
@@ -209,10 +210,14 @@ async function positionOf(db, id, referrals, cap) {
 
 const linkFor = (env, code) => ({ link: `https://${env.WAITLIST_HOST.trim().toLowerCase()}/r/${code}` });
 
-/** The JSON a successful join adds to the message: the personal link, and the position when the flag is on. */
-async function shareFields(env, db, code, row) {
+/**
+ * The JSON a successful join adds to the message: the personal link always, and the position only for a
+ * brand-new join with the flag on. An existing address never gets its rank back from POST, so a stranger
+ * typing someone else's address cannot read where they stand.
+ */
+async function shareFields(env, db, code, row, isNew) {
   const out = linkFor(env, code);
-  if (env.SHOW_POSITION === '1') out.position = await positionOf(db, row.id, row.referrals, referralCap(env));
+  if (isNew && env.SHOW_POSITION === '1') out.position = await positionOf(db, row.id, row.referrals, referralCap(env));
   return out;
 }
 
@@ -267,7 +272,8 @@ async function join(context) {
     const hash = await sha256Hex(lower);
     code = await refCode(env.WAITLIST_SECRET, lower);
     row = await db.prepare('SELECT id, referrals FROM joins WHERE email_hash = ?').bind(hash).first();
-    if (row === null) {
+    const isNew = row === null;
+    if (isNew) {
       // A ref that names no member (or is malformed, or is this address) is ignored, never an error.
       const ref = typeof fields.ref === 'string' && REF_RE.test(fields.ref) && fields.ref !== code ? fields.ref : null;
       const referrer = ref ? await db.prepare('SELECT 1 AS ok FROM joins WHERE ref_code = ?').bind(ref).first() : null;
@@ -281,7 +287,7 @@ async function join(context) {
       row = await db.prepare('SELECT id, referrals FROM joins WHERE email_hash = ?').bind(hash).first();
     }
     if (row === null) throw new Error('row missing after insert');
-    return { ...result(200, MESSAGES.ok), ...(await shareFields(env, db, code, row)) };
+    return { ...result(200, MESSAGES.ok), ...(await shareFields(env, db, code, row, isNew)) };
   } catch (err) {
     console.error('waitlist: storage error on join'); // fixed text: no address, no IP, no key
     if (cache) await cacheWrite(context, cache, downKey, '{"down":true}', downSeconds(err));
@@ -311,6 +317,8 @@ export async function onRequestPost(context) {
 export async function onRequestGet(context) {
   const { request, env } = context;
   if (!configured(env) || !onHost(request, env)) return json(503, { ok: false, message: MESSAGES.down });
+
+  if (await overLimit(context, env.WAITLIST_SECRET, 'rp', PLACES_RATE_LIMIT)) return json(429, { ok: false, message: MESSAGES.slow });
 
   const cache = cacheStore();
   const key = cacheKey(request, 'places');

@@ -145,7 +145,7 @@ readable without JavaScript.
 
 - [ ] **WAF rate-limiting rule** (Security → **Security rules** → Create rule → **Rate limiting
       rules**; older dashboards: Security → WAF → Rate limiting rules; the Free plan allows one):
-  - match: URI Path equals `/api/waitlist` (also Method equals `POST` where your plan offers the
+  - match: URI Path equals `/api/waitlist` **or starts with `/r/`** (also Method equals `POST` where your plan offers the
     Method field — the Free plan matches on Path and Verified Bot only, which is fine: a page view
     costs one GET);
   - counting: per IP, **10 requests per 10 seconds**;
@@ -153,7 +153,8 @@ readable without JavaScript.
     timeout are 10 seconds).
 
   This is the primary limit. The Function's own limit (20 attempts per hour per IP, kept in
-  Cloudflare's cache) is only a per-data-centre backstop.
+  Cloudflare's cache; also 300 places reads and 120 `/r/` opens an hour) is only a per-data-centre backstop. Without
+  `WAITLIST_SECRET` the `/r/` route answers 503.
 - [ ] **Under Attack Mode: OFF** (zone Overview → Quick Actions; off by default). The old Security
       Level values such as "Essentially Off" no longer exist; Security Level now only toggles Under
       Attack Mode. Any WAF rule action is **Block — never Challenge**: a challenge sets the
@@ -266,13 +267,16 @@ node -e "console.log(require('crypto').createHash('sha256').update(process.argv[
 ```
 
 Then Storage & databases → **D1** → `betgaffer-waitlist` → **Console**: `SELECT * FROM joins WHERE email_hash = '<hash>'`.
-Ranks use row ids, so never renumber; delete rows only. A deleted member's referral count stays with whoever they referred.
+Ranks use row ids, so never renumber; delete rows only. Erasure of a member, in this order:
+`UPDATE joins SET referred_by = NULL WHERE referred_by = (SELECT ref_code FROM joins WHERE email_hash = ?)`, then
+`DELETE FROM joins WHERE email_hash = ?` (the first clears the link between the member and the friends they referred).
+The referral link is HMAC(`WAITLIST_SECRET`, address): rotating the secret changes every shared link, so don't.
 
 | Request | Action |
 |---|---|
 | Access / portability | Copy the value (`{"email":…,"ts":…}`) into the reply |
 | Erasure, withdraw consent, objection, restriction | Delete the row; confirm by email |
-| Rectification | `UPDATE joins SET email = ?, email_hash = ? WHERE email_hash = ?` (the new hash; the referral link is tied to the old address, so the member should use the link they have) |
+| Rectification | `UPDATE joins SET email = ?, email_hash = ? WHERE email_hash = ?` (the new hash; `ref_code` stays tied to the old address, so the member keeps the link they have) |
 | Under 18 | `DELETE FROM joins WHERE email_hash = ?` |
 
 Deleting a row frees a founding place; the places line catches up within about 10 minutes.

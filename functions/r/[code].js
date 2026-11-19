@@ -16,7 +16,9 @@ const redirect = (to) => new Response(null, {
 export async function onRequestGet(context) {
   const { request, env, params } = context;
   const secret = env && typeof env.WAITLIST_SECRET === 'string' ? env.WAITLIST_SECRET : '';
-  if (secret.length >= 32 && await overLimit(context, secret, 'rr', CLICK_LIMIT)) {
+  // Fail closed: without the secret the limiter cannot key its buckets, so the route is off (R-421).
+  if (secret.length < 32) return new Response('Unavailable', { status: 503, headers: { 'Cache-Control': 'no-store' } });
+  if (await overLimit(context, secret, 'rr', CLICK_LIMIT)) {
     return new Response('Too many requests', { status: 429, headers: { 'Cache-Control': 'no-store', 'Retry-After': '3600' } });
   }
   const code = Array.isArray(params.code) ? params.code[0] : params.code;
