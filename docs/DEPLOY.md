@@ -302,6 +302,11 @@ exception to guests-zero-data, limited to the public tier (team, market, Last 10
 picks or Why). The locked rows move from `/api/gate` to the app's own gate (free sign-up). This site's `/streaks/*`
 pages and `/api/gate` retire with it.
 
+**Cutover to the full platform (planned, nothing deployed).** The teaser's `/waitlist/` gets a 301 to the
+landing's founding section anchor on the platform (R-420: there is no `/founding-member/` page, so the R-18 target is
+dropped). 6c confirms the exact anchor id from WR2 at cutover; `/r/<code>` links shared before then should redirect to the
+same place, with the `#r=` fragment preserved if the platform still reads it.
+
 ## 13. Operator decisions
 
 Operator decisions are tracked privately.
