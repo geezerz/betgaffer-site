@@ -135,6 +135,10 @@ node tools/new-secret.mjs --key C:/Users/<you>/Desktop/betgaffer-secrets/streaks
 - [ ] Bindings and variables apply to **new** deployments only: Deployments → latest production →
       **⋯** → **Retry deployment** (or push a commit).
 
+**Reading the referral counts** (operator, D1 console or `wrangler d1 execute betgaffer-waitlist --remote --command "..."`):
+`SELECT j.id, j.email, j.referrals, r.email AS referred_by FROM joins j LEFT JOIN joins r ON r.ref_code = j.referred_by ORDER BY j.referrals DESC, j.id`.
+Members see only their own count, at `/r/<code>/count` (120 an hour per IP; count only), on a return visit to `/waitlist/`.
+
 Without the `DB` binding, the secret (or a secret under 32 characters) or `WAITLIST_HOST`, the waitlist
 answers "temporarily unavailable" (503). It never pretends to succeed.
 
@@ -153,7 +157,7 @@ readable without JavaScript.
     timeout are 10 seconds).
 
   This is the primary limit. The Function's own limit (20 attempts per hour per IP, kept in
-  Cloudflare's cache; also 300 places reads and 120 `/r/` opens an hour) is only a per-data-centre backstop. Without
+  Cloudflare's cache; also 300 places reads, 120 `/r/` opens and 120 `/r/<code>/count` reads an hour) is only a per-data-centre backstop. Without
   `WAITLIST_SECRET` the `/r/` route answers 503.
 - [ ] **Under Attack Mode: OFF** (zone Overview → Quick Actions; off by default). The old Security
       Level values such as "Essentially Off" no longer exist; Security Level now only toggles Under

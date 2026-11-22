@@ -13,6 +13,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { onRequestGet as onRequestR } from '../functions/r/[code].js';
+import { onRequestGet as onRequestCount } from '../functions/r/[code]/count.js';
 import { importSql } from '../tools/kv-to-d1.mjs';
 import { refCode } from '../functions/_lib/waitlist-core.js';
 import { onRequestPost, onRequestGet } from '../functions/api/waitlist.js';
@@ -20,7 +21,7 @@ import {
   waitlistForm, waitlistResultPage, waitlistResultMeta, WAITLIST_RESULT_KINDS, CONSENT_TEXT, WAITLIST_CAP, THANKS_MESSAGE,
 } from '../site/lib/waitlist-form.js';
 import {
-  placesText, messageFor, placesUpdater, THANKS, positionTitle, shareUrl, refFromHash, saneLink, thanksView,
+  placesText, messageFor, placesUpdater, THANKS, friendsLine, positionTitle, shareUrl, refFromHash, saneLink, thanksView,
 } from '../site/assets/js/waitlist.js';
 import { WAITLIST_PLACES } from '../site/lib/founding.js';
 import { escHtml } from '../site/lib/esc.js';
@@ -1026,6 +1027,51 @@ test('GET places is rate-limited in code too (R-421): the 301st read in the hour
   const read = () => run(onRequestGet, new Request(ENDPOINT, { headers: { Accept: 'application/json', 'CF-Connecting-IP': IP } }), env(d1));
   for (let i = 0; i < 300; i += 1) assert.equal((await read()).status, 200, `read ${i + 1}`);
   await assertJson(await read(), 429, MSG.slow);
+});
+
+// ─── GET /r/<code>/count ────────────────────────────────────────────────────────────────────────
+
+const cGet = (code, { ip = IP, e, clock = fakeTiming() } = {}) => onRequestCount({
+  request: new Request(`${ORIGIN}/r/${code}/count`, { headers: { 'CF-Connecting-IP': ip } }),
+  env: e,
+  params: { code: [code] },
+  __waitlistTiming: clock.timing,
+}).then((res) => Object.assign(res, { clock }));
+
+test('/r/<code>/count: a known code returns the referral count and nothing else; unknown or malformed is 404 after the same floor', async () => {
+  const d1 = new FakeD1();
+  await join(d1, 'host@example.com');
+  const code = await codeOf('host@example.com');
+  for (let i = 0; i < 3; i += 1) await join(d1, `f${i}@example.com`, { ref: code });
+  const known = await cGet(code, { e: env(d1) });
+  assert.equal(known.status, 200);
+  assert.equal(known.headers.get('Cache-Control'), 'no-store');
+  assert.deepEqual(await known.json(), { referrals: 3 });
+  const unknown = await cGet('ffffffffff', { e: env(d1) });
+  const junk = await cGet('../etc/passwd', { e: env(d1) });
+  assert.equal(unknown.status, 404);
+  assert.equal(junk.status, 404);
+  assert.deepEqual(await unknown.json(), { ok: false });
+  assert.equal(unknown.clock.now, 250, 'floored');
+  assert.equal(known.clock.now, 250, 'a known code takes the same floor');
+  assert.equal(junk.clock.now, 250);
+});
+
+test('/r/<code>/count is rate-limited per IP (R-421) and fails closed without the secret or the database', async () => {
+  installCache();
+  const d1 = new FakeD1();
+  for (let i = 0; i < 120; i += 1) assert.equal((await cGet('ffffffffff', { e: env(d1) })).status, 404, `request ${i + 1}`);
+  assert.equal((await cGet('ffffffffff', { e: env(d1) })).status, 429);
+  assert.equal((await cGet('ffffffffff', { e: env(d1), ip: '198.51.100.9' })).status, 404);
+  for (const e of [{}, { DB: d1 }, { DB: d1, WAITLIST_SECRET: 'short' }, { WAITLIST_SECRET: SECRET }]) {
+    assert.equal((await cGet('ffffffffff', { e })).status, 503);
+  }
+});
+
+test('the count line: singular and plural, whole numbers only', () => {
+  assert.equal(friendsLine(0), '0 friends joined with your link');
+  assert.equal(friendsLine(1), '1 friend joined with your link');
+  assert.equal(friendsLine(12), '12 friends joined with your link');
 });
 
 test('/r/<code> is rate-limited per IP (R-421): the 121st request in the hour is 429; another IP is unaffected', async () => {
