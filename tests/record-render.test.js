@@ -127,13 +127,13 @@ test('headline (spec §17.5): header row (title + period) -> the percentage hero
   assert.ok(countLine.html.includes(`<strong class="rec-won">${won}</strong> of ${graded} picks right`), countLine.html);
   // One caption sentence, no percentage.
   const cap = elementWith(head, 'class="rec-hero__cap"');
-  assert.equal(text(cap.html), `Our recommended picks were right ${won} times out of ${graded}.`);
+  assert.equal(text(cap.html), `Our recommended picks were right ${won} times out of ${graded}. As of 7 Oct 2026.`);
   assert.doesNotMatch(text(cap.html), /%/);
   // Order inside the card: header row, hero, count line, caption; nothing after the caption.
   const at = (h) => head.indexOf(h);
   assert.ok(at(top.html) < at(hero.html) && at(hero.html) < at(countLine.html) && at(countLine.html) < at(cap.html), 'order');
   assert.match(head.slice(at(cap.html) + cap.html.length), /^\s*<\/section>$/, 'the period no longer sits at the bottom');
-  assert.equal(seen(head), `Last 30 days ${period} ${pct} ${won} of ${graded} picks right Our recommended picks were right ${won} times out of ${graded}.`);
+  assert.equal(seen(head), `Last 30 days ${period} ${pct} ${won} of ${graded} picks right Our recommended picks were right ${won} times out of ${graded}. As of 7 Oct 2026.`);
 });
 
 test('headline: the period line reads "8 Sep – 7 Oct 2026" and is the only claim part', () => {
@@ -654,4 +654,9 @@ test('Our Record receipt line (R-263): no implementation date, nothing about lis
   assert.ok(html.includes("<li>Each day&#39;s card now carries a receipt code.</li>"));
   assert.doesNotMatch(html, /after kick-?off|listing time|data file|From d{1,2} [A-Z][a-z]+ d{4}/i);
   assert.doesNotMatch(renderRecord(REC, { ...OPTS, days: ['2026-10-08'], since: null }), /receipt code/, 'no receipt run, no claim');
+});
+test('headline: the caption is dated "As of" from record.as_of in Lagos time, and carries no date when as_of is null', () => {
+  const cap = (r) => text(elementWith(headOf(renderRecord(r, OPTS)), 'class="rec-hero__cap"').html);
+  assert.match(cap(rec((x) => { x.as_of = '2026-10-07T23:30:00Z'; })), /As of 8 Oct 2026\.$/, '23:30 UTC is already the 8th in Lagos');
+  assert.doesNotMatch(cap(rec((x) => { x.as_of = null; })), /As of/);
 });

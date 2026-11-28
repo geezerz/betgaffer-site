@@ -20,7 +20,7 @@
 // Copy: "right", never "win rate"; no ROI, profit, yield, staking or bankroll anywhere.
 
 import { escHtml, escAttr } from './esc.js';
-import { isDate, isIsoZ, fmtDayLong, fmtStamp } from './time.js';
+import { isDate, isIsoZ, fmtDayLong, fmtStamp, lagosParts } from './time.js';
 import { fmtInt } from './num.js';
 import { fmtPct } from './ring.js';
 
@@ -76,12 +76,15 @@ function headline(rec) {
     // A perfect window never prints 100%: its hero says so in words.
     const won = fmtInt(g.won);
     const graded = fmtInt(g.graded);
+    // Legal (F414 cond. 4): a count we quote is dated, so it can never be read as today's once the grading moves
+    const stamp = rec.as_of === null ? null : lagosParts(rec.as_of);
+    const asOf = stamp === null ? '' : ` As of ${stamp.day} ${stamp.mon} ${stamp.year}.`;
     const hero = isPerfect(g)
       ? '<p class="rec-hero rec-hero--words rec-won" data-hero>Every pick right</p>'
       : `<p class="rec-hero rec-won" data-hero>${escHtml(pct1(shownPct(g)))}<span class="vh"> of picks right</span></p>`;
     body = `${hero}
 <p class="rec-count"><strong class="rec-won">${won}</strong> of ${graded} picks right</p>
-<p class="rec-hero__cap">Our recommended picks were right ${won} times out of ${graded}.</p>`;
+<p class="rec-hero__cap">Our recommended picks were right ${won} times out of ${graded}.${asOf}</p>`;
   }
   return `<section class="rec-head" data-claim="headline" aria-labelledby="rec-head-h">
 <div class="rec-head__top">
