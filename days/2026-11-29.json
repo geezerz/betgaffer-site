@@ -3,13 +3,13 @@
     "lagos_day": "2026-11-29",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-11-28T21:10:02Z",
-    "grades_as_of": "2026-11-28T21:10:02Z",
+    "grades_as_of": "2026-11-28T22:15:02Z",
     "prev_hash": "sha256:3545aaeca2e798c4e318fbb40818627d3e73657bf2334af4f7d5380169edd83d",
-    "picks_hash": "sha256:bf0c0574b33331cb891459f8fafcbecedcefe356f368c14af1edc45bbed6382e",
+    "picks_hash": "sha256:95d74334c1342326ccb96af803df1a3cd1b6ef5f375fea133f596b3646294ac6",
     "counts": {
         "fixtures": 844,
         "priced": 844,
-        "recommended": 762,
+        "recommended": 763,
         "markets_per_fixture": 100
     },
     "accuracy": {
@@ -6282,12 +6282,19 @@
             "home_id": 6394,
             "away_id": 7749,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "away_over_0_5",
+                "label": "Away Over 0.5 Goals",
+                "pct": 87,
+                "price": 1.11,
+                "price_est": true,
+                "why": "Attacking output vs both defenses"
+            },
+            "frozen_at": "2026-11-28T22:15:02Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
