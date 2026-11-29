@@ -3,21 +3,21 @@
     "lagos_day": "2026-11-29",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-11-28T21:10:02Z",
-    "grades_as_of": "2026-11-29T05:10:04Z",
-    "prev_hash": "sha256:619e5b833cc7be5257e514aaa6f94086351c0c5f1eb5d69160a8e62030627539",
-    "picks_hash": "sha256:65ceda949317b9bacc61f1d0b2786c98550b6f50b9628c0841895f1a82e32e6c",
+    "grades_as_of": "2026-11-29T07:10:02Z",
+    "prev_hash": "sha256:36ed00aea34641c96aa75fc9973c64faece0be4e3f976085204019b9e932603a",
+    "picks_hash": "sha256:7c58d270408233a00fb6eeb8caac08de3dda221c4b6eb3906b923b3cac1e9ada",
     "counts": {
         "fixtures": 846,
-        "priced": 844,
-        "recommended": 770,
+        "priced": 843,
+        "recommended": 773,
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 31,
-        "lost": 6,
+        "won": 48,
+        "lost": 7,
         "pushes": 3,
-        "graded": 37,
-        "pct": 83.78
+        "graded": 55,
+        "pct": 87.27
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -557,41 +557,9 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "lost",
-            "score": {
-                "home": 0,
-                "away": 7,
-                "aet_home": null,
-                "aet_away": null,
-                "pen_home": null,
-                "pen_away": null
-            }
-        },
-        {
-            "fx": 1382677,
-            "api_fx": 1631833,
-            "ko": "2026-11-29T00:00:00Z",
-            "comp": "Liga Premier Serie A (Mexico)",
-            "home": "La Tribu de Cd. Juarez",
-            "away": "Mineros de Fresnillo",
-            "home_id": 760572,
-            "away_id": 760521,
-            "status": "FT",
-            "pick": {
-                "market": "ah_home_plus_1",
-                "label": "AH Home +1",
-                "pct": 85,
-                "price": 1.13,
-                "price_est": true,
-                "why": "Projected margin against the line"
-            },
-            "frozen_at": "2026-11-28T21:10:02Z",
-            "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
             "grade": "won",
             "score": {
-                "home": 5,
+                "home": 2,
                 "away": 0,
                 "aet_home": null,
                 "aet_away": null,
@@ -785,6 +753,38 @@
             "score": {
                 "home": 2,
                 "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
+        },
+        {
+            "fx": 1382677,
+            "api_fx": 1631833,
+            "ko": "2026-11-29T01:00:00Z",
+            "comp": "Liga Premier Serie A (Mexico)",
+            "home": "La Tribu de Cd. Juarez",
+            "away": "Mineros de Fresnillo",
+            "home_id": 760572,
+            "away_id": 760521,
+            "status": "FT",
+            "pick": {
+                "market": "ah_home_plus_1",
+                "label": "AH Home +1",
+                "pct": 85,
+                "price": 1.13,
+                "price_est": true,
+                "why": "Projected margin against the line"
+            },
+            "frozen_at": "2026-11-28T21:10:02Z",
+            "pre_ko": true,
+            "withdrawn": false,
+            "state": "pick",
+            "grade": "won",
+            "score": {
+                "home": 5,
+                "away": 0,
                 "aet_home": null,
                 "aet_away": null,
                 "pen_home": null,
@@ -1280,14 +1280,21 @@
             "away": "Philippines W",
             "home_id": 1507,
             "away_id": 1551,
-            "status": "2H",
+            "status": "FT",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
             "state": "none",
             "grade": null,
-            "score": null
+            "score": {
+                "home": 3,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1743577,
@@ -1362,7 +1369,7 @@
             "away": "Monterrey",
             "home_id": 3275,
             "away_id": 3257,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "over_1_5_early",
                 "label": "Over 1.5 (Early)",
@@ -1375,8 +1382,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 0,
+                "away": 2,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1739725,
@@ -1387,7 +1401,7 @@
             "away": "FC Dallas",
             "home_id": 1688,
             "away_id": 1679,
-            "status": "2H",
+            "status": "PEN",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -1400,8 +1414,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 2,
+                "away": 2,
+                "aet_home": 2,
+                "aet_away": 2,
+                "pen_home": 3,
+                "pen_away": 5
+            }
         },
         {
             "fx": 163707,
@@ -1412,7 +1433,7 @@
             "away": "Fujieda MYFC",
             "home_id": 4054,
             "away_id": 4302,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "three_in_a_row_no",
                 "label": "Any Team 3 Goals in a Row - No",
@@ -1425,8 +1446,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 1,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 165109,
@@ -1437,7 +1465,7 @@
             "away": "Osaka",
             "home_id": 4609,
             "away_id": 4608,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -1450,8 +1478,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 1,
+                "away": 3,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1742670,
@@ -1462,14 +1497,21 @@
             "away": "Brazil W",
             "home_id": 1456,
             "away_id": 1488,
-            "status": "1H",
+            "status": "FT",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
             "state": "none",
             "grade": null,
-            "score": null
+            "score": {
+                "home": 2,
+                "away": 2,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 149793,
@@ -1480,7 +1522,7 @@
             "away": "Seoul E-Land FC",
             "home_id": 4583,
             "away_id": 4220,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "away_over_0_5",
                 "label": "Away Over 0.5 Goals",
@@ -1493,8 +1535,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 0,
+                "away": 2,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 149794,
@@ -1505,7 +1554,7 @@
             "away": "Busan I Park",
             "home_id": 4224,
             "away_id": 4222,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -1518,8 +1567,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 0,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 149795,
@@ -1530,7 +1586,7 @@
             "away": "Cheongju",
             "home_id": 4219,
             "away_id": 4587,
-            "status": "1H",
+            "status": "2H",
             "pick": {
                 "market": "over_1_5",
                 "label": "Over 1.5 Goals",
@@ -1555,7 +1611,7 @@
             "away": "Suwon Bluewings",
             "home_id": 4223,
             "away_id": 4585,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "away_or_draw",
                 "label": "Away or Draw",
@@ -1568,8 +1624,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 2,
+                "away": 2,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 149797,
@@ -1580,7 +1643,7 @@
             "away": "Daegu FC",
             "home_id": 4588,
             "away_id": 4226,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "over_0_5_2h",
                 "label": "Over 0.5 Goals (2H)",
@@ -1593,8 +1656,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 1,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 149799,
@@ -1605,7 +1675,7 @@
             "away": "Hwaseong",
             "home_id": 4225,
             "away_id": 4589,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -1618,8 +1688,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 0,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 163708,
@@ -1630,7 +1707,7 @@
             "away": "Tochigi City",
             "home_id": 7418,
             "away_id": 3983,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "over_0_5_2h",
                 "label": "Over 0.5 Goals (2H)",
@@ -1643,8 +1720,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 1,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 163709,
@@ -1655,7 +1739,7 @@
             "away": "Kataller Toyama",
             "home_id": 4295,
             "away_id": 8064,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "three_in_a_row_no",
                 "label": "Any Team 3 Goals in a Row - No",
@@ -1669,7 +1753,14 @@
             "withdrawn": false,
             "state": "pick",
             "grade": "pending",
-            "score": null
+            "score": {
+                "home": 0,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 163710,
@@ -1680,7 +1771,7 @@
             "away": "Montedio Yamagata",
             "home_id": 3981,
             "away_id": 7800,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "three_in_a_row_no",
                 "label": "Any Team 3 Goals in a Row - No",
@@ -1694,7 +1785,14 @@
             "withdrawn": false,
             "state": "pick",
             "grade": "pending",
-            "score": null
+            "score": {
+                "home": 3,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 163711,
@@ -1705,7 +1803,7 @@
             "away": "Tokushima Vortis",
             "home_id": 7276,
             "away_id": 7907,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "ah_away_plus_1",
                 "label": "AH Away +1",
@@ -1718,8 +1816,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 1,
+                "away": 2,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 163712,
@@ -1730,7 +1835,7 @@
             "away": "Ventforet Kofu",
             "home_id": 7799,
             "away_id": 7809,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "home_or_draw",
                 "label": "Home or Draw",
@@ -1743,8 +1848,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 5,
+                "away": 3,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 163713,
@@ -1755,7 +1867,7 @@
             "away": "Yokohama FC",
             "home_id": 8466,
             "away_id": 4303,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "three_in_a_row_no",
                 "label": "Any Team 3 Goals in a Row - No",
@@ -1769,7 +1881,14 @@
             "withdrawn": false,
             "state": "pick",
             "grade": "pending",
-            "score": null
+            "score": {
+                "home": 1,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 163714,
@@ -1780,7 +1899,7 @@
             "away": "Sagan Tosu",
             "home_id": 3985,
             "away_id": 7291,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "three_in_a_row_no",
                 "label": "Any Team 3 Goals in a Row - No",
@@ -1794,7 +1913,14 @@
             "withdrawn": false,
             "state": "pick",
             "grade": "pending",
-            "score": null
+            "score": {
+                "home": 1,
+                "away": 2,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 165110,
@@ -1805,7 +1931,7 @@
             "away": "FC Gifu",
             "home_id": 7438,
             "away_id": 7439,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -1818,8 +1944,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 1,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 165111,
@@ -1830,7 +1963,7 @@
             "away": "Sagamihara",
             "home_id": 7915,
             "away_id": 8403,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "ah_home_plus_1_5",
                 "label": "AH Home +1.5",
@@ -1843,8 +1976,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "lost",
+            "score": {
+                "home": 0,
+                "away": 2,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 165112,
@@ -1855,7 +1995,7 @@
             "away": "Matsumoto Yamaga",
             "home_id": 7298,
             "away_id": 7591,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "corners_over_6_5",
                 "label": "Corners Over 6.5",
@@ -1869,7 +2009,14 @@
             "withdrawn": false,
             "state": "pick",
             "grade": "pending",
-            "score": null
+            "score": {
+                "home": 1,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 165113,
@@ -1880,7 +2027,7 @@
             "away": "Kamatamare Sanuki",
             "home_id": 7417,
             "away_id": 7916,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "home_or_draw",
                 "label": "Home or Draw",
@@ -1893,8 +2040,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 4,
+                "away": 2,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 165114,
@@ -1905,7 +2059,7 @@
             "away": "Gainare Tottori",
             "home_id": 8528,
             "away_id": 7938,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "over_1_5",
                 "label": "Over 1.5 Goals",
@@ -1918,8 +2072,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "lost",
+            "score": {
+                "home": 0,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 165115,
@@ -1930,7 +2091,7 @@
             "away": "Kitakyushu",
             "home_id": 3819,
             "away_id": 3766,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "three_in_a_row_no",
                 "label": "Any Team 3 Goals in a Row - No",
@@ -1944,7 +2105,14 @@
             "withdrawn": false,
             "state": "pick",
             "grade": "pending",
-            "score": null
+            "score": {
+                "home": 2,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 165116,
@@ -1955,7 +2123,7 @@
             "away": "Ehime FC",
             "home_id": 8586,
             "away_id": 8402,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "three_in_a_row_no",
                 "label": "Any Team 3 Goals in a Row - No",
@@ -1969,7 +2137,14 @@
             "withdrawn": false,
             "state": "pick",
             "grade": "pending",
-            "score": null
+            "score": {
+                "home": 3,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1739928,
@@ -1980,7 +2155,7 @@
             "away": "V-varen Nagasaki",
             "home_id": 7292,
             "away_id": 3881,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -1993,8 +2168,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 1,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1739932,
@@ -2005,7 +2187,7 @@
             "away": "FC Tokyo",
             "home_id": 3984,
             "away_id": 7342,
-            "status": "1H",
+            "status": "2H",
             "pick": {
                 "market": "over_1_5_early",
                 "label": "Over 1.5 (Early)",
@@ -2030,7 +2212,7 @@
             "away": "Jeonbuk Motors",
             "home_id": 4214,
             "away_id": 4218,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "over_1_5_early",
                 "label": "Over 1.5 (Early)",
@@ -2043,8 +2225,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 1,
+                "away": 2,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 163715,
@@ -2055,7 +2244,7 @@
             "away": "Consadole Sapporo",
             "home_id": 3820,
             "away_id": 4300,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "three_in_a_row_no",
                 "label": "Any Team 3 Goals in a Row - No",
@@ -2080,7 +2269,7 @@
             "away": "Renofa Yamaguchi",
             "home_id": 4292,
             "away_id": 7912,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "ah_away_plus_1",
                 "label": "AH Away +1",
@@ -2105,7 +2294,7 @@
             "away": "Gamba Osaka",
             "home_id": 4053,
             "away_id": 3588,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "over_0_5_2h",
                 "label": "Over 0.5 Goals (2H)",
@@ -2130,13 +2319,20 @@
             "away": "Avispa Fukuoka",
             "home_id": 7795,
             "away_id": 3765,
-            "status": "NS",
-            "pick": null,
-            "frozen_at": null,
+            "status": "2H",
+            "pick": {
+                "market": "three_in_a_row_no",
+                "label": "Any Team 3 Goals in a Row - No",
+                "pct": 84,
+                "price": 1.12,
+                "price_est": true,
+                "why": "Calibrated across thousands of similar fixtures"
+            },
+            "frozen_at": "2026-11-29T07:10:02Z",
             "pre_ko": false,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
@@ -2173,7 +2369,7 @@
             "away": "Eastern District",
             "home_id": 43206,
             "away_id": 43204,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "over_0_5_2h",
                 "label": "Over 0.5 Goals (2H)",
@@ -2198,7 +2394,7 @@
             "away": "Tokyo Verdy",
             "home_id": 4301,
             "away_id": 7275,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "home_or_away",
                 "label": "Home or Away (No Draw)",
@@ -10060,12 +10256,19 @@
             "home_id": 6986,
             "away_id": 4023,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "ah_home_plus_1_5",
+                "label": "AH Home +1.5",
+                "pct": 83,
+                "price": 1.08,
+                "price_est": false,
+                "why": "Projected margin against the line"
+            },
+            "frozen_at": "2026-11-29T07:10:02Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
@@ -10263,9 +10466,11 @@
             },
             "frozen_at": "2026-11-28T21:10:02Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
@@ -10402,7 +10607,7 @@
             "away": "Vreden",
             "home_id": 6041,
             "away_id": 6051,
-            "status": "NS",
+            "status": "PST",
             "pick": {
                 "market": "over_0_5_2h",
                 "label": "Over 0.5 Goals (2H)",
@@ -10415,7 +10620,7 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
+            "grade": "void",
             "score": null
         },
         {
@@ -12577,6 +12782,31 @@
             "score": null
         },
         {
+            "fx": 1155305,
+            "api_fx": 1610371,
+            "ko": "2026-11-29T13:45:00Z",
+            "comp": "Oberliga - Mittelrhein (Germany)",
+            "home": "Neunkirchen-Seelscheid",
+            "away": "Düren Merzenich",
+            "home_id": 736058,
+            "away_id": 6410,
+            "status": "NS",
+            "pick": {
+                "market": "away_over_0_5",
+                "label": "Away Over 0.5 Goals",
+                "pct": 87,
+                "price": 1.1,
+                "price_est": true,
+                "why": "Attacking output vs both defenses"
+            },
+            "frozen_at": "2026-11-28T21:10:02Z",
+            "pre_ko": true,
+            "withdrawn": false,
+            "state": "pick",
+            "grade": "pending",
+            "score": null
+        },
+        {
             "fx": 149809,
             "api_fx": 1577608,
             "ko": "2026-11-29T14:00:00Z",
@@ -13475,7 +13705,7 @@
             "away": "TuS Hordel",
             "home_id": 9194,
             "away_id": 3437,
-            "status": "NS",
+            "status": "PST",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -13488,7 +13718,7 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
+            "grade": "void",
             "score": null
         },
         {
@@ -14659,31 +14889,6 @@
                 "price": 1.12,
                 "price_est": true,
                 "why": "Projected margin against the line"
-            },
-            "frozen_at": "2026-11-28T21:10:02Z",
-            "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
-            "score": null
-        },
-        {
-            "fx": 1155305,
-            "api_fx": 1610371,
-            "ko": "2026-11-29T14:30:00Z",
-            "comp": "Oberliga - Mittelrhein (Germany)",
-            "home": "Neunkirchen-Seelscheid",
-            "away": "Düren Merzenich",
-            "home_id": 736058,
-            "away_id": 6410,
-            "status": "NS",
-            "pick": {
-                "market": "away_over_0_5",
-                "label": "Away Over 0.5 Goals",
-                "pct": 87,
-                "price": 1.1,
-                "price_est": true,
-                "why": "Attacking output vs both defenses"
             },
             "frozen_at": "2026-11-28T21:10:02Z",
             "pre_ko": true,
@@ -20266,12 +20471,19 @@
             "home_id": 86,
             "away_id": 69,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "ah_away_plus_1_5",
+                "label": "AH Away +1.5",
+                "pct": 84,
+                "price": 1.11,
+                "price_est": false,
+                "why": "Projected margin against the line"
+            },
+            "frozen_at": "2026-11-29T07:10:02Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {

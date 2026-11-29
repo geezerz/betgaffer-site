@@ -3,12 +3,12 @@
     "lagos_day": "2026-11-27",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-11-26T21:10:02Z",
-    "grades_as_of": "2026-11-28T21:10:02Z",
+    "grades_as_of": "2026-11-29T07:10:02Z",
     "prev_hash": "sha256:ed022232e9e86a50ab5293709fe4f3b261e6a838ae6532d238fa45abe8c6b7ed",
-    "picks_hash": "sha256:89011ba51ef0f39d1ee3844884994893127c9e87c37c4d962b244860ef090eda",
+    "picks_hash": "sha256:306ec78d17691e4bb418f64b6e69afe6d1ff3c2c1db944bd5b4043ae8d615f36",
     "counts": {
         "fixtures": 317,
-        "priced": 305,
+        "priced": 304,
         "recommended": 310,
         "markets_per_fixture": 100
     },
@@ -4996,9 +4996,11 @@
             },
             "frozen_at": "2026-11-26T21:10:02Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
@@ -7583,7 +7585,7 @@
             "away": "Waalwijk",
             "home_id": 3025,
             "away_id": 2707,
-            "status": "TBD",
+            "status": "PST",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",

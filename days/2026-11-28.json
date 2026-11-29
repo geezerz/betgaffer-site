@@ -3,21 +3,21 @@
     "lagos_day": "2026-11-28",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-11-27T21:10:02Z",
-    "grades_as_of": "2026-11-29T05:10:04Z",
-    "prev_hash": "sha256:89011ba51ef0f39d1ee3844884994893127c9e87c37c4d962b244860ef090eda",
-    "picks_hash": "sha256:619e5b833cc7be5257e514aaa6f94086351c0c5f1eb5d69160a8e62030627539",
+    "grades_as_of": "2026-11-29T07:10:02Z",
+    "prev_hash": "sha256:306ec78d17691e4bb418f64b6e69afe6d1ff3c2c1db944bd5b4043ae8d615f36",
+    "picks_hash": "sha256:36ed00aea34641c96aa75fc9973c64faece0be4e3f976085204019b9e932603a",
     "counts": {
         "fixtures": 1186,
-        "priced": 1132,
+        "priced": 1127,
         "recommended": 1126,
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 795,
-        "lost": 154,
+        "won": 796,
+        "lost": 157,
         "pushes": 27,
-        "graded": 949,
-        "pct": 83.77
+        "graded": 953,
+        "pct": 83.53
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -3393,7 +3393,7 @@
             "away": "Karbon Cherkasy",
             "home_id": 9289,
             "away_id": 9287,
-            "status": "PST",
+            "status": "FT",
             "pick": {
                 "market": "ah_away_plus_1",
                 "label": "AH Away +1",
@@ -3406,8 +3406,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "void",
-            "score": null
+            "grade": "lost",
+            "score": {
+                "home": 3,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 464818,
@@ -4247,9 +4254,11 @@
             },
             "frozen_at": "2026-11-27T21:10:02Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
@@ -5958,9 +5967,11 @@
             },
             "frozen_at": "2026-11-27T21:10:02Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
@@ -6700,9 +6711,11 @@
             },
             "frozen_at": "2026-11-27T21:10:02Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
@@ -7159,9 +7172,11 @@
             },
             "frozen_at": "2026-11-27T21:10:02Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
@@ -23683,7 +23698,7 @@
             "away": "Dunipace",
             "home_id": 610640,
             "away_id": 2762,
-            "status": "NS",
+            "status": "FT",
             "pick": {
                 "market": "over_1_5",
                 "label": "Over 1.5 Goals",
@@ -23696,8 +23711,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "lost",
+            "score": {
+                "home": 1,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1238457,
@@ -26543,7 +26565,7 @@
             "away": "Atlante U21",
             "home_id": 598859,
             "away_id": 598854,
-            "status": "PST",
+            "status": "FT",
             "pick": {
                 "market": "over_1_5_early",
                 "label": "Over 1.5 (Early)",
@@ -26556,8 +26578,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "void",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 0,
+                "away": 2,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1770475,
@@ -26568,7 +26597,7 @@
             "away": "UNAM Pumas U21",
             "home_id": 598861,
             "away_id": 598868,
-            "status": "PST",
+            "status": "FT",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -26581,8 +26610,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "void",
-            "score": null
+            "grade": "lost",
+            "score": {
+                "home": 2,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1591229,
@@ -35936,9 +35972,11 @@
             },
             "frozen_at": "2026-11-27T21:10:02Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
