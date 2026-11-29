@@ -3,13 +3,13 @@
     "lagos_day": "2026-11-30",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-11-29T21:10:01Z",
-    "grades_as_of": "2026-11-29T22:15:02Z",
+    "grades_as_of": "2026-11-29T23:10:02Z",
     "prev_hash": "sha256:14622d7a4f6a8d4de8f0d5b8813394e48efab9c563b615d0fa0348842f60c559",
-    "picks_hash": "sha256:3e12fc84f691017488504124eef1dd91758a23820f0884c040dc442640902ea3",
+    "picks_hash": "sha256:dd5d8912207a3a2ff9162babce46e135f1699a41ae2b1f2cdedd67c85443b894",
     "counts": {
         "fixtures": 134,
         "priced": 133,
-        "recommended": 115,
+        "recommended": 117,
         "markets_per_fixture": 100
     },
     "accuracy": {
@@ -39,7 +39,7 @@
             "away": "2 de Mayo",
             "home_id": 302315,
             "away_id": 594267,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -64,7 +64,7 @@
             "away": "Sportivo Ameliano",
             "home_id": 599080,
             "away_id": 593733,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -89,7 +89,7 @@
             "away": "Douglas Haig",
             "home_id": 2517,
             "away_id": 75,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "ah_away_plus_1",
                 "label": "AH Away +1",
@@ -765,12 +765,19 @@
             "home_id": 760158,
             "away_id": 760140,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "ah_home_plus_1_5",
+                "label": "AH Home +1.5",
+                "pct": 90,
+                "price": 1.1,
+                "price_est": false,
+                "why": "Projected margin against the line"
+            },
+            "frozen_at": "2026-11-29T23:10:02Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
@@ -2803,12 +2810,19 @@
             "home_id": 50584,
             "away_id": 7772,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "home_or_away",
+                "label": "Home or Away (No Draw)",
+                "pct": 82,
+                "price": 1.14,
+                "price_est": false,
+                "why": "Form, expected goals and home edge"
+            },
+            "frozen_at": "2026-11-29T23:10:02Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
