@@ -3,21 +3,21 @@
     "lagos_day": "2026-11-29",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-11-28T21:10:02Z",
-    "grades_as_of": "2026-11-30T05:10:02Z",
-    "prev_hash": "sha256:a00c79ce7978484b83287d05a17a12d70bfaf1ad5f32c43800cdcce909c7cfe6",
-    "picks_hash": "sha256:1d002958df76ecf5b3606e6ccdc2d3bfd33e41fc657004c08b00d0d23771acd8",
+    "grades_as_of": "2026-11-30T07:10:02Z",
+    "prev_hash": "sha256:f92a0985dc4c8825241eb86998a66993eba6633e252b3be011a83ff27977d674",
+    "picks_hash": "sha256:0628dc9f8339669dc02f8fa0523f344de151c20326d93dd5b6cd006d38361b58",
     "counts": {
         "fixtures": 848,
-        "priced": 814,
+        "priced": 812,
         "recommended": 815,
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 594,
+        "won": 597,
         "lost": 111,
         "pushes": 24,
-        "graded": 705,
-        "pct": 84.26
+        "graded": 708,
+        "pct": 84.32
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -2015,7 +2015,7 @@
             "pre_ko": false,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
+            "grade": "won",
             "score": {
                 "home": 1,
                 "away": 1,
@@ -4394,7 +4394,7 @@
             "pre_ko": false,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
+            "grade": "won",
             "score": {
                 "home": 3,
                 "away": 0,
@@ -5373,7 +5373,7 @@
             "pre_ko": false,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
+            "grade": "won",
             "score": {
                 "home": 1,
                 "away": 0,
@@ -7531,6 +7531,38 @@
             "grade": "won",
             "score": {
                 "home": 1,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
+        },
+        {
+            "fx": 1760415,
+            "api_fx": 1650299,
+            "ko": "2026-11-29T11:45:00Z",
+            "comp": "Coupe de France (France)",
+            "home": "La Tamponnaise",
+            "away": "Angoulême",
+            "home_id": 65959,
+            "away_id": 8150,
+            "status": "FT",
+            "pick": {
+                "market": "ah_away_plus_1_5",
+                "label": "AH Away +1.5",
+                "pct": 83,
+                "price": 1.15,
+                "price_est": true,
+                "why": "Projected margin against the line"
+            },
+            "frozen_at": "2026-11-29T15:10:02Z",
+            "pre_ko": false,
+            "withdrawn": false,
+            "state": "pick",
+            "grade": "won",
+            "score": {
+                "home": 2,
                 "away": 1,
                 "aet_home": null,
                 "aet_away": null,
@@ -11183,9 +11215,11 @@
             },
             "frozen_at": "2026-11-28T21:10:02Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
@@ -18611,38 +18645,6 @@
             }
         },
         {
-            "fx": 1760415,
-            "api_fx": 1650299,
-            "ko": "2026-11-29T14:45:00Z",
-            "comp": "Coupe de France (France)",
-            "home": "La Tamponnaise",
-            "away": "Angoulême",
-            "home_id": 65959,
-            "away_id": 8150,
-            "status": "FT",
-            "pick": {
-                "market": "ah_away_plus_1_5",
-                "label": "AH Away +1.5",
-                "pct": 83,
-                "price": 1.15,
-                "price_est": true,
-                "why": "Projected margin against the line"
-            },
-            "frozen_at": "2026-11-29T15:10:02Z",
-            "pre_ko": false,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "won",
-            "score": {
-                "home": 2,
-                "away": 1,
-                "aet_home": null,
-                "aet_away": null,
-                "pen_home": null,
-                "pen_away": null
-            }
-        },
-        {
             "fx": 1302528,
             "api_fx": 1604073,
             "ko": "2026-11-29T14:50:00Z",
@@ -22638,9 +22640,11 @@
             },
             "frozen_at": "2026-11-28T21:10:02Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
