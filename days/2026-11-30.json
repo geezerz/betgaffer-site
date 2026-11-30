@@ -3,21 +3,21 @@
     "lagos_day": "2026-11-30",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-11-29T21:10:01Z",
-    "grades_as_of": "2026-11-29T23:10:02Z",
+    "grades_as_of": "2026-11-30T01:10:02Z",
     "prev_hash": "sha256:14622d7a4f6a8d4de8f0d5b8813394e48efab9c563b615d0fa0348842f60c559",
-    "picks_hash": "sha256:dd5d8912207a3a2ff9162babce46e135f1699a41ae2b1f2cdedd67c85443b894",
+    "picks_hash": "sha256:c67eed1eeb5650203f234e4b41461df91fe58402923168c95a4f5103fafc0ad6",
     "counts": {
         "fixtures": 134,
-        "priced": 133,
+        "priced": 132,
         "recommended": 117,
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 0,
+        "won": 2,
         "lost": 0,
-        "pushes": 0,
-        "graded": 0,
-        "pct": null
+        "pushes": 1,
+        "graded": 2,
+        "pct": 100.0
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -39,7 +39,7 @@
             "away": "2 de Mayo",
             "home_id": 302315,
             "away_id": 594267,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -52,8 +52,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 3,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1387065,
@@ -64,7 +71,7 @@
             "away": "Sportivo Ameliano",
             "home_id": 599080,
             "away_id": 593733,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -77,8 +84,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 4,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1760492,
@@ -89,7 +103,7 @@
             "away": "Douglas Haig",
             "home_id": 2517,
             "away_id": 75,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "ah_away_plus_1",
                 "label": "AH Away +1",
@@ -102,8 +116,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "push",
+            "score": {
+                "home": 1,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1742672,
@@ -114,7 +135,7 @@
             "away": "Germany W",
             "home_id": 1499,
             "away_id": 1447,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "ah_home_plus_1_5",
                 "label": "AH Home +1.5",
@@ -139,7 +160,7 @@
             "away": "O'Higgins",
             "home_id": 7440,
             "away_id": 7002,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "over_0_5_2h",
                 "label": "Over 0.5 Goals (2H)",
@@ -164,7 +185,7 @@
             "away": "Universidad de Concepcion",
             "home_id": 9056,
             "away_id": 5028,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "home_or_draw",
                 "label": "Home or Draw",
@@ -189,7 +210,7 @@
             "away": "Palestino",
             "home_id": 9055,
             "away_id": 9057,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "ah_home_plus_1_5",
                 "label": "AH Home +1.5",
@@ -214,7 +235,7 @@
             "away": "Cobresal",
             "home_id": 7018,
             "away_id": 7468,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "home_or_draw",
                 "label": "Home or Draw",
@@ -239,7 +260,7 @@
             "away": "San Antonio Bulo Bulo",
             "home_id": 175,
             "away_id": 269,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "over_1_5",
                 "label": "Over 1.5 Goals",
@@ -264,7 +285,7 @@
             "away": "Once Caldas",
             "home_id": 248,
             "away_id": 256,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -289,7 +310,7 @@
             "away": "Gimnasia L.P.",
             "home_id": 235,
             "away_id": 236,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "home_win_either_half",
                 "label": "Home Win Either Half",
@@ -1665,9 +1686,11 @@
             },
             "frozen_at": "2026-11-29T21:10:01Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
