@@ -3,7 +3,7 @@
     "lagos_day": "2026-12-01",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-11-30T21:10:02Z",
-    "grades_as_of": "2026-12-01T09:10:01Z",
+    "grades_as_of": "2026-12-01T11:10:01Z",
     "prev_hash": "sha256:704f244fc15d7eb32f388872980054868afeebc830baf588d6c8dfdc4d383e86",
     "picks_hash": "sha256:14a26ae61dd321073f9ffefab40b0face2442e74b7d29fd5831cd9e6dd91923c",
     "counts": {
@@ -13,10 +13,10 @@
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 3,
+        "won": 5,
         "lost": 0,
         "pushes": 0,
-        "graded": 3,
+        "graded": 5,
         "pct": 100.0
     },
     "accuracy_rule": 2,
@@ -210,7 +210,7 @@
             "away": "Pho Hien",
             "home_id": 799392,
             "away_id": 81731,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "over_1_5",
                 "label": "Over 1.5 Goals",
@@ -223,8 +223,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 0,
+                "away": 5,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1763647,
@@ -235,7 +242,7 @@
             "away": "Lam Dong",
             "home_id": 7372,
             "away_id": 810934,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -248,8 +255,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 2,
+                "away": 3,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1763743,
@@ -260,7 +274,7 @@
             "away": "Cagliari U20",
             "home_id": 760048,
             "away_id": 760058,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "over_0_5_2h",
                 "label": "Over 0.5 Goals (2H)",
@@ -310,7 +324,7 @@
             "away": "Công An Nhân Dân",
             "home_id": 7506,
             "away_id": 8481,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "home_or_away",
                 "label": "Home or Away (No Draw)",
@@ -335,7 +349,7 @@
             "away": "Newcastle Jets",
             "home_id": 4299,
             "away_id": 8262,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "home_win_either_half",
                 "label": "Home Win Either Half",
@@ -360,7 +374,7 @@
             "away": "SHANGHAI SIPG",
             "home_id": 4216,
             "away_id": 4169,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -385,7 +399,7 @@
             "away": "Cremonese U19",
             "home_id": 760056,
             "away_id": 760179,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -415,7 +429,7 @@
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
-            "state": "coming",
+            "state": "none",
             "grade": null,
             "score": null
         },
@@ -428,7 +442,7 @@
             "away": "Faroe Islands W",
             "home_id": 1628,
             "away_id": 1547,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "away_over_0_5",
                 "label": "Away Over 0.5 Goals",
@@ -453,7 +467,7 @@
             "away": "Samaleswari SC",
             "home_id": 579176,
             "away_id": 1219912,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -478,12 +492,12 @@
             "away": "Hong Kong W",
             "home_id": 1751,
             "away_id": 1501,
-            "status": "NS",
+            "status": "1H",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
-            "state": "coming",
+            "state": "none",
             "grade": null,
             "score": null
         },
@@ -496,7 +510,7 @@
             "away": "Shkëndija Haraçinë",
             "home_id": 5249,
             "away_id": 7409,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -546,7 +560,7 @@
             "away": "Farense U23",
             "home_id": 585796,
             "away_id": 585789,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "away_over_0_5",
                 "label": "Away Over 0.5 Goals",
@@ -571,7 +585,7 @@
             "away": "Torreense U23",
             "home_id": 585793,
             "away_id": 585787,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "away_over_0_5",
                 "label": "Away Over 0.5 Goals",
@@ -596,7 +610,7 @@
             "away": "Santa Clara U23",
             "home_id": 585785,
             "away_id": 585794,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "home_or_draw",
                 "label": "Home or Draw",
@@ -621,7 +635,7 @@
             "away": "Văn Hiến",
             "home_id": 647331,
             "away_id": 799425,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "over_1_5",
                 "label": "Over 1.5 Goals",
@@ -646,7 +660,7 @@
             "away": "Xuan Thien Phu Tho",
             "home_id": 810935,
             "away_id": 799426,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
