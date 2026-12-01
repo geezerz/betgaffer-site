@@ -3,7 +3,7 @@
     "lagos_day": "2026-11-30",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-11-29T21:10:01Z",
-    "grades_as_of": "2026-11-30T23:10:02Z",
+    "grades_as_of": "2026-12-01T01:10:02Z",
     "prev_hash": "sha256:0628dc9f8339669dc02f8fa0523f344de151c20326d93dd5b6cd006d38361b58",
     "picks_hash": "sha256:704f244fc15d7eb32f388872980054868afeebc830baf588d6c8dfdc4d383e86",
     "counts": {
@@ -14,10 +14,10 @@
     },
     "accuracy": {
         "won": 97,
-        "lost": 12,
+        "lost": 13,
         "pushes": 1,
-        "graded": 109,
-        "pct": 88.99
+        "graded": 110,
+        "pct": 88.18
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -4420,7 +4420,7 @@
             "away": "Molynes United",
             "home_id": 73701,
             "away_id": 73704,
-            "status": "HT",
+            "status": "FT",
             "pick": {
                 "market": "over_1_5",
                 "label": "Over 1.5 Goals",
@@ -4433,8 +4433,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "lost",
+            "score": {
+                "home": 0,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         }
     ]
 }

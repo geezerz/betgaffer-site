@@ -3,7 +3,7 @@
     "lagos_day": "2026-12-01",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-11-30T21:10:02Z",
-    "grades_as_of": "2026-11-30T23:10:02Z",
+    "grades_as_of": "2026-12-01T01:10:02Z",
     "prev_hash": "sha256:704f244fc15d7eb32f388872980054868afeebc830baf588d6c8dfdc4d383e86",
     "picks_hash": "sha256:14a26ae61dd321073f9ffefab40b0face2442e74b7d29fd5831cd9e6dd91923c",
     "counts": {
@@ -13,11 +13,11 @@
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 0,
+        "won": 1,
         "lost": 0,
         "pushes": 0,
-        "graded": 0,
-        "pct": null
+        "graded": 1,
+        "pct": 100.0
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -39,7 +39,7 @@
             "away": "Corinthians U20",
             "home_id": 2412,
             "away_id": 2425,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "home_or_away",
                 "label": "Home or Away (No Draw)",
@@ -52,8 +52,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 2,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1778011,
@@ -64,7 +71,7 @@
             "away": "Uruguay W",
             "home_id": 1449,
             "away_id": 1422,
-            "status": "1H",
+            "status": "2H",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
@@ -82,7 +89,7 @@
             "away": "Juventud",
             "home_id": 4648,
             "away_id": 4114,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "corners_over_6_5",
                 "label": "Corners Over 6.5",
@@ -132,7 +139,7 @@
             "away": "Chapelton",
             "home_id": 73706,
             "away_id": 73711,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "over_0_5_2h",
                 "label": "Over 0.5 Goals (2H)",
