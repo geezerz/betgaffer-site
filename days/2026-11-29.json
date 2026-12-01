@@ -3,7 +3,7 @@
     "lagos_day": "2026-11-29",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-11-28T21:10:02Z",
-    "grades_as_of": "2026-11-30T15:10:01Z",
+    "grades_as_of": "2026-12-01T03:10:02Z",
     "prev_hash": "sha256:f92a0985dc4c8825241eb86998a66993eba6633e252b3be011a83ff27977d674",
     "picks_hash": "sha256:0628dc9f8339669dc02f8fa0523f344de151c20326d93dd5b6cd006d38361b58",
     "counts": {
@@ -13,11 +13,11 @@
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 601,
+        "won": 602,
         "lost": 112,
         "pushes": 24,
-        "graded": 713,
-        "pct": 84.29
+        "graded": 714,
+        "pct": 84.31
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -6064,7 +6064,7 @@
             "away": "Andes",
             "home_id": 5275,
             "away_id": 776794,
-            "status": "NS",
+            "status": "FT",
             "pick": {
                 "market": "home_or_away",
                 "label": "Home or Away (No Draw)",
@@ -6077,8 +6077,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 2,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1423910,
