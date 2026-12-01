@@ -3,7 +3,7 @@
     "lagos_day": "2026-12-01",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-11-30T21:10:02Z",
-    "grades_as_of": "2026-12-01T22:15:01Z",
+    "grades_as_of": "2026-12-01T23:10:02Z",
     "prev_hash": "sha256:5a3ada79329efa7615ae95007e6e3c8fcdef1da080dcc434021c08aa43eefd2a",
     "picks_hash": "sha256:4d4f4664b0130f7d6b5be9346ebc97c26cdfc38130580683a119dae0d81228eb",
     "counts": {
@@ -13,11 +13,11 @@
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 108,
-        "lost": 22,
+        "won": 112,
+        "lost": 23,
         "pushes": 1,
-        "graded": 130,
-        "pct": 83.08
+        "graded": 135,
+        "pct": 82.96
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -3285,7 +3285,7 @@
             "away": "Pinneberg",
             "home_id": 2892,
             "away_id": 7281,
-            "status": "NS",
+            "status": "PST",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -3298,7 +3298,7 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
+            "grade": "void",
             "score": null
         },
         {
@@ -4918,7 +4918,7 @@
             "away": "Rayo Vallecano",
             "home_id": 6649,
             "away_id": 1104,
-            "status": "ET",
+            "status": "PEN",
             "pick": {
                 "market": "over_1_5",
                 "label": "Over 1.5 Goals",
@@ -4931,8 +4931,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 4,
+                "away": 4,
+                "aet_home": 4,
+                "aet_away": 4,
+                "pen_home": 4,
+                "pen_away": 3
+            }
         },
         {
             "fx": 1781934,
@@ -4975,7 +4982,7 @@
             "away": "Elche",
             "home_id": 6109,
             "away_id": 4440,
-            "status": "ET",
+            "status": "AET",
             "pick": {
                 "market": "away_over_0_5",
                 "label": "Away Over 0.5 Goals",
@@ -4988,8 +4995,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 3,
+                "away": 3,
+                "aet_home": 4,
+                "aet_away": 3,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1781936,
@@ -5077,7 +5091,7 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
+            "grade": "won",
             "score": {
                 "home": 0,
                 "away": 2,
@@ -5109,7 +5123,7 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
+            "grade": "lost",
             "score": {
                 "home": 1,
                 "away": 0,
@@ -5128,7 +5142,7 @@
             "away": "Juvenes / Dogana",
             "home_id": 766391,
             "away_id": 766384,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -5141,8 +5155,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 0,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1762571,
@@ -5153,7 +5174,7 @@
             "away": "Guabirá",
             "home_id": 168,
             "away_id": 170,
-            "status": "HT",
+            "status": "2H",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -5178,7 +5199,7 @@
             "away": "Violette AC",
             "home_id": 651738,
             "away_id": 651736,
-            "status": "1H",
+            "status": "2H",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
