@@ -3,13 +3,13 @@
     "lagos_day": "2026-12-03",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-02T21:10:01Z",
-    "grades_as_of": "2026-12-02T21:10:01Z",
+    "grades_as_of": "2026-12-02T22:15:02Z",
     "prev_hash": "sha256:8cbc1aafae05775d77c9e6fb5e6a3294b1113633fedf1480fb5ccc5ee987c485",
-    "picks_hash": "sha256:c6a7152664395e9198f764eaeba263a996f54717e4998f26b0425250aafc4e01",
+    "picks_hash": "sha256:7700c1f959bc4c65f0fbbf53e3c937a0e20a72afaf401a5fd379e45b67b16a26",
     "counts": {
         "fixtures": 131,
         "priced": 131,
-        "recommended": 117,
+        "recommended": 118,
         "markets_per_fixture": 100
     },
     "accuracy": {
@@ -2038,12 +2038,19 @@
             "home_id": 876,
             "away_id": 525,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "ah_away_plus_1_5",
+                "label": "AH Away +1.5",
+                "pct": 83,
+                "price": 1.18,
+                "price_est": false,
+                "why": "Projected margin against the line"
+            },
+            "frozen_at": "2026-12-02T22:15:02Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
