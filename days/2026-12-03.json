@@ -3,7 +3,7 @@
     "lagos_day": "2026-12-03",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-02T21:10:01Z",
-    "grades_as_of": "2026-12-03T05:10:02Z",
+    "grades_as_of": "2026-12-03T07:10:02Z",
     "prev_hash": "sha256:5b036856984a1b5ff4744be57930e619d48b92717799cc44d73d527a03cb33a0",
     "picks_hash": "sha256:85a5cd89e91246d5bf98d31da82e965f7133104fe045ad87831736c53587c718",
     "counts": {
@@ -13,11 +13,11 @@
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 19,
+        "won": 20,
         "lost": 4,
         "pushes": 0,
-        "graded": 23,
-        "pct": 82.61
+        "graded": 24,
+        "pct": 83.33
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -825,7 +825,7 @@
             "away": "Houston Dynamo",
             "home_id": 1681,
             "away_id": 1696,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "over_0_5_2h",
                 "label": "Over 0.5 Goals (2H)",
@@ -838,8 +838,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 3,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 149897,
