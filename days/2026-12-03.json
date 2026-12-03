@@ -3,21 +3,21 @@
     "lagos_day": "2026-12-03",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-02T21:10:01Z",
-    "grades_as_of": "2026-12-02T23:10:01Z",
+    "grades_as_of": "2026-12-03T01:10:01Z",
     "prev_hash": "sha256:8cbc1aafae05775d77c9e6fb5e6a3294b1113633fedf1480fb5ccc5ee987c485",
-    "picks_hash": "sha256:7700c1f959bc4c65f0fbbf53e3c937a0e20a72afaf401a5fd379e45b67b16a26",
+    "picks_hash": "sha256:a016385978f4edcb388f7a2726c719be26671a6201de1d74752e504fd64bbce3",
     "counts": {
         "fixtures": 131,
         "priced": 131,
-        "recommended": 118,
+        "recommended": 119,
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 0,
+        "won": 1,
         "lost": 0,
         "pushes": 0,
-        "graded": 0,
-        "pct": null
+        "graded": 1,
+        "pct": 100.0
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -39,7 +39,7 @@
             "away": "Platense",
             "home_id": 235,
             "away_id": 243,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "home_or_draw",
                 "label": "Home or Draw",
@@ -52,8 +52,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 3,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1780274,
@@ -64,7 +71,7 @@
             "away": "Tristan Suarez",
             "home_id": 225,
             "away_id": 2498,
-            "status": "1H",
+            "status": "2H",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
@@ -82,7 +89,7 @@
             "away": "Atlanta",
             "home_id": 2510,
             "away_id": 2509,
-            "status": "1H",
+            "status": "2H",
             "pick": {
                 "market": "home_or_draw",
                 "label": "Home or Draw",
@@ -107,7 +114,7 @@
             "away": "Independiente Medellin",
             "home_id": 256,
             "away_id": 248,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -132,7 +139,7 @@
             "away": "Philadelphia Union",
             "home_id": 1689,
             "away_id": 1673,
-            "status": "NS",
+            "status": "HT",
             "pick": {
                 "market": "ah_home_plus_1_5",
                 "label": "AH Home +1.5",
@@ -157,7 +164,7 @@
             "away": "Managua",
             "home_id": 763936,
             "away_id": 605234,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "over_1_5",
                 "label": "Over 1.5 Goals",
@@ -182,13 +189,20 @@
             "away": "Atletico-MG",
             "home_id": 202,
             "away_id": 206,
-            "status": "NS",
-            "pick": null,
-            "frozen_at": null,
+            "status": "1H",
+            "pick": {
+                "market": "cards_over_2_5",
+                "label": "Over 2.5 Cards",
+                "pct": 89,
+                "price": 1.13,
+                "price_est": false,
+                "why": "Referee profile and match intensity"
+            },
+            "frozen_at": "2026-12-03T01:10:01Z",
             "pre_ko": false,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
@@ -200,7 +214,7 @@
             "away": "Coritiba",
             "home_id": 209,
             "away_id": 194,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "over_0_5_2h",
                 "label": "Over 0.5 Goals (2H)",
@@ -225,7 +239,7 @@
             "away": "Chapecoense-sc",
             "home_id": 208,
             "away_id": 214,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "home_win",
                 "label": "Home Win",
@@ -250,7 +264,7 @@
             "away": "Botafogo",
             "home_id": 203,
             "away_id": 185,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "three_in_a_row_no",
                 "label": "Any Team 3 Goals in a Row - No",
@@ -275,7 +289,7 @@
             "away": "Mirassol",
             "home_id": 211,
             "away_id": 278,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "three_in_a_row_no",
                 "label": "Any Team 3 Goals in a Row - No",
@@ -300,7 +314,7 @@
             "away": "Vitoria",
             "home_id": 188,
             "away_id": 183,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "over_1_5_early",
                 "label": "Over 1.5 (Early)",
@@ -325,7 +339,7 @@
             "away": "Sao Paulo",
             "home_id": 216,
             "away_id": 204,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "home_or_draw",
                 "label": "Home or Draw",
@@ -350,7 +364,7 @@
             "away": "Internacional",
             "home_id": 193,
             "away_id": 218,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -375,7 +389,7 @@
             "away": "Fluminense",
             "home_id": 215,
             "away_id": 205,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "three_in_a_row_no",
                 "label": "Any Team 3 Goals in a Row - No",
@@ -400,7 +414,7 @@
             "away": "Corinthians",
             "home_id": 191,
             "away_id": 212,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "three_in_a_row_no",
                 "label": "Any Team 3 Goals in a Row - No",
@@ -425,7 +439,7 @@
             "away": "Bolívar",
             "home_id": 174,
             "away_id": 171,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "away_or_draw",
                 "label": "Away or Draw",
@@ -450,7 +464,7 @@
             "away": "Antofagasta",
             "home_id": 4603,
             "away_id": 4596,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "ah_away_plus_1",
                 "label": "AH Away +1",
@@ -475,12 +489,12 @@
             "away": "LD Alajuelense",
             "home_id": 565946,
             "away_id": 5183,
-            "status": "NS",
+            "status": "1H",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
-            "state": "coming",
+            "state": "none",
             "grade": null,
             "score": null
         },
@@ -493,7 +507,7 @@
             "away": "CD Motagua",
             "home_id": 605772,
             "away_id": 7245,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "ah_home_plus_1_5",
                 "label": "AH Home +1.5",
