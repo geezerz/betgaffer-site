@@ -3,21 +3,21 @@
     "lagos_day": "2026-12-03",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-02T21:10:01Z",
-    "grades_as_of": "2026-12-03T03:10:01Z",
-    "prev_hash": "sha256:8cbc1aafae05775d77c9e6fb5e6a3294b1113633fedf1480fb5ccc5ee987c485",
-    "picks_hash": "sha256:a016385978f4edcb388f7a2726c719be26671a6201de1d74752e504fd64bbce3",
+    "grades_as_of": "2026-12-03T05:10:02Z",
+    "prev_hash": "sha256:5b036856984a1b5ff4744be57930e619d48b92717799cc44d73d527a03cb33a0",
+    "picks_hash": "sha256:85a5cd89e91246d5bf98d31da82e965f7133104fe045ad87831736c53587c718",
     "counts": {
         "fixtures": 131,
-        "priced": 131,
+        "priced": 130,
         "recommended": 119,
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 15,
-        "lost": 3,
+        "won": 19,
+        "lost": 4,
         "pushes": 0,
-        "graded": 18,
-        "pct": 83.33
+        "graded": 23,
+        "pct": 82.61
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -608,14 +608,21 @@
             "away": "LD Alajuelense",
             "home_id": 565946,
             "away_id": 5183,
-            "status": "2H",
+            "status": "FT",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
             "state": "none",
             "grade": null,
-            "score": null
+            "score": {
+                "home": 0,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1787228,
@@ -658,7 +665,7 @@
             "away": "Santa Fe",
             "home_id": 251,
             "away_id": 252,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "home_or_draw",
                 "label": "Home or Draw",
@@ -671,8 +678,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 1,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1787256,
@@ -683,7 +697,7 @@
             "away": "Los Angeles FC",
             "home_id": 1726,
             "away_id": 1677,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "ah_home_plus_1_5",
                 "label": "AH Home +1.5",
@@ -696,8 +710,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 1,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1780449,
@@ -708,7 +729,7 @@
             "away": "Xelajú",
             "home_id": 9117,
             "away_id": 9211,
-            "status": "HT",
+            "status": "FT",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -721,8 +742,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 1,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1786029,
@@ -733,7 +761,7 @@
             "away": "Cruz Azul",
             "home_id": 2985,
             "away_id": 3273,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "over_1_5_early",
                 "label": "Over 1.5 (Early)",
@@ -746,8 +774,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 2,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1787314,
@@ -758,7 +793,7 @@
             "away": "Diriangén",
             "home_id": 605213,
             "away_id": 605215,
-            "status": "HT",
+            "status": "FT",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -771,8 +806,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "lost",
+            "score": {
+                "home": 2,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1787257,
@@ -783,7 +825,7 @@
             "away": "Houston Dynamo",
             "home_id": 1681,
             "away_id": 1696,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "over_0_5_2h",
                 "label": "Over 0.5 Goals (2H)",
@@ -2144,31 +2186,6 @@
             "score": null
         },
         {
-            "fx": 1787463,
-            "api_fx": 1653644,
-            "ko": "2026-12-03T16:00:00Z",
-            "comp": "Premier League (Mauritania)",
-            "home": "Gendrim",
-            "away": "Pompiers",
-            "home_id": 1066117,
-            "away_id": 1066114,
-            "status": "NS",
-            "pick": {
-                "market": "ah_away_plus_1_5",
-                "label": "AH Away +1.5",
-                "pct": 85,
-                "price": 1.11,
-                "price_est": true,
-                "why": "Projected margin against the line"
-            },
-            "frozen_at": "2026-12-02T21:10:01Z",
-            "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
-            "score": null
-        },
-        {
             "fx": 147286,
             "api_fx": 1551112,
             "ko": "2026-12-03T16:30:00Z",
@@ -2585,6 +2602,31 @@
                 "price": 1.2,
                 "price_est": false,
                 "why": "Attacking output vs both defenses"
+            },
+            "frozen_at": "2026-12-02T21:10:01Z",
+            "pre_ko": true,
+            "withdrawn": false,
+            "state": "pick",
+            "grade": "pending",
+            "score": null
+        },
+        {
+            "fx": 1787463,
+            "api_fx": 1653644,
+            "ko": "2026-12-03T17:00:00Z",
+            "comp": "Premier League (Mauritania)",
+            "home": "Gendrim",
+            "away": "Pompiers",
+            "home_id": 1066117,
+            "away_id": 1066114,
+            "status": "NS",
+            "pick": {
+                "market": "ah_away_plus_1_5",
+                "label": "AH Away +1.5",
+                "pct": 85,
+                "price": 1.11,
+                "price_est": true,
+                "why": "Projected margin against the line"
             },
             "frozen_at": "2026-12-02T21:10:01Z",
             "pre_ko": true,
@@ -3299,9 +3341,11 @@
             },
             "frozen_at": "2026-12-02T21:10:01Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {

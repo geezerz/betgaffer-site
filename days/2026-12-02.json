@@ -3,19 +3,19 @@
     "lagos_day": "2026-12-02",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-01T21:10:02Z",
-    "grades_as_of": "2026-12-03T03:10:01Z",
+    "grades_as_of": "2026-12-03T05:10:02Z",
     "prev_hash": "sha256:c8000bbb82a262f2edea97a4f7578d23f3aacc9c7c6d204cbb99f775fcacd9dd",
-    "picks_hash": "sha256:8cbc1aafae05775d77c9e6fb5e6a3294b1113633fedf1480fb5ccc5ee987c485",
+    "picks_hash": "sha256:5b036856984a1b5ff4744be57930e619d48b92717799cc44d73d527a03cb33a0",
     "counts": {
         "fixtures": 198,
-        "priced": 190,
+        "priced": 188,
         "recommended": 188,
         "markets_per_fixture": 100
     },
     "accuracy": {
         "won": 147,
         "lost": 20,
-        "pushes": 2,
+        "pushes": 3,
         "graded": 167,
         "pct": 88.02
     },
@@ -3391,7 +3391,7 @@
             "away": "Club Leon U21",
             "home_id": 598862,
             "away_id": 598859,
-            "status": "TBD",
+            "status": "FT",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -3404,8 +3404,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "void",
-            "score": null
+            "grade": "push",
+            "score": {
+                "home": 0,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 282912,
@@ -5936,9 +5943,11 @@
             },
             "frozen_at": "2026-12-01T21:10:02Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "identity",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
@@ -5961,9 +5970,11 @@
             },
             "frozen_at": "2026-12-01T21:10:02Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
