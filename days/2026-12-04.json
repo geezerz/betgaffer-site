@@ -3,20 +3,20 @@
     "lagos_day": "2026-12-04",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-04T03:30:54Z",
-    "grades_as_of": "2026-12-04T05:26:57Z",
+    "grades_as_of": "2026-12-04T05:42:42Z",
     "prev_hash": "sha256:1672aba746e3061499fc68618b3b3385fe51a7a8d5704fae40abc6acea5b930b",
-    "picks_hash": "sha256:198847ebecdc131510db2f6794214dac2b5ecd1481614617cb12ca2f8ea9d991",
+    "picks_hash": "sha256:442387c71bc2d07e3f77ebdb31a0c8d81cb109d7321f1e40332644c5e2a4e8c3",
     "counts": {
-        "fixtures": 316,
-        "priced": 310,
-        "recommended": 279,
+        "fixtures": 318,
+        "priced": 311,
+        "recommended": 281,
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 5,
+        "won": 6,
         "lost": 0,
         "pushes": 0,
-        "graded": 5,
+        "graded": 6,
         "pct": 100.0
     },
     "accuracy_rule": 2,
@@ -24,9 +24,9 @@
         "strategy": "edge_reliability",
         "fallback": "probability_range",
         "ledger_match_rate": 1.0,
-        "ledger_match_n": 77,
-        "ledger_match_matched": 68,
-        "ledger_match_served_n": 68,
+        "ledger_match_n": 78,
+        "ledger_match_matched": 69,
+        "ledger_match_served_n": 69,
         "ledger_match_unserved": 9
     },
     "fixtures": [
@@ -217,7 +217,7 @@
             "away": "Guadalajara Chivas",
             "home_id": 3257,
             "away_id": 2986,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -230,8 +230,15 @@
             "pre_ko": false,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 0,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1763678,
@@ -3751,6 +3758,31 @@
             "score": null
         },
         {
+            "fx": 1761900,
+            "api_fx": 1645896,
+            "ko": "2026-12-04T14:30:00Z",
+            "comp": "Elite One (Cameroon)",
+            "home": "PWD Bamenda",
+            "away": "Stade Renard",
+            "home_id": 1049341,
+            "away_id": 1049339,
+            "status": "NS",
+            "pick": {
+                "market": "ah_home_plus_1",
+                "label": "AH Home +1",
+                "pct": 84,
+                "price": 1.12,
+                "price_est": true,
+                "why": "Projected margin against the line"
+            },
+            "frozen_at": "2026-12-04T05:42:42Z",
+            "pre_ko": true,
+            "withdrawn": false,
+            "state": "pick",
+            "grade": "pending",
+            "score": null
+        },
+        {
             "fx": 347428,
             "api_fx": 1595873,
             "ko": "2026-12-04T15:00:00Z",
@@ -4010,12 +4042,19 @@
             "home_id": 75323,
             "away_id": 75245,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "ah_away_plus_1_5",
+                "label": "AH Away +1.5",
+                "pct": 88,
+                "price": 1.16,
+                "price_est": false,
+                "why": "Projected margin against the line"
+            },
+            "frozen_at": "2026-12-04T05:42:42Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
@@ -4578,6 +4617,24 @@
             "withdrawn": false,
             "state": "pick",
             "grade": "pending",
+            "score": null
+        },
+        {
+            "fx": 488085,
+            "api_fx": 1611474,
+            "ko": "2026-12-04T16:45:00Z",
+            "comp": "Ligue 1 (Algeria)",
+            "home": "Témouchent",
+            "away": "USM Alger",
+            "home_id": 2176,
+            "away_id": 2150,
+            "status": "NS",
+            "pick": null,
+            "frozen_at": null,
+            "pre_ko": false,
+            "withdrawn": false,
+            "state": "coming",
+            "grade": null,
             "score": null
         },
         {
