@@ -3,20 +3,20 @@
     "lagos_day": "2026-12-04",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-04T03:30:54Z",
-    "grades_as_of": "2026-12-04T07:10:02Z",
+    "grades_as_of": "2026-12-04T09:10:02Z",
     "prev_hash": "sha256:1672aba746e3061499fc68618b3b3385fe51a7a8d5704fae40abc6acea5b930b",
-    "picks_hash": "sha256:f82950f74da11096714a65f6433c2d32ef7177d9214439f0bea27aa97bca7995",
+    "picks_hash": "sha256:9fec2d0eda592e9016fa23c6486db584becad6df3e4d33edbb447d68d7282809",
     "counts": {
         "fixtures": 318,
         "priced": 318,
-        "recommended": 286,
+        "recommended": 287,
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 6,
+        "won": 7,
         "lost": 0,
         "pushes": 0,
-        "graded": 6,
+        "graded": 7,
         "pct": 100.0
     },
     "accuracy_rule": 2,
@@ -256,7 +256,7 @@
             "away": "Thailand W",
             "home_id": 1466,
             "away_id": 1574,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "ah_home_plus_1_5",
                 "label": "AH Home +1.5",
@@ -269,8 +269,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 1,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1761967,
@@ -281,7 +288,7 @@
             "away": "Bangladesh Police",
             "home_id": 563051,
             "away_id": 563048,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -306,7 +313,7 @@
             "away": "PSM Makassar",
             "home_id": 8438,
             "away_id": 18942,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "home_or_away",
                 "label": "Home or Away (No Draw)",
@@ -331,7 +338,7 @@
             "away": "Isenmulang Kalteng",
             "home_id": 302697,
             "away_id": 579324,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "over_1_5",
                 "label": "Over 1.5 Goals",
@@ -356,7 +363,7 @@
             "away": "Sydney United",
             "home_id": 2349,
             "away_id": 4607,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "over_1_5",
                 "label": "Over 1.5 Goals",
@@ -507,12 +514,19 @@
             "home_id": 700,
             "away_id": 1100,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "over_0_5_2h",
+                "label": "Over 0.5 Goals (2H)",
+                "pct": 81,
+                "price": 1.18,
+                "price_est": false,
+                "why": "Attacking output vs both defenses"
+            },
+            "frozen_at": "2026-12-04T09:10:02Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
