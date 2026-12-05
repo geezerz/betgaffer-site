@@ -3,21 +3,21 @@
     "lagos_day": "2026-12-05",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-04T21:10:03Z",
-    "grades_as_of": "2026-12-04T23:10:02Z",
+    "grades_as_of": "2026-12-05T01:10:18Z",
     "prev_hash": "sha256:e1bd1c4b41c03dd1d41d5c764c858b1a32eff7d98edbcfc0a7626a0408ecb21a",
-    "picks_hash": "sha256:bb4aff8fcaf7394bc9f9db1631864134afa5e4523041e9f87fa803430601d813",
+    "picks_hash": "sha256:9066ea48ff087b3040b0b23c67e315fda86febbd0896f74dfa9c554db5a9c82e",
     "counts": {
         "fixtures": 1058,
-        "priced": 1052,
-        "recommended": 975,
+        "priced": 1051,
+        "recommended": 977,
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 0,
+        "won": 1,
         "lost": 0,
         "pushes": 0,
-        "graded": 0,
-        "pct": null
+        "graded": 1,
+        "pct": 100.0
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -39,7 +39,7 @@
             "away": "Sportivo Trinidense",
             "home_id": 301691,
             "away_id": 593823,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -52,8 +52,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 1,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1783198,
@@ -64,7 +71,7 @@
             "away": "Atlético Mineiro U20",
             "home_id": 2412,
             "away_id": 2419,
-            "status": "1H",
+            "status": "P",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -89,12 +96,12 @@
             "away": "Lexington W",
             "home_id": 613949,
             "away_id": 613950,
-            "status": "NS",
+            "status": "HT",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
-            "state": "coming",
+            "state": "none",
             "grade": null,
             "score": null
         },
@@ -18234,12 +18241,19 @@
             "home_id": 753017,
             "away_id": 752234,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "ah_home_plus_1",
+                "label": "AH Home +1",
+                "pct": 81,
+                "price": 1.11,
+                "price_est": false,
+                "why": "Projected margin against the line"
+            },
+            "frozen_at": "2026-12-05T01:10:18Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
@@ -21049,9 +21063,11 @@
             },
             "frozen_at": "2026-12-04T21:10:03Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
@@ -22322,12 +22338,19 @@
             "home_id": 3989,
             "away_id": 8212,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "ah_away_plus_1_5",
+                "label": "AH Away +1.5",
+                "pct": 83,
+                "price": 1.15,
+                "price_est": true,
+                "why": "Projected margin against the line"
+            },
+            "frozen_at": "2026-12-05T01:10:18Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {

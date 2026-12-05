@@ -3,7 +3,7 @@
     "lagos_day": "2026-12-04",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-04T03:30:54Z",
-    "grades_as_of": "2026-12-04T23:10:02Z",
+    "grades_as_of": "2026-12-05T01:10:18Z",
     "prev_hash": "sha256:a625d52b645c2d72b143f9d08be22e1b88116376157674392a9508faa73dd447",
     "picks_hash": "sha256:e1bd1c4b41c03dd1d41d5c764c858b1a32eff7d98edbcfc0a7626a0408ecb21a",
     "counts": {
@@ -13,11 +13,11 @@
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 206,
+        "won": 208,
         "lost": 34,
-        "pushes": 8,
-        "graded": 240,
-        "pct": 85.83
+        "pushes": 9,
+        "graded": 242,
+        "pct": 85.95
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -9732,7 +9732,7 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
+            "grade": "won",
             "score": {
                 "home": 2,
                 "away": 2,
@@ -9796,7 +9796,7 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
+            "grade": "push",
             "score": {
                 "home": 1,
                 "away": 0,
@@ -9815,7 +9815,7 @@
             "away": "Peru W",
             "home_id": 1447,
             "away_id": 1500,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "over_1_5_early",
                 "label": "Over 1.5 (Early)",
@@ -9828,8 +9828,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 10,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1783236,
@@ -9840,14 +9847,21 @@
             "away": "Uruguay W",
             "home_id": 1499,
             "away_id": 1422,
-            "status": "2H",
+            "status": "FT",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
             "state": "none",
             "grade": null,
-            "score": null
+            "score": {
+                "home": 2,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         }
     ]
 }
