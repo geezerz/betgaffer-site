@@ -3,20 +3,20 @@
     "lagos_day": "2026-12-05",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-04T21:10:03Z",
-    "grades_as_of": "2026-12-05T01:10:18Z",
+    "grades_as_of": "2026-12-05T03:10:02Z",
     "prev_hash": "sha256:e1bd1c4b41c03dd1d41d5c764c858b1a32eff7d98edbcfc0a7626a0408ecb21a",
-    "picks_hash": "sha256:9066ea48ff087b3040b0b23c67e315fda86febbd0896f74dfa9c554db5a9c82e",
+    "picks_hash": "sha256:1c540ec71e19e98ff602504b4efe45ce5dfc16b4363ade94fac91ce143d26673",
     "counts": {
         "fixtures": 1058,
-        "priced": 1051,
+        "priced": 1050,
         "recommended": 977,
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 1,
+        "won": 2,
         "lost": 0,
         "pushes": 0,
-        "graded": 1,
+        "graded": 2,
         "pct": 100.0
     },
     "accuracy_rule": 2,
@@ -71,7 +71,7 @@
             "away": "Atlético Mineiro U20",
             "home_id": 2412,
             "away_id": 2419,
-            "status": "P",
+            "status": "PEN",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -84,8 +84,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 2,
+                "away": 2,
+                "aet_home": 2,
+                "aet_away": 2,
+                "pen_home": 3,
+                "pen_away": 5
+            }
         },
         {
             "fx": 1790143,
@@ -96,14 +103,21 @@
             "away": "Lexington W",
             "home_id": 613949,
             "away_id": 613950,
-            "status": "HT",
+            "status": "PEN",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
             "state": "none",
             "grade": null,
-            "score": null
+            "score": {
+                "home": 2,
+                "away": 2,
+                "aet_home": 2,
+                "aet_away": 2,
+                "pen_home": 6,
+                "pen_away": 7
+            }
         },
         {
             "fx": 1781207,
@@ -114,7 +128,7 @@
             "away": "Sport Huancayo",
             "home_id": 3232,
             "away_id": 4654,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "over_0_5_2h",
                 "label": "Over 0.5 Goals (2H)",
@@ -9250,9 +9264,11 @@
             },
             "frozen_at": "2026-12-04T21:10:03Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
