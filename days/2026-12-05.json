@@ -3,7 +3,7 @@
     "lagos_day": "2026-12-05",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-04T21:10:03Z",
-    "grades_as_of": "2026-12-05T22:15:02Z",
+    "grades_as_of": "2026-12-05T23:10:03Z",
     "prev_hash": "sha256:ad17cf0408ce315fcbfaa5e58d629eaf0a1843945132c0945d62ce0ca87bf0ba",
     "picks_hash": "sha256:d1a86519d1a074ea1a9b40242b0879080ea941b9efc0679eb923a50607059040",
     "counts": {
@@ -13,11 +13,11 @@
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 662,
+        "won": 664,
         "lost": 122,
         "pushes": 18,
-        "graded": 784,
-        "pct": 84.44
+        "graded": 786,
+        "pct": 84.48
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -31570,7 +31570,7 @@
             "away": "Standard Liege",
             "home_id": 3153,
             "away_id": 3200,
-            "status": "ET",
+            "status": "AET",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -31583,8 +31583,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 1,
+                "away": 1,
+                "aet_home": 2,
+                "aet_away": 1,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 149969,
@@ -31787,14 +31794,21 @@
             "away": "Kidderminster Harriers",
             "home_id": 3605,
             "away_id": 4401,
-            "status": "ET",
+            "status": "PEN",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
             "state": "none",
             "grade": null,
-            "score": null
+            "score": {
+                "home": 2,
+                "away": 2,
+                "aet_home": 3,
+                "aet_away": 3,
+                "pen_home": 5,
+                "pen_away": 3
+            }
         },
         {
             "fx": 1780273,
@@ -31869,7 +31883,7 @@
             "away": "Arouca",
             "home_id": 810,
             "away_id": 1077,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "corners_home_more",
                 "label": "Home Most Corners",
@@ -31882,8 +31896,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 3,
+                "away": 2,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 663179,
@@ -31894,7 +31915,7 @@
             "away": "Everton de Vina",
             "home_id": 9057,
             "away_id": 7440,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -31908,7 +31929,14 @@
             "withdrawn": false,
             "state": "pick",
             "grade": "pending",
-            "score": null
+            "score": {
+                "home": 0,
+                "away": 3,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 663183,
@@ -31944,7 +31972,7 @@
             "away": "A. Italiano",
             "home_id": 5034,
             "away_id": 9055,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "over_0_5_2h",
                 "label": "Over 0.5 Goals (2H)",
@@ -31958,7 +31986,14 @@
             "withdrawn": false,
             "state": "pick",
             "grade": "pending",
-            "score": null
+            "score": {
+                "home": 0,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 663186,
@@ -31969,7 +32004,7 @@
             "away": "Concepción",
             "home_id": 5035,
             "away_id": 5033,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "ah_home_plus_1_5",
                 "label": "AH Home +1.5",
@@ -31983,7 +32018,14 @@
             "withdrawn": false,
             "state": "pick",
             "grade": "pending",
-            "score": null
+            "score": {
+                "home": 1,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1387069,
@@ -31994,7 +32036,7 @@
             "away": "Nacional Asuncion",
             "home_id": 594267,
             "away_id": 593822,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "cards_over_2_5",
                 "label": "Over 2.5 Cards",
@@ -32008,7 +32050,14 @@
             "withdrawn": false,
             "state": "pick",
             "grade": "pending",
-            "score": null
+            "score": {
+                "home": 1,
+                "away": 2,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1387071,
@@ -32019,7 +32068,7 @@
             "away": "Libertad Asuncion",
             "home_id": 593733,
             "away_id": 302315,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "away_over_0_5",
                 "label": "Away Over 0.5 Goals",
@@ -32033,7 +32082,14 @@
             "withdrawn": false,
             "state": "pick",
             "grade": "pending",
-            "score": null
+            "score": {
+                "home": 1,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1764248,
@@ -32044,7 +32100,7 @@
             "away": "Club Sando",
             "home_id": 651736,
             "away_id": 651738,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -32058,7 +32114,14 @@
             "withdrawn": false,
             "state": "pick",
             "grade": "pending",
-            "score": null
+            "score": {
+                "home": 3,
+                "away": 2,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1780451,
@@ -32173,7 +32236,7 @@
             "away": "Universidad Catolica",
             "home_id": 149,
             "away_id": 143,
-            "status": "1H",
+            "status": "2H",
             "pick": {
                 "market": "ah_away_plus_1",
                 "label": "AH Away +1",
@@ -32198,7 +32261,7 @@
             "away": "Independiente del Valle",
             "home_id": 144,
             "away_id": 153,
-            "status": "1H",
+            "status": "2H",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -32250,7 +32313,7 @@
             "away": "Carabobo FC",
             "home_id": 7191,
             "away_id": 7904,
-            "status": "1H",
+            "status": "2H",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
