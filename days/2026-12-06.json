@@ -3,13 +3,13 @@
     "lagos_day": "2026-12-06",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-05T21:10:02Z",
-    "grades_as_of": "2026-12-05T23:10:03Z",
+    "grades_as_of": "2026-12-06T01:10:03Z",
     "prev_hash": "sha256:d1a86519d1a074ea1a9b40242b0879080ea941b9efc0679eb923a50607059040",
-    "picks_hash": "sha256:de7c67291f39184294393b13270cbc82636849428633e7483a3d7616ce1e6768",
+    "picks_hash": "sha256:2be3f8a754ab92aea411d7f5050059a06324b7ca383e31731e30390946b05a62",
     "counts": {
         "fixtures": 769,
         "priced": 769,
-        "recommended": 687,
+        "recommended": 689,
         "markets_per_fixture": 100
     },
     "accuracy": {
@@ -39,7 +39,7 @@
             "away": "CD Arabe Unido",
             "home_id": 598896,
             "away_id": 303097,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "over_1_5",
                 "label": "Over 1.5 Goals",
@@ -89,7 +89,7 @@
             "away": "Portmore United",
             "home_id": 73702,
             "away_id": 73703,
-            "status": "NS",
+            "status": "HT",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -114,7 +114,7 @@
             "away": "America de Cali",
             "home_id": 253,
             "away_id": 262,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "ah_away_plus_1",
                 "label": "AH Away +1",
@@ -139,7 +139,7 @@
             "away": "Millonarios",
             "home_id": 257,
             "away_id": 245,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -164,7 +164,7 @@
             "away": "Firpo",
             "home_id": 9295,
             "away_id": 7246,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -189,7 +189,7 @@
             "away": "UNAN Managua",
             "home_id": 605234,
             "away_id": 763936,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "over_2_5_early",
                 "label": "Over 2.5 (Early)",
@@ -214,7 +214,7 @@
             "away": "Juventud",
             "home_id": 4115,
             "away_id": 4114,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -239,7 +239,7 @@
             "away": "Columbus Crew",
             "home_id": 1689,
             "away_id": 1675,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "ah_away_plus_1",
                 "label": "AH Away +1",
@@ -264,12 +264,12 @@
             "away": "Ferrymead Bays",
             "home_id": 583221,
             "away_id": 7639,
-            "status": "NS",
+            "status": "1H",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
-            "state": "coming",
+            "state": "none",
             "grade": null,
             "score": null
         },
@@ -282,7 +282,7 @@
             "away": "Auckland FC 2",
             "home_id": 583219,
             "away_id": 583228,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -307,7 +307,7 @@
             "away": "Napier City Rovers",
             "home_id": 8818,
             "away_id": 583222,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "away_over_0_5",
                 "label": "Away Over 0.5 Goals",
@@ -382,7 +382,7 @@
             "away": "Lobos Upnfm",
             "home_id": 7245,
             "away_id": 605772,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "over_0_5_2h",
                 "label": "Over 0.5 Goals (2H)",
@@ -7540,12 +7540,19 @@
             "home_id": 920940,
             "away_id": 301289,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "ah_away_plus_1_5",
+                "label": "AH Away +1.5",
+                "pct": 83,
+                "price": 1.15,
+                "price_est": true,
+                "why": "Projected margin against the line"
+            },
+            "frozen_at": "2026-12-06T01:10:03Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
@@ -7558,12 +7565,19 @@
             "home_id": 920946,
             "away_id": 920945,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "ah_home_plus_1",
+                "label": "AH Home +1",
+                "pct": 83,
+                "price": 1.13,
+                "price_est": true,
+                "why": "Projected margin against the line"
+            },
+            "frozen_at": "2026-12-06T01:10:03Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
