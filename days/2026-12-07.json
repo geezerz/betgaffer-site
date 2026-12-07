@@ -3,12 +3,12 @@
     "lagos_day": "2026-12-07",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-06T21:10:02Z",
-    "grades_as_of": "2026-12-06T21:10:02Z",
+    "grades_as_of": "2026-12-07T01:10:03Z",
     "prev_hash": "sha256:952f14a3dc3b6361b35fd56a041dfac2a8db404ba8750c79ab789dab535c29f8",
-    "picks_hash": "sha256:d7fe84754ef2af1395b92e49237e4546cc56119c4d30899b38e7e97a0720ec83",
+    "picks_hash": "sha256:5cec9a1f061bd42b754fac9f61307fe571aabeba2844bb2d65d96faed9f8c20f",
     "counts": {
         "fixtures": 114,
-        "priced": 114,
+        "priced": 111,
         "recommended": 97,
         "markets_per_fixture": 100
     },
@@ -39,7 +39,7 @@
             "away": "Estrella Roja",
             "home_id": 5987,
             "away_id": 1042044,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -64,7 +64,7 @@
             "away": "Cipolletti",
             "home_id": 2517,
             "away_id": 2541,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -89,7 +89,7 @@
             "away": "San Jose Earthquakes",
             "home_id": 1676,
             "away_id": 1681,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "home_or_draw",
                 "label": "Home or Draw",
@@ -114,7 +114,7 @@
             "away": "Santa Fe",
             "home_id": 256,
             "away_id": 252,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -139,7 +139,7 @@
             "away": "Atletico Nacional",
             "home_id": 248,
             "away_id": 251,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "ah_home_plus_1_5",
                 "label": "AH Home +1.5",
@@ -164,7 +164,7 @@
             "away": "Recoleta",
             "home_id": 4600,
             "away_id": 4246,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "home_or_draw",
                 "label": "Home or Draw",
@@ -189,7 +189,7 @@
             "away": "San Marcos de Arica",
             "home_id": 4596,
             "away_id": 4603,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "home_or_draw",
                 "label": "Home or Draw",
@@ -214,12 +214,12 @@
             "away": "CS Cartagines",
             "home_id": 5183,
             "away_id": 565946,
-            "status": "NS",
+            "status": "HT",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
-            "state": "coming",
+            "state": "none",
             "grade": null,
             "score": null
         },
@@ -232,7 +232,7 @@
             "away": "Colon Santa Fe",
             "home_id": 2498,
             "away_id": 225,
-            "status": "NS",
+            "status": "HT",
             "pick": {
                 "market": "ah_home_plus_1_5",
                 "label": "AH Home +1.5",
@@ -257,12 +257,12 @@
             "away": "Real Estelí",
             "home_id": 605215,
             "away_id": 605213,
-            "status": "NS",
+            "status": "2H",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
-            "state": "coming",
+            "state": "none",
             "grade": null,
             "score": null
         },
@@ -275,7 +275,7 @@
             "away": "Boca Juniors",
             "home_id": 239,
             "away_id": 235,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "ah_away_plus_1",
                 "label": "AH Away +1",
@@ -2295,9 +2295,11 @@
             },
             "frozen_at": "2026-12-06T21:10:02Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
@@ -2320,9 +2322,11 @@
             },
             "frozen_at": "2026-12-06T21:10:02Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
@@ -2413,9 +2417,11 @@
             },
             "frozen_at": "2026-12-06T21:10:02Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
