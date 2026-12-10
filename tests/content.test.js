@@ -523,8 +523,9 @@ describe('policy pages (Plan A Task 7, spec §4 and §9)', () => {
   };
   const n = (v) => v.toLocaleString('en-US');
 
-  test('the three policy pages are dated 8 October 2026', () => {
-    for (const mod of [terms, refunds, privacy]) assert.equal(mod.LAST_UPDATED, '2026-10-08');
+  test('policy dates: refunds and privacy 8 October 2026, terms 10 December 2026 (D322 founding Credits)', () => {
+    for (const mod of [refunds, privacy]) assert.equal(mod.LAST_UPDATED, '2026-10-08');
+    assert.equal(terms.LAST_UPDATED, '2026-12-10');
   });
 
   test('terms: a "Founding Member Programme" section, id="founding", right after subscriptions, in the contents', () => {
