@@ -10,6 +10,8 @@ export const CLAIM_DAYS = 30;
 export const GRACE_DAYS = 90;
 export const DISCOUNT_PCT = 30;
 export const TOPUP_BONUS_PCT = 20;
+export const PLAN_CREDITS_PCT = 25; // D322 (operator 12-10), founding plan Credits
+const MORE = `${PLAN_CREDITS_PCT}% more plan Credits`;
 export const EARLY_ACCESS_HOURS = 72;
 export const SUPPORT_REPLY_HOURS = 24; // operator R-214: option C (Legal addendum 4), staffed every day
 /** Notice before an equal-or-better replacement of a founding benefit (programme §2, "No downgrades"). */
@@ -18,14 +20,14 @@ export const NOTICE_DAYS = 30;
 /** Public benefit cards (spec §3.4), in programme order B1-B6. */
 export const BENEFITS = Object.freeze([
   { id: 'B1', title: `${DISCOUNT_PCT}% off while you stay subscribed`, text: `Founding members get ${DISCOUNT_PCT}% off their subscription payments while they stay subscribed. When it starts depends on how you got your place: see the Subscription Terms.` },
-  { id: 'B2', title: 'Double plan Credits', text: "Your plan's monthly Credit allowance is doubled, on any paid plan." },
+  { id: 'B2', title: `${PLAN_CREDITS_PCT}% more plan Credits`, text: `Your plan's monthly Credit allowance gets ${PLAN_CREDITS_PCT}% more, on any paid plan.` },
   { id: 'B3', title: 'More from every top-up', text: `Every Credit top-up comes with ${TOPUP_BONUS_PCT}% extra.` },
   { id: 'B5', title: 'First look at new features', text: `New features reach you at least ${EARLY_ACCESS_HOURS} hours before everyone else, and you help shape them while they're built. Fixes, security updates and legally required changes go to everyone at once.` },
   { id: 'B6', title: 'Priority support', text: `A first reply from a person within ${SUPPORT_REPLY_HOURS} hours of a message to support@betgaffer.com, every day.` },
 ].map(Object.freeze));
 
 /** The founding summary line used on Features (Legal-cleared wording, 2026-11-12). */
-export const SUMMARY = `Founding members get ${DISCOUNT_PCT}% off subscription payments while they stay subscribed · double plan Credits · ${TOPUP_BONUS_PCT}% extra on top-ups · early access to new features · priority support`;
+export const SUMMARY = `Founding members get ${DISCOUNT_PCT}% off subscription payments while they stay subscribed · ${MORE} · ${TOPUP_BONUS_PCT}% extra on top-ups · early access to new features · priority support`;
 
 /**
  * One run of card copy. `hl`: a key word (bold, accent colour). `offer` is derived, never typed: every
@@ -49,15 +51,15 @@ const ALL = fmtInt(TOTAL_PLACES);
  */
 export const VARIANTS = Object.freeze([
   variant([P('Be one of our '), H(`${ALL} founding members.`)],
-    [P('Founding members get '), H(OFF), P(' subscription payments while they stay subscribed · '), H('double plan Credits'), P(' · '), H(`${TOPUP_BONUS_PCT}% extra`),
+    [P('Founding members get '), H(OFF), P(' subscription payments while they stay subscribed · '), H(MORE), P(' · '), H(`${TOPUP_BONUS_PCT}% extra`),
       P(' on top-ups · '), H('early access'), P(' to new features · '), H('priority support')]),
   variant([H(OFF), P(' while you stay subscribed')],
     [P('Founding members get '), H(`${DISCOUNT_PCT}%`), P(' off their subscription payments while they stay subscribed. There are '), H(`${ALL} founding places`), P('.')]),
   variant([P('Reserve your '), H('founding place')],
     [P('The first '), H(fmtInt(WAITLIST_PLACES)), P(' people on the waitlist get a founding place, claimed with a paid subscription within '), H(`${CLAIM_DAYS} days`),
       P(' of launch. Joining the waitlist is '), H('free'), P('.')]),
-  variant([P("Your plan's Credits, "), H('doubled')],
-    [P('Founding members get '), H('double plan Credits'), P(' every month on any paid plan, and '), H(`${TOPUP_BONUS_PCT}% extra`), P(' Credits on every top-up.')]),
+  variant([P("Your plan's Credits, "), H(`${PLAN_CREDITS_PCT}% more`)],
+    [P('Founding members get '), H(MORE), P(' every month on any paid plan, and '), H(`${TOPUP_BONUS_PCT}% extra`), P(' Credits on every top-up.')]),
   variant([P('See new features '), H('before everyone else')],
     [P('Founding members get '), H('early access'), P(' to new features and help '), H('shape them'), P(" while they're built.")]),
   variant([P('Help when you need it, '), H('first')],
@@ -65,9 +67,9 @@ export const VARIANTS = Object.freeze([
   variant([P('Only '), H(`${ALL} founding places`)],
     [H(fmtInt(WAITLIST_PLACES)), P(' for the waitlist and '), H(fmtInt(LAUNCH_PLACES)), P(' for the first subscribers at launch.')]),
   variant([P('Founding benefits that '), H('stay with you')],
-    [P('Stay subscribed and keep your '), H(OFF), P(', '), H('double plan Credits'), P(' and '), H('priority support'), P('.')]),
+    [P('Stay subscribed and keep your '), H(OFF), P(', '), H(MORE), P(' and '), H('priority support'), P('.')]),
   variant([P('Get the '), H('founding member'), P(' badge')],
-    [P('A '), H('founding badge'), P(', '), H(OFF), P(' and '), H('double plan Credits'), P(', for our '), H(`${ALL} founding members`), P('.')]),
+    [P('A '), H('founding badge'), P(', '), H(OFF), P(' and '), H(MORE), P(', for our '), H(`${ALL} founding members`), P('.')]),
   // Feature teaser (operator, 2026-10-19): no live feature to try yet, so the CTA still reads as a
   // founding-waitlist ask like every other variant — it just leads with what's coming instead of a
   // membership perk. Joins the same rotation pool (operator: "features cards becomes part of the
@@ -77,7 +79,7 @@ export const VARIANTS = Object.freeze([
 ]);
 
 /** The short benefit line under the CTA on every variant (spec: subtle, same on phone and desktop). */
-export const CTA_TEASER = Object.freeze([P('Founding members: '), H(OFF), P(' while subscribed, '), H('double plan Credits'), P(', early access.')]);
+export const CTA_TEASER = Object.freeze([P('Founding members: '), H(OFF), P(' while subscribed, '), H(MORE), P(', early access.')]);
 
 /**
  * The carousel dots (operator 2026-10-23): on a phone only the previous/current/next dot shows

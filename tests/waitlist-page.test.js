@@ -27,7 +27,7 @@ import { commitmentSentences, commitmentViolations } from '../site/lib/commitmen
 const NOW = Date.parse('2026-10-07T22:30:00Z');
 
 // ── spec copy (§2, §3; amendments "Task 4 additions") ──────────────────────────────────────────
-const LEDE = '1,000 places. Founding members get 30% off subscription payments while they stay subscribed, plus double plan Credits, early access to new features and priority support.';
+const LEDE = '1,000 places. Founding members get 30% off subscription payments while they stay subscribed, plus 25% more plan Credits, early access to new features and priority support.';
 const LAUNCH_TILE = '500 places for the first people to subscribe at launch.';
 const FULL_LINE = "All 500 waitlist places are taken. Join anyway and we'll email your invite when it's ready — with a head start on one of the 500 launch places.";
 const STEPS = [
@@ -43,7 +43,7 @@ const QUESTIONS = [
   ['Does the 30% combine with other discounts?', 'No. If another percentage discount applies, you get whichever saves you more.'],
   ['What if I cancel?', 'You have 90 days after your last paid period ends to subscribe again and keep everything. After that, the place passes to the next member in line.'],
 ];
-const META_DESCRIPTION = '1,000 founding places. 30% off subscription payments while you stay subscribed, double plan Credits, early access to new features and priority support.';
+const META_DESCRIPTION = '1,000 founding places. 30% off subscription payments while you stay subscribed, 25% more plan Credits, early access to new features and priority support.';
 const THANKS = "You're on the founding waitlist. We'll email your invite when it's ready — if you're among the first 500, you'll have 30 days from that email to claim your place.";
 
 const RESULT_KINDS = ['thanks', 'invalid', 'slow-down', 'unavailable'];
@@ -67,7 +67,7 @@ const GAFFER_CARDS = [
 /**
  * The aside's own ban list (spec §17.3): phrases the features page bans for its own reasons plus the ones
  * Gaffer must never say while it is not live. Scoped to the aside's text: the rest of the page legitimately
- * says "double Credits". Returns the patterns that match (by source), [] when clean.
+ * says "25% more plan Credits". Returns the patterns that match (by source), [] when clean.
  */
 const GAFFER_BANNED = [
   /\b(?:create|make|generate|get)s?\s+(?:a|your|the)?\s*booking codes?\b/i, /\bbooking codes for\b/i, /\bexposure\b/i,
@@ -77,7 +77,7 @@ const GAFFER_BANNED = [
 const gafferViolations = (text) => GAFFER_BANNED.filter((re) => re.test(text)).map((re) => re.source);
 
 /** Percentages written in s that are not one of the programme's two offer numbers. */
-const OFFER = new Set([`${F.DISCOUNT_PCT}%`, `${F.TOPUP_BONUS_PCT}%`]);
+const OFFER = new Set([`${F.DISCOUNT_PCT}%`, `${F.TOPUP_BONUS_PCT}%`, `${F.PLAN_CREDITS_PCT}%`]);
 const strayPercentages = (s) => [...s.matchAll(/\d[\d.,]*%/g)].map((m) => m[0]).filter((p) => !OFFER.has(p));
 
 const has = (n, c) => (n.attrs.class ?? '').split(/\s+/).includes(c);
@@ -96,7 +96,7 @@ describe('site/content/waitlist.js', () => {
     assert.deepEqual(strayPercentages(waitlist.META.description), []);
     assert.match(waitlist.META.description, /30% off/, 'premise: the description does carry the offer');
     // Premise: a wrong value (or a stray accuracy figure) in the description is caught.
-    assert.deepEqual(strayPercentages(waitlist.META.description.replace('30%', '25%')), ['25%']);
+    assert.deepEqual(strayPercentages(waitlist.META.description.replace('30%', '35%')), ['35%']);
     assert.deepEqual(strayPercentages(`${waitlist.META.description} Right 84.48% of the time.`), ['84.48%']);
     assert.deepEqual(strayPercentages(waitlist.META.description.replace('30%', '130%')), ['130%']);
   });
@@ -143,9 +143,9 @@ describe('site/content/waitlist.js', () => {
       // The subtle teaser line under the CTA (operator, 2026-10-19): same on every variant.
       const teaser = find(slot, (n) => has(n, 'bg-fd-card__teaser'));
       assert.equal(teaser.tag, 'p', `variant ${i}: teaser`);
-      assert.equal(textOf(teaser), 'Founding members: 30% off while subscribed, double plan Credits, early access.', `variant ${i}`);
+      assert.equal(textOf(teaser), 'Founding members: 30% off while subscribed, 25% more plan Credits, early access.', `variant ${i}`);
       assert.deepEqual(findAll(teaser, (n) => n.tag === 'strong').map((n) => [n.attrs.class, textOf(n)]),
-        [['fd-hl', '30% off'], ['fd-hl', 'double plan Credits']], `variant ${i}: teaser highlights`);
+        [['fd-hl', '30% off'], ['fd-hl', '25% more plan Credits']], `variant ${i}: teaser highlights`);
       assert.equal(find(teaser, (n) => n.attrs['data-figure'] === 'offer') && textOf(find(teaser, (n) => n.attrs['data-figure'] === 'offer')),
         '30% off', `variant ${i}: teaser offer figure`);
       // Rotation dots: one clickable button per variant, the current one marked "on"/pressed,
@@ -224,9 +224,9 @@ describe('/waitlist/ and the founding card in the built site', () => {
     const meta = (k, v) => find(doc, (n) => n.tag === 'meta' && n.attrs[k] === v)?.attrs.content;
     assert.equal(meta('name', 'description'), META_DESCRIPTION);
     assert.equal(meta('property', 'og:description'), META_DESCRIPTION);
-    assert.equal(meta('property', 'og:image'), 'https://betgaffer.com/assets/img/og-founding.png');
-    assert.equal(meta('property', 'og:image:width'), '1200');
-    assert.equal(meta('property', 'og:image:height'), '630');
+    assert.equal(meta('property', 'og:image'), 'https://betgaffer.com/assets/img/og-default.jpg', 'D322: og-founding.png still says "double Credits"');
+    assert.equal(meta('property', 'og:image:width'), '1584');
+    assert.equal(meta('property', 'og:image:height'), '672');
     assert.ok(meta('property', 'og:image:alt'));
     assert.equal(find(doc, (n) => n.tag === 'link' && n.attrs.rel === 'canonical')?.attrs.href, 'https://betgaffer.com/waitlist/');
     assert.doesNotMatch(page, /name="robots"/, 'the founding page is indexed');
@@ -376,7 +376,7 @@ describe('/waitlist/ and the founding card in the built site', () => {
     assert.deepEqual(percentagesOutsideOffers(page), []);
     const plant = (frag) => page.replace('</main>', `${frag}</main>`);
     assert.ok(claimViolations(plant('<p>30% off</p>')).some((m) => /"30%"/.test(m)));
-    assert.ok(claimViolations(plant('<p data-figure="offer">25% off</p>')).some((m) => /"25%"/.test(m)));
+    assert.ok(claimViolations(plant('<p data-figure="offer">35% off</p>')).some((m) => /"35%"/.test(m)));
   });
 
   test('the Gaffer aside (spec §17.3): one aside, the next sibling of the join section, heading + line + the eight cards verbatim', () => {

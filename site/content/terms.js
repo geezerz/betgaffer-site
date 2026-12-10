@@ -8,11 +8,11 @@
 import { escHtml } from '../lib/esc.js';
 import { fmtInt } from '../lib/num.js';
 import {
-  BENEFITS, DISCOUNT_PCT, TOPUP_BONUS_PCT, TOTAL_PLACES, WAITLIST_PLACES, LAUNCH_PLACES, CLAIM_DAYS, GRACE_DAYS, NOTICE_DAYS, SUPPORT_REPLY_HOURS,
+  BENEFITS, DISCOUNT_PCT, PLAN_CREDITS_PCT, TOPUP_BONUS_PCT, TOTAL_PLACES, WAITLIST_PLACES, LAUNCH_PLACES, CLAIM_DAYS, GRACE_DAYS, NOTICE_DAYS, SUPPORT_REPLY_HOURS,
 } from '../lib/founding.js';
 import { legalDoc, operatorOf, operatorLine, mailto, SAME } from './common.js';
 
-export const LAST_UPDATED = '2026-10-08';
+export const LAST_UPDATED = '2026-12-10';
 
 export const META = Object.freeze({
   path: '/terms/',
@@ -25,8 +25,8 @@ const GA = '<a href="https://www.gamblersanonymous.org" rel="noopener">Gamblers 
 const FCCPA = 'Federal Competition and Consumer Protection Act 2018';
 const COPY = String.fromCharCode(0xa9);
 
-/** Wraps each offer figure ("30% off", "20% extra") of escaped text in its data-figure="offer" span. */
-const offer = (html) => html.replace(/\d+% (?:off|extra)/g, (m) => `<span data-figure="offer">${m}</span>`);
+/** Wraps each offer figure ("30% off", "20% extra", "25% more", "25%") of escaped text in its data-figure="offer" span. */
+const offer = (html) => html.replace(/\d+%(?: (?:off|extra|more))?/g,(m) => `<span data-figure="offer">${m}</span>`);
 
 /**
  * The Founding Member Programme (spec §4): the programme rules §1-§3 in plain sentences, every number
@@ -56,7 +56,7 @@ function founding() {
 ${benefits}
 </ul>
 <p>The discount is ${offer(`${DISCOUNT_PCT}% off`)} the plan's price at every subscription payment made after your place is given to you, while you keep it and for as long as BetGaffer offers subscriptions. It doesn't combine with other percentage discounts, such as a challenge reward: the bigger one applies to that payment.</p>
-<p>Double plan Credits means double the plan's monthly Credit allowance, every month, and the limit on how many plan Credits you can hold is doubled too. As for every member, new plan Credits aren't added while you're at that limit. Top-ups get ${offer(`${TOPUP_BONUS_PCT}% extra`)} Credits instead, not double.</p>
+<p>${offer(`${PLAN_CREDITS_PCT}% more plan Credits means the plan's monthly Credit allowance plus ${PLAN_CREDITS_PCT}%, every month, and the limit on how many plan Credits you can hold rises by ${PLAN_CREDITS_PCT}% too.`)} As for every member, new plan Credits aren't added while you're at that limit. Top-ups get ${offer(`${TOPUP_BONUS_PCT}% extra`)} Credits instead.</p>
 <p>Founding members can give us feedback on what we build, by email to support@betgaffer.com or, if they choose to join it, in the founding-members WhatsApp community. Early access to new features starts when it launches.</p>
 <p>Priority support means a first reply from a person within ${SUPPORT_REPLY_HOURS} hours of a message to support@betgaffer.com, every day, while you're a founding member on a paid plan. A first reply isn't always a full answer.</p>
 <p>You can choose to join a founding-members WhatsApp community with our team. Joining is optional. Other members of the community can see your WhatsApp name and phone number, and WhatsApp's own terms apply there. We remove you if you lose your founding place, close your account or self-exclude. The community is for feedback and news about BetGaffer; we don't sell picks or take bets there.</p>
