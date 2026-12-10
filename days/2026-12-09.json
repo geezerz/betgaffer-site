@@ -3,12 +3,12 @@
     "lagos_day": "2026-12-09",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-09T22:39:40Z",
-    "grades_as_of": "2026-12-10T01:16:05Z",
+    "grades_as_of": "2026-12-10T05:10:01Z",
     "prev_hash": "sha256:e92cf97fb7280f453fc1cea0e8a3cb204e181b93839dd411341deed5c801a413",
-    "picks_hash": "sha256:aaf6c9690eda2fc492405af55d2aef39613b6cdca64828a77f29a57a4f93a944",
+    "picks_hash": "sha256:32eaf5e919dbb0744bde1a513724f05b6f38f02379322af4d7b568291658904a",
     "counts": {
         "fixtures": 158,
-        "priced": 154,
+        "priced": 152,
         "recommended": 20,
         "markets_per_fixture": 100
     },
@@ -943,7 +943,7 @@
             "away": "Riltzi",
             "home_id": 758113,
             "away_id": 758114,
-            "status": "NS",
+            "status": "PST",
             "pick": {
                 "market": "home_or_away",
                 "label": "Home or Away (No Draw)",
@@ -956,7 +956,7 @@
             "pre_ko": false,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
+            "grade": "void",
             "score": null
         },
         {
@@ -3453,9 +3453,11 @@
             },
             "frozen_at": "2026-12-09T22:39:40Z",
             "pre_ko": false,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
@@ -3467,14 +3469,21 @@
             "away": "Dalbeattie Star",
             "home_id": 610642,
             "away_id": 6042,
-            "status": "NS",
+            "status": "FT",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
             "state": "none",
             "grade": null,
-            "score": null
+            "score": {
+                "home": 1,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1238493,
@@ -3485,14 +3494,21 @@
             "away": "Gretna 2008",
             "home_id": 3543,
             "away_id": 2758,
-            "status": "NS",
+            "status": "FT",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
             "state": "none",
             "grade": null,
-            "score": null
+            "score": {
+                "home": 3,
+                "away": 3,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1238494,
@@ -3503,14 +3519,21 @@
             "away": "Cumbernauld Colts",
             "home_id": 3166,
             "away_id": 5714,
-            "status": "NS",
+            "status": "FT",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
             "state": "none",
             "grade": null,
-            "score": null
+            "score": {
+                "home": 2,
+                "away": 3,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1238495,
@@ -3521,14 +3544,21 @@
             "away": "Clydebank",
             "home_id": 610645,
             "away_id": 2711,
-            "status": "NS",
+            "status": "FT",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
             "state": "none",
             "grade": null,
-            "score": null
+            "score": {
+                "home": 0,
+                "away": 2,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1238496,
@@ -3975,8 +4005,10 @@
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
-            "withdrawn": false,
-            "state": "none",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
             "grade": null,
             "score": null
         }
