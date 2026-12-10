@@ -3,7 +3,7 @@
     "lagos_day": "2026-12-10",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-09T22:39:40Z",
-    "grades_as_of": "2026-12-10T01:10:02Z",
+    "grades_as_of": "2026-12-10T03:10:01Z",
     "prev_hash": "sha256:aaf6c9690eda2fc492405af55d2aef39613b6cdca64828a77f29a57a4f93a944",
     "picks_hash": "sha256:9c20ef7ed0cc38a180572383a4ee09aeefd6927f18fdbcfeb5fa46e76c03e123",
     "counts": {
@@ -13,11 +13,11 @@
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 1,
+        "won": 4,
         "lost": 1,
         "pushes": 0,
-        "graded": 2,
-        "pct": 50.0
+        "graded": 5,
+        "pct": 80.0
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -103,7 +103,7 @@
             "away": "Once Caldas",
             "home_id": 251,
             "away_id": 256,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "over_1_5",
                 "label": "Over 1.5 Goals",
@@ -116,8 +116,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 2,
+                "away": 2,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1802979,
@@ -128,7 +135,7 @@
             "away": "Independiente Medellin",
             "home_id": 252,
             "away_id": 248,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "home_or_draw",
                 "label": "Home or Draw",
@@ -141,8 +148,15 @@
             "pre_ko": false,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 2,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1809716,
@@ -153,7 +167,7 @@
             "away": "Toluca U21",
             "home_id": 598859,
             "away_id": 598863,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -166,8 +180,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 0,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1808937,
@@ -178,7 +199,7 @@
             "away": "CD Olimpia",
             "home_id": 5987,
             "away_id": 3678,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "ah_home_plus_1_5",
                 "label": "AH Home +1.5",
@@ -203,7 +224,7 @@
             "away": "Deportivo Saprissa",
             "home_id": 5183,
             "away_id": 565944,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "ah_home_plus_1_5",
                 "label": "AH Home +1.5",
@@ -228,7 +249,7 @@
             "away": "Monterrey W",
             "home_id": 9320,
             "away_id": 9317,
-            "status": "NS",
+            "status": "HT",
             "pick": {
                 "market": "away_over_0_5",
                 "label": "Away Over 0.5 Goals",
