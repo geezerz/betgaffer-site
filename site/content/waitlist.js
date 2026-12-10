@@ -17,18 +17,18 @@
 import { escHtml } from '../lib/esc.js';
 import { fmtInt } from '../lib/num.js';
 import {
-  BENEFITS, CLAIM_DAYS, CTA_TEASER, DISCOUNT_PCT, GRACE_DAYS, isNear, LAUNCH_PLACES, TOTAL_PLACES, VARIANTS, WAITLIST_PLACES,
+  BENEFITS, CLAIM_DAYS, CTA_TEASER, DISCOUNT_PCT, GRACE_DAYS, isNear, LAUNCH_PLACES, PLAN_CREDITS_PCT, TOTAL_PLACES, VARIANTS, WAITLIST_PLACES,
 } from '../lib/founding.js';
 
 export const META = Object.freeze({
   path: '/waitlist/',
   title: 'Founding members',
   description: `${fmtInt(TOTAL_PLACES)} founding places. ${DISCOUNT_PCT}% off subscription payments while you `
-    + 'stay subscribed, double plan Credits, early access to new features and priority support.',
+    + `stay subscribed, ${PLAN_CREDITS_PCT}% more plan Credits, early access to new features and priority support.`,
 });
 
 const LEDE = `${fmtInt(TOTAL_PLACES)} places. Founding members get ${DISCOUNT_PCT}% off subscription payments `
-  + 'while they stay subscribed, plus double plan Credits, early access to new features and priority support.';
+  + `while they stay subscribed, plus ${PLAN_CREDITS_PCT}% more plan Credits, early access to new features and priority support.`;
 
 const FULL_LINE = `All ${fmtInt(WAITLIST_PLACES)} waitlist places are taken. Join anyway and we'll email your invite `
   + `when it's ready — with a head start on one of the ${fmtInt(LAUNCH_PLACES)} launch places.`;

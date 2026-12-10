@@ -26,7 +26,7 @@ import { loadSite } from './lib/data.js';
 import { escAttr, escHtml } from './lib/esc.js';
 import { receiptCode, renderDay } from './lib/fixtures.js';
 import {
-  JSON_LD_CONTENT, OG_DAY, OG_DEFAULT, OG_FEATURES, OG_FOUNDING, OG_HOME, OG_RECORD, page,
+  JSON_LD_CONTENT, OG_DAY, OG_DEFAULT, OG_FEATURES, OG_HOME, OG_RECORD, page,
 } from './lib/layout.js';
 import { readBlog, receiptFooter, receipts, renderBlog } from './lib/blog.js';
 import { renderRecord } from './lib/record.js';
@@ -570,7 +570,7 @@ async function buildLocked({ rootAbs, outAbs, config, now = Date.now(), warn, be
     body: waitlist.render(config, { waitlistHtml: waitlistForm({ places: false }) }),
     scripts: [SCRIPT.waitlist],
     banner: false,
-    ogImage: OG_FOUNDING,
+    ogImage: OG_DEFAULT, // D322: og-founding.png still says "double Credits"; back to it once redrawn
   });
   for (const kind of WAITLIST_RESULT_KINDS) {
     const meta = waitlistResultMeta(kind);

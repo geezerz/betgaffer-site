@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 import { build } from '../site/build.mjs';
 import { claimViolations, percentagesOutsideOffers, visibleText, HEADLINE_PARTS } from './html-scan.js';
-import { DISCOUNT_PCT, TOPUP_BONUS_PCT } from '../site/lib/founding.js';
+import { DISCOUNT_PCT, PLAN_CREDITS_PCT, TOPUP_BONUS_PCT } from '../site/lib/founding.js';
 import {
   testConfig, workspace, copyArtifact, addArchive, readJson, writeJson, htmlFiles, EDGE_DAY, toLast7,
 } from './site-fixtures.js';
@@ -278,13 +278,13 @@ describe('premise: the scanner reports each injected violation', () => {
 
   // Offer figures (Plan A Task 1b): the founding offer's two percentages are allowed, and only inside
   // an element marked data-figure="offer". Same code path as the real page scan (claimViolations).
-  test(`an offer figure licenses exactly ${DISCOUNT_PCT}% and ${TOPUP_BONUS_PCT}%, and nothing else`, () => {
-    assert.deepEqual([DISCOUNT_PCT, TOPUP_BONUS_PCT], [30, 20], 'premise: the fixtures below use the programme numbers');
+  test(`an offer figure licenses exactly ${DISCOUNT_PCT}%, ${TOPUP_BONUS_PCT}% and ${PLAN_CREDITS_PCT}%, and nothing else`, () => {
+    assert.deepEqual([DISCOUNT_PCT, TOPUP_BONUS_PCT, PLAN_CREDITS_PCT], [30, 20, 25], 'premise: the fixtures below use the programme numbers');
     for (const rel of SAMPLE) {
       assert.deepEqual(claimViolations(inject(pages[rel], '<p><span data-figure="offer">30% off</span></p>')), [], `${rel}: 30% off`);
       assert.deepEqual(claimViolations(inject(pages[rel], '<p><span data-figure="offer">20% extra</span></p>')), [], `${rel}: 20% extra`);
-      const wrong = claimViolations(inject(pages[rel], '<p><span data-figure="offer">25% off</span></p>'));
-      assert.ok(wrong.some((m) => /percentage "25%" outside an allowed figure/.test(m)), `${rel}: 25% in an offer: ${wrong}`);
+      const wrong = claimViolations(inject(pages[rel], '<p><span data-figure="offer">35% off</span></p>'));
+      assert.ok(wrong.some((m) => /percentage "35%" outside an allowed figure/.test(m)), `${rel}: 35% in an offer: ${wrong}`);
       const bare = claimViolations(inject(pages[rel], '<p>30% off</p>'));
       assert.ok(bare.some((m) => /percentage "30%" outside an allowed figure/.test(m)), `${rel}: bare 30%: ${bare}`);
     }
@@ -298,18 +298,18 @@ describe('premise: the scanner reports each injected violation', () => {
 
   test('an offer figure split over inline tags, or nested deeper, is still judged by its whole text', () => {
     assert.deepEqual(claimViolations(inject(pages['index.html'], '<p data-figure="offer"><b>3</b>0% off <em>every</em> payment</p>')), []);
-    const v = claimViolations(inject(pages['index.html'], '<div data-figure="offer"><p>30% off</p><p>2<b>5</b>% extra</p></div>'));
-    assert.ok(v.some((m) => /"25%" outside an allowed figure/.test(m)), String(v));
+    const v = claimViolations(inject(pages['index.html'], '<div data-figure="offer"><p>30% off</p><p>3<b>5</b>% extra</p></div>'));
+    assert.ok(v.some((m) => /"35%" outside an allowed figure/.test(m)), String(v));
   });
 
   test('an offer figure\'s aria-label, title and alt are held to the same two values', () => {
     const home = pages['index.html'];
     assert.deepEqual(claimViolations(inject(home, '<span data-figure="offer" aria-label="30% off">30% off</span>')), []);
-    for (const frag of ['<span data-figure="offer" aria-label="25% off">30% off</span>',
-      '<span data-figure="offer" title="25% off">30% off</span>',
-      '<span data-figure="offer"><img src="/x.png" alt="25% off"> 30% off</span>']) {
+    for (const frag of ['<span data-figure="offer" aria-label="35% off">30% off</span>',
+      '<span data-figure="offer" title="35% off">30% off</span>',
+      '<span data-figure="offer"><img src="/x.png" alt="35% off"> 30% off</span>']) {
       const v = claimViolations(inject(home, frag));
-      assert.ok(v.some((m) => /"25%" outside an allowed figure/.test(m)), `${frag}: ${v}`);
+      assert.ok(v.some((m) => /"35%" outside an allowed figure/.test(m)), `${frag}: ${v}`);
     }
   });
 

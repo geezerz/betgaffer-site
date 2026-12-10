@@ -805,7 +805,7 @@ const CARD_BASE_PINNED = [
   ['(max-width:399.98px)', '.bg-btn', ['white-space:normal', 'text-align:center']],
 ];
 // The ten rendered cards (copy, highlights, classes, the CTA label, the teaser, the dots) and the two font files.
-const CARD_MARKUP_SHA256 = '9936ffb693835c61d491c1f938461cc72f231159ecbe1261a2c9da8129e588e5'; // 2026-11-15: 'A bigger say' variant removed (no voting feature, Legal); measured heights unchanged, the tallest-variant reservation only gets looseruilder: #10 still shorter than #0 at every width
+const CARD_MARKUP_SHA256 = '6fefee83fac8672982afee635ab551a13238a5be21872bfedd5baff6ea23e02e'; // 2026-12-10 D322: '25% more plan Credits' copy, re-measured at every step width, tallest unchanged. Before: 2026-11-15: 'A bigger say' variant removed (no voting feature, Legal); measured heights unchanged, the tallest-variant reservation only gets looseruilder: #10 still shorter than #0 at every width
 const FONT_SHA256 = Object.freeze({
   'inter-latin.woff2': '3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62',
   'jetbrains-mono-latin.woff2': '18be452724bfdc236c074ca94a249a7f41a86752c7d04ab258ce9ed5651f6a7e',

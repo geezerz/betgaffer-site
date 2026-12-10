@@ -14,7 +14,7 @@
 
 import { findBanned } from '../site/lib/claims.js';
 import { fmtDayLong, isDate } from '../site/lib/time.js';
-import { DISCOUNT_PCT, TOPUP_BONUS_PCT } from '../site/lib/founding.js';
+import { DISCOUNT_PCT, PLAN_CREDITS_PCT, TOPUP_BONUS_PCT } from '../site/lib/founding.js';
 
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
 // Raw-text elements: their content is text up to the matching close tag.
@@ -187,9 +187,9 @@ const ancestors = (el) => { const out = []; for (let n = el; n && n.tag !== '#ro
 const PCT_RE = /\d+(?:\.\d+)?%/g;
 const pctOf = (s) => Number(s.slice(0, -1));
 const ATTR_COPY = ['aria-label', 'title', 'alt'];
-// The offer figure's two percentages exactly as written ("30%", "20%"). Compared as strings over
+// The offer figure's three percentages exactly as written ("30%", "20%", "25%"). Compared as strings over
 // the whole written number (WRITTEN_RE), so "1,030%", "130%", "030%" or "30.0%" never pass as 30.
-const OFFER_WRITTEN = new Set([`${DISCOUNT_PCT}%`, `${TOPUP_BONUS_PCT}%`]);
+const OFFER_WRITTEN = new Set([`${DISCOUNT_PCT}%`, `${TOPUP_BONUS_PCT}%`, `${PLAN_CREDITS_PCT}%`]);
 const WRITTEN_RE = /\d[\d.,]*%/g;
 /** The whole number a PCT_RE match at index belongs to, with any digits, "," or "." before it. */
 function written(src, index, match) {
@@ -263,7 +263,7 @@ const where = (el) => el.tag === '#root' ? 'the top level' : `<${el.tag}${el.att
  *   - a percentage in visible text, aria-label, title or alt outside every allowed figure
  *     (pick-prob; a ring carrying its fraction; a record row carrying its fraction and period; the
  *     headline block holding its period part and its fraction; an offer figure, data-figure="offer", whose every
- *     percentage is DISCOUNT_PCT or TOPUP_BONUS_PCT from site/lib/founding.js);
+ *     percentage is DISCOUNT_PCT, TOPUP_BONUS_PCT or PLAN_CREDITS_PCT from site/lib/founding.js);
  *   - a 100% outside a ring/record-row figure (already fraction-licensed) and without its own
  *     fraction, "so far" and "stated at" together (operator, 2026-10-27).
  */

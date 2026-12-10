@@ -240,7 +240,7 @@ for (const name of Object.keys(PAGES)) {
     // passes a real offer figure.
     const plant = (frag) => `${html}\n${frag}`;
     assert.ok(percentagesOutsideOffers(plant('<p>30% off</p>')).some((m) => /"30%"/.test(m)), 'bare 30% reported');
-    assert.ok(percentagesOutsideOffers(plant('<p><span data-figure="offer">25% off</span></p>')).some((m) => /"25%"/.test(m)), '25% offer reported');
+    assert.ok(percentagesOutsideOffers(plant('<p><span data-figure="offer">35% off</span></p>')).some((m) => /"35%"/.test(m)), '35% offer reported');
     assert.deepEqual(percentagesOutsideOffers(plant('<p><span data-figure="offer">30% off</span></p>')), [], '30% offer allowed');
     assert.deepEqual(findBanned(t), []);
     assert.doesNotMatch(t, /600\+/);
@@ -549,15 +549,15 @@ describe('policy pages (Plan A Task 7, spec §4 and §9)', () => {
     for (const s of [
       `${n(F.TOTAL_PLACES)} founding places`, `${n(F.WAITLIST_PLACES)} waitlist places`, `${n(F.LAUNCH_PLACES)} launch places`,
       `within ${F.CLAIM_DAYS} days of the invite`, `${F.GRACE_DAYS} days' grace`, `at least ${F.EARLY_ACCESS_HOURS} hours`,
-      `within ${F.SUPPORT_REPLY_HOURS} hours`, `${F.DISCOUNT_PCT}% off`, `${F.TOPUP_BONUS_PCT}% extra`, 'Double plan Credits',
-      'double the plan',
+      `within ${F.SUPPORT_REPLY_HOURS} hours`, `${F.DISCOUNT_PCT}% off`, `${F.TOPUP_BONUS_PCT}% extra`, '25% more plan Credits',
+      "the plan's monthly Credit allowance plus 25%",
     ]) assert.ok(launch.includes(s), `founding launch column says: ${s}`);
     assert.equal(F.TOTAL_PLACES, F.WAITLIST_PLACES + F.LAUNCH_PLACES, 'premise: 500 + 500 = 1,000');
     // Every percentage is an offer figure, and only the two offer numbers appear.
     assert.deepEqual(percentagesOutsideOffers(sec), []);
     const pcts = [...visibleText(sec).matchAll(/\d+%/g)].map((m) => m[0]);
     assert.ok(pcts.length >= 2, 'premise: the section prints its percentages');
-    assert.deepEqual([...new Set(pcts)].sort(), [`${F.TOPUP_BONUS_PCT}%`, `${F.DISCOUNT_PCT}%`].sort());
+    assert.deepEqual([...new Set(pcts)].sort(), [`${F.TOPUP_BONUS_PCT}%`, `${F.DISCOUNT_PCT}%`, `${F.PLAN_CREDITS_PCT}%`].sort());
     assert.ok((sec.match(/<span data-figure="offer">/g) || []).length >= 2);
   });
 
@@ -598,7 +598,7 @@ describe('policy pages (Plan A Task 7, spec §4 and §9)', () => {
       // 8 (operator decision): claiming a founding place requires a verified phone number.
       'claiming a place requires a verified phone number',
       // 9
-      `Double plan Credits means double the plan's monthly Credit allowance, every month, and the limit on how many plan Credits you can hold is doubled too. As for every member, new plan Credits aren't added while you're at that limit. Top-ups get ${F.TOPUP_BONUS_PCT}% extra Credits instead, not double.`,
+      `25% more plan Credits means the plan's monthly Credit allowance plus 25%, every month, and the limit on how many plan Credits you can hold rises by 25% too. As for every member, new plan Credits aren't added while you're at that limit. Top-ups get ${F.TOPUP_BONUS_PCT}% extra Credits instead.`,
     ]) assert.ok(launch.includes(s), `founding launch column says: ${s}`);
     for (const gone of ['and any place released later, go to', 'a verified phone number is checked', 'never double',
       'Founding status starts with your first paid subscription']) {
@@ -608,8 +608,9 @@ describe('policy pages (Plan A Task 7, spec §4 and §9)', () => {
     assert.ok(launch.includes('When it ends.'), 'the "When it ends" part exists');
   });
 
-  test('terms: no "100%" anywhere, double Credits worded "double", programme §5 omitted', () => {
+  test('terms: no "100%" anywhere, no "double" Credits (D322), programme §5 omitted', () => {
     const t = visibleText(renderPage('terms'));
+    assert.doesNotMatch(t, /doubl/i);
     assert.doesNotMatch(t, /100\s*%|100 per ?cent/i);
     assert.doesNotMatch(t, /countdown|launch date/i);
     assert.deepEqual(findBanned(t), []);
@@ -916,7 +917,7 @@ describe('features (teaser copy spec 2026-11-12, section A)', () => {
     assert.ok(sec, 'a founding section');
     const offer = find(sec, (n) => n.attrs['data-figure'] === 'offer');
     assert.ok(offer, 'the summary is an offer figure');
-    assert.equal(textOf(offer), 'Founding members get 30% off subscription payments while they stay subscribed · double plan Credits · 20% extra on top-ups · early access to new features · priority support');
+    assert.equal(textOf(offer), 'Founding members get 30% off subscription payments while they stay subscribed · 25% more plan Credits · 20% extra on top-ups · early access to new features · priority support');
     assert.equal(TOTAL_PLACES, 1000, 'premise: the heading prints 1,000');
     assert.equal(textOf(find(sec, (n) => n.tag === 'h2')), 'Be one of our 1,000 founding members.');
     const terms = findAll(sec, (n) => n.tag === 'a' && n.attrs.href === '/terms/#founding');
