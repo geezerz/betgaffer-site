@@ -3,21 +3,21 @@
     "lagos_day": "2026-12-11",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-10T21:10:02Z",
-    "grades_as_of": "2026-12-11T03:10:05Z",
+    "grades_as_of": "2026-12-11T05:10:03Z",
     "prev_hash": "sha256:6719ee6be8243cb34151f10a0661ec3124cb9fb7dfd88299447d95cbe9f3a7d2",
-    "picks_hash": "sha256:435aaeb95aa5d30826434b93906fdcca79627bb1dd52f387ef46858ffe1011f1",
+    "picks_hash": "sha256:733a6876ef775615b93f1f204373d88cfc45c6ac000ccfa035d62fd43bae8055",
     "counts": {
         "fixtures": 258,
-        "priced": 249,
+        "priced": 245,
         "recommended": 227,
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 1,
-        "lost": 0,
+        "won": 3,
+        "lost": 1,
         "pushes": 0,
-        "graded": 1,
-        "pct": 100.0
+        "graded": 4,
+        "pct": 75.0
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -107,9 +107,11 @@
             },
             "frozen_at": "2026-12-10T21:10:02Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
@@ -121,7 +123,7 @@
             "away": "CD Marathon",
             "home_id": 7245,
             "away_id": 605235,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -134,8 +136,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 3,
+                "away": 2,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1802939,
@@ -146,7 +155,7 @@
             "away": "CS Cartagines",
             "home_id": 3345,
             "away_id": 565946,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "over_0_5_2h",
                 "label": "Over 0.5 Goals (2H)",
@@ -159,8 +168,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "lost",
+            "score": {
+                "home": 0,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1810133,
@@ -171,7 +187,7 @@
             "away": "Guadalajara Chivas",
             "home_id": 3273,
             "away_id": 2986,
-            "status": "HT",
+            "status": "FT",
             "pick": {
                 "market": "over_0_5_2h",
                 "label": "Over 0.5 Goals (2H)",
@@ -184,8 +200,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 2,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1781169,
@@ -513,31 +536,6 @@
             "score": null
         },
         {
-            "fx": 1313108,
-            "api_fx": 1621412,
-            "ko": "2026-12-11T10:15:00Z",
-            "comp": "Liga Alef (Israel)",
-            "home": "Ironi Baka El Garbiya",
-            "away": "Maccabi K. Ata Bialik",
-            "home_id": 673385,
-            "away_id": 673389,
-            "status": "NS",
-            "pick": {
-                "market": "away_over_0_5",
-                "label": "Away Over 0.5 Goals",
-                "pct": 91,
-                "price": 1.14,
-                "price_est": false,
-                "why": "Attacking output vs both defenses"
-            },
-            "frozen_at": "2026-12-10T21:10:02Z",
-            "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
-            "score": null
-        },
-        {
             "fx": 1313106,
             "api_fx": 1621697,
             "ko": "2026-12-11T10:20:00Z",
@@ -604,6 +602,31 @@
                 "price": 1.21,
                 "price_est": false,
                 "why": "Projected margin against the line"
+            },
+            "frozen_at": "2026-12-10T21:10:02Z",
+            "pre_ko": true,
+            "withdrawn": false,
+            "state": "pick",
+            "grade": "pending",
+            "score": null
+        },
+        {
+            "fx": 1313108,
+            "api_fx": 1621412,
+            "ko": "2026-12-11T10:30:00Z",
+            "comp": "Liga Alef (Israel)",
+            "home": "Ironi Baka El Garbiya",
+            "away": "Maccabi K. Ata Bialik",
+            "home_id": 673385,
+            "away_id": 673389,
+            "status": "NS",
+            "pick": {
+                "market": "away_over_0_5",
+                "label": "Away Over 0.5 Goals",
+                "pct": 91,
+                "price": 1.14,
+                "price_est": false,
+                "why": "Attacking output vs both defenses"
             },
             "frozen_at": "2026-12-10T21:10:02Z",
             "pre_ko": true,
@@ -2079,6 +2102,24 @@
             "score": null
         },
         {
+            "fx": 1646017,
+            "api_fx": 1645723,
+            "ko": "2026-12-11T12:00:00Z",
+            "comp": "Premier League (Syria)",
+            "home": "Al Karama",
+            "away": "Al Taliya",
+            "home_id": 593600,
+            "away_id": 1063339,
+            "status": "NS",
+            "pick": null,
+            "frozen_at": null,
+            "pre_ko": false,
+            "withdrawn": false,
+            "state": "coming",
+            "grade": null,
+            "score": null
+        },
+        {
             "fx": 1783149,
             "api_fx": 1637742,
             "ko": "2026-12-11T12:00:00Z",
@@ -2805,49 +2846,6 @@
             "withdrawn": false,
             "state": "pick",
             "grade": "pending",
-            "score": null
-        },
-        {
-            "fx": 1646016,
-            "api_fx": 1645724,
-            "ko": "2026-12-11T13:00:00Z",
-            "comp": "Premier League (Syria)",
-            "home": "Al Wahda",
-            "away": "Shorta",
-            "home_id": 1054739,
-            "away_id": 1063340,
-            "status": "NS",
-            "pick": {
-                "market": "home_or_away",
-                "label": "Home or Away (No Draw)",
-                "pct": 80,
-                "price": 1.17,
-                "price_est": true,
-                "why": "Form, expected goals and home edge"
-            },
-            "frozen_at": "2026-12-10T21:10:02Z",
-            "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
-            "score": null
-        },
-        {
-            "fx": 1646017,
-            "api_fx": 1645723,
-            "ko": "2026-12-11T13:00:00Z",
-            "comp": "Premier League (Syria)",
-            "home": "Al Karama",
-            "away": "Al Taliya",
-            "home_id": 593600,
-            "away_id": 1063339,
-            "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
-            "withdrawn": false,
-            "state": "coming",
-            "grade": null,
             "score": null
         },
         {
@@ -3578,9 +3576,11 @@
             },
             "frozen_at": "2026-12-10T21:10:02Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
@@ -3653,9 +3653,11 @@
             },
             "frozen_at": "2026-12-10T21:10:02Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
@@ -3678,9 +3680,11 @@
             },
             "frozen_at": "2026-12-10T21:10:02Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
@@ -3700,6 +3704,31 @@
                 "price": 1.13,
                 "price_est": true,
                 "why": "Attacking output vs both defenses"
+            },
+            "frozen_at": "2026-12-10T21:10:02Z",
+            "pre_ko": true,
+            "withdrawn": false,
+            "state": "pick",
+            "grade": "pending",
+            "score": null
+        },
+        {
+            "fx": 1646016,
+            "api_fx": 1645724,
+            "ko": "2026-12-11T16:00:00Z",
+            "comp": "Premier League (Syria)",
+            "home": "Al Wahda",
+            "away": "Shorta",
+            "home_id": 1054739,
+            "away_id": 1063340,
+            "status": "NS",
+            "pick": {
+                "market": "home_or_away",
+                "label": "Home or Away (No Draw)",
+                "pct": 80,
+                "price": 1.17,
+                "price_est": true,
+                "why": "Form, expected goals and home edge"
             },
             "frozen_at": "2026-12-10T21:10:02Z",
             "pre_ko": true,
@@ -4410,7 +4439,7 @@
             "away": "Plauen",
             "home_id": 3128,
             "away_id": 3879,
-            "status": "NS",
+            "status": "PST",
             "pick": {
                 "market": "over_1_5",
                 "label": "Over 1.5 Goals",
@@ -4423,7 +4452,7 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
+            "grade": "void",
             "score": null
         },
         {
