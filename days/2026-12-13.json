@@ -3,13 +3,13 @@
     "lagos_day": "2026-12-13",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-12T21:10:02Z",
-    "grades_as_of": "2026-12-12T22:15:02Z",
+    "grades_as_of": "2026-12-12T23:10:02Z",
     "prev_hash": "sha256:e859a063643404be329800dc97be44e28c93f56d71dde515a541882fdd506e8f",
-    "picks_hash": "sha256:b0ff842ef08e0b2e0855e131dd30114805687b818c0f80967f3f326d9a291369",
+    "picks_hash": "sha256:af1dd6127229f917cc25f46a7fc041a79de297b3306288c34a3598a02da16ce9",
     "counts": {
         "fixtures": 771,
         "priced": 769,
-        "recommended": 692,
+        "recommended": 695,
         "markets_per_fixture": 100
     },
     "accuracy": {
@@ -3496,12 +3496,19 @@
             "home_id": 7894,
             "away_id": 5368,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "ah_home_plus_1_5",
+                "label": "AH Home +1.5",
+                "pct": 90,
+                "price": 1.16,
+                "price_est": false,
+                "why": "Projected margin against the line"
+            },
+            "frozen_at": "2026-12-12T23:10:02Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
@@ -5969,12 +5976,19 @@
             "home_id": 621964,
             "away_id": 621959,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "away_or_draw",
+                "label": "Away or Draw",
+                "pct": 89,
+                "price": 1.18,
+                "price_est": false,
+                "why": "Form, expected goals and home edge"
+            },
+            "frozen_at": "2026-12-12T23:10:02Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
@@ -9910,12 +9924,19 @@
             "home_id": 303892,
             "away_id": 9091,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "home_or_draw",
+                "label": "Home or Draw",
+                "pct": 86,
+                "price": 1.21,
+                "price_est": false,
+                "why": "Form, expected goals and home edge"
+            },
+            "frozen_at": "2026-12-12T23:10:02Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
