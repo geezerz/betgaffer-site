@@ -3,21 +3,21 @@
     "lagos_day": "2026-12-12",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-11T21:10:02Z",
-    "grades_as_of": "2026-12-12T01:10:02Z",
+    "grades_as_of": "2026-12-12T03:10:02Z",
     "prev_hash": "sha256:1f7fe3ddec6aef4a61747f02197caf45db763655836a0276d41e7cc91317d16d",
-    "picks_hash": "sha256:538e3c987d94c5d00ef897ec79496e1b13aaceb26ff2e75facf211aebdab39a2",
+    "picks_hash": "sha256:6003fe02e2b8b75e8dc7dbbba07dc52e3d0d2ec4af9133d87241003c92b3e27b",
     "counts": {
         "fixtures": 864,
-        "priced": 861,
+        "priced": 860,
         "recommended": 794,
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 0,
+        "won": 1,
         "lost": 0,
         "pushes": 0,
-        "graded": 0,
-        "pct": null
+        "graded": 1,
+        "pct": 100.0
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -39,7 +39,7 @@
             "away": "Real Oruro",
             "home_id": 174,
             "away_id": 271,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "ah_home_plus_1_5",
                 "label": "AH Home +1.5",
@@ -52,8 +52,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 2,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1783269,
@@ -64,7 +71,7 @@
             "away": "América W",
             "home_id": 9318,
             "away_id": 2119,
-            "status": "1H",
+            "status": "2H",
             "pick": {
                 "market": "over_2_5",
                 "label": "Over 2.5 Goals",
@@ -6096,9 +6103,11 @@
             },
             "frozen_at": "2026-12-11T21:10:02Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
