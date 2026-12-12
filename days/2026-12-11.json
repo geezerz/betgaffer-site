@@ -3,7 +3,7 @@
     "lagos_day": "2026-12-11",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-10T21:10:02Z",
-    "grades_as_of": "2026-12-11T23:10:02Z",
+    "grades_as_of": "2026-12-12T01:10:02Z",
     "prev_hash": "sha256:6719ee6be8243cb34151f10a0661ec3124cb9fb7dfd88299447d95cbe9f3a7d2",
     "picks_hash": "sha256:1f7fe3ddec6aef4a61747f02197caf45db763655836a0276d41e7cc91317d16d",
     "counts": {
@@ -13,11 +13,11 @@
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 146,
-        "lost": 27,
+        "won": 147,
+        "lost": 28,
         "pushes": 4,
-        "graded": 173,
-        "pct": 84.39
+        "graded": 175,
+        "pct": 84.0
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -7683,7 +7683,7 @@
             "away": "Blooming",
             "home_id": 166,
             "away_id": 175,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "over_1_5_early",
                 "label": "Over 1.5 (Early)",
@@ -7696,8 +7696,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 2,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1803841,
@@ -7708,7 +7715,7 @@
             "away": "Guabirá",
             "home_id": 165,
             "away_id": 170,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "home_win_either_half",
                 "label": "Home Win Either Half",
@@ -7721,8 +7728,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "lost",
+            "score": {
+                "home": 1,
+                "away": 2,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         }
     ]
 }

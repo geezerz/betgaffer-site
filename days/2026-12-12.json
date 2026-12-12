@@ -3,13 +3,13 @@
     "lagos_day": "2026-12-12",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-11T21:10:02Z",
-    "grades_as_of": "2026-12-11T23:10:02Z",
+    "grades_as_of": "2026-12-12T01:10:02Z",
     "prev_hash": "sha256:1f7fe3ddec6aef4a61747f02197caf45db763655836a0276d41e7cc91317d16d",
-    "picks_hash": "sha256:b97de4bb3fbe4fd14eb97fcf34716e27471ed6002a99496617d173b6e3f251b7",
+    "picks_hash": "sha256:538e3c987d94c5d00ef897ec79496e1b13aaceb26ff2e75facf211aebdab39a2",
     "counts": {
         "fixtures": 864,
         "priced": 861,
-        "recommended": 793,
+        "recommended": 794,
         "markets_per_fixture": 100
     },
     "accuracy": {
@@ -39,7 +39,7 @@
             "away": "Real Oruro",
             "home_id": 174,
             "away_id": 271,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "ah_home_plus_1_5",
                 "label": "AH Home +1.5",
@@ -64,7 +64,7 @@
             "away": "América W",
             "home_id": 9318,
             "away_id": 2119,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "over_2_5",
                 "label": "Over 2.5 Goals",
@@ -4189,12 +4189,19 @@
             "home_id": 5659,
             "away_id": 76907,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "away_over_0_5",
+                "label": "Away Over 0.5 Goals",
+                "pct": 90,
+                "price": 1.13,
+                "price_est": false,
+                "why": "Attacking output vs both defenses"
+            },
+            "frozen_at": "2026-12-12T01:10:02Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
