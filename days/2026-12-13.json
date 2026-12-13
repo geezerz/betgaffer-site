@@ -3,7 +3,7 @@
     "lagos_day": "2026-12-13",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-12T21:10:02Z",
-    "grades_as_of": "2026-12-13T07:10:02Z",
+    "grades_as_of": "2026-12-13T09:10:02Z",
     "prev_hash": "sha256:a177a731a6770a1b7963dcee9e4b5506f0d34e2e2b8738933448e8234d85e16a",
     "picks_hash": "sha256:3726e24c1d8e3d81f1161c22297c8e400b55bfbc4b691e3019ba7f27e6d8bd8e",
     "counts": {
@@ -13,11 +13,11 @@
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 12,
-        "lost": 4,
-        "pushes": 1,
-        "graded": 16,
-        "pct": 75.0
+        "won": 14,
+        "lost": 6,
+        "pushes": 2,
+        "graded": 20,
+        "pct": 70.0
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -594,7 +594,7 @@
             "away": "JEF United Chiba",
             "home_id": 4294,
             "away_id": 7507,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -607,8 +607,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "lost",
+            "score": {
+                "home": 1,
+                "away": 3,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1780745,
@@ -683,7 +690,7 @@
             "away": "FC Tokyo",
             "home_id": 3765,
             "away_id": 7342,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "away_or_draw",
                 "label": "Away or Draw",
@@ -696,8 +703,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 1,
+                "away": 3,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1780744,
@@ -708,14 +722,21 @@
             "away": "Mito Hollyhock",
             "home_id": 7795,
             "away_id": 7292,
-            "status": "2H",
+            "status": "FT",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
             "state": "none",
             "grade": null,
-            "score": null
+            "score": {
+                "home": 1,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1780748,
@@ -726,7 +747,7 @@
             "away": "Kawasaki Frontale",
             "home_id": 4293,
             "away_id": 4053,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "ah_home_plus_1_5",
                 "label": "AH Home +1.5",
@@ -739,8 +760,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "lost",
+            "score": {
+                "home": 0,
+                "away": 3,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1781173,
@@ -751,7 +779,7 @@
             "away": "Brisbane Roar FC W",
             "home_id": 50010,
             "away_id": 50021,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -764,8 +792,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "push",
+            "score": {
+                "home": 2,
+                "away": 3,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1166259,
@@ -776,7 +811,7 @@
             "away": "Southern District",
             "home_id": 43199,
             "away_id": 578470,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "ah_home_plus_1_5",
                 "label": "AH Home +1.5",
@@ -789,8 +824,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 2,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 242190,
@@ -801,7 +843,7 @@
             "away": "Wellington Phoenix",
             "home_id": 7161,
             "away_id": 8127,
-            "status": "NS",
+            "status": "HT",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -826,7 +868,7 @@
             "away": "Kowloon City",
             "home_id": 578471,
             "away_id": 43206,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "over_1_5_early",
                 "label": "Over 1.5 (Early)",
@@ -851,7 +893,7 @@
             "away": "PSM Makassar",
             "home_id": 579279,
             "away_id": 18942,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "home_or_draw",
                 "label": "Home or Draw",
@@ -876,7 +918,7 @@
             "away": "Persiba Balikpapan",
             "home_id": 579278,
             "away_id": 579330,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "ah_away_plus_1",
                 "label": "AH Away +1",
@@ -901,12 +943,12 @@
             "away": "Slatina",
             "home_id": 5581,
             "away_id": 3683,
-            "status": "NS",
+            "status": "1H",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
-            "state": "coming",
+            "state": "none",
             "grade": null,
             "score": null
         },
@@ -919,12 +961,12 @@
             "away": "Ayeyawady United",
             "home_id": 763086,
             "away_id": 763080,
-            "status": "NS",
+            "status": "1H",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
-            "state": "coming",
+            "state": "none",
             "grade": null,
             "score": null
         },
@@ -937,7 +979,7 @@
             "away": "Dagon",
             "home_id": 763102,
             "away_id": 763079,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "over_1_5",
                 "label": "Over 1.5 Goals",
