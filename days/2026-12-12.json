@@ -3,7 +3,7 @@
     "lagos_day": "2026-12-12",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-11T21:10:02Z",
-    "grades_as_of": "2026-12-12T23:10:02Z",
+    "grades_as_of": "2026-12-13T01:10:01Z",
     "prev_hash": "sha256:378ae911559990cbd443b5b9f063799f6b506103db924222e19acf36dbd574a4",
     "picks_hash": "sha256:e859a063643404be329800dc97be44e28c93f56d71dde515a541882fdd506e8f",
     "counts": {
@@ -13,11 +13,11 @@
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 553,
+        "won": 556,
         "lost": 106,
         "pushes": 17,
-        "graded": 659,
-        "pct": 83.92
+        "graded": 662,
+        "pct": 83.99
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -19294,7 +19294,7 @@
             "away": "Al Hilal W",
             "home_id": 766986,
             "away_id": 766983,
-            "status": "NS",
+            "status": "FT",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -19307,8 +19307,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 1,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 150026,
@@ -26284,14 +26291,21 @@
             "away": "Tecnico Universitario",
             "home_id": 146,
             "away_id": 154,
-            "status": "2H",
+            "status": "FT",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
             "state": "none",
             "grade": null,
-            "score": null
+            "score": {
+                "home": 1,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1780630,
@@ -26302,7 +26316,7 @@
             "away": "Manta FC",
             "home_id": 148,
             "away_id": 159,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -26315,8 +26329,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 4,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1802329,
@@ -26327,7 +26348,7 @@
             "away": "Deportivo Tachira FC",
             "home_id": 7904,
             "away_id": 7191,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -26340,8 +26361,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 1,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1811500,
@@ -26352,14 +26380,21 @@
             "away": "River Plate",
             "home_id": 239,
             "away_id": 238,
-            "status": "2H",
+            "status": "PEN",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
             "state": "none",
             "grade": null,
-            "score": null
+            "score": {
+                "home": 0,
+                "away": 0,
+                "aet_home": 0,
+                "aet_away": 0,
+                "pen_home": 2,
+                "pen_away": 4
+            }
         }
     ]
 }
