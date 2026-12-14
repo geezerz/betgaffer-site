@@ -3,7 +3,7 @@
     "lagos_day": "2026-12-14",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-13T21:10:02Z",
-    "grades_as_of": "2026-12-14T03:10:02Z",
+    "grades_as_of": "2026-12-14T09:19:02Z",
     "prev_hash": "sha256:1b9be3af123c0df32c3a1fbb6c177bdd430200cc1ad6928c289673b26fb03f77",
     "picks_hash": "sha256:c3e61d47efab1467a78e1a21c0ab3e9acd7663f32350c22b0af5f83168046881",
     "counts": {
@@ -13,10 +13,10 @@
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 3,
+        "won": 4,
         "lost": 0,
         "pushes": 0,
-        "graded": 3,
+        "graded": 4,
         "pct": 100.0
     },
     "accuracy_rule": 2,
@@ -160,7 +160,7 @@
             "away": "Cruz Azul",
             "home_id": 2986,
             "away_id": 3273,
-            "status": "NS",
+            "status": "PEN",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -173,8 +173,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 1,
+                "away": 0,
+                "aet_home": 2,
+                "aet_away": 1,
+                "pen_home": 4,
+                "pen_away": 5
+            }
         },
         {
             "fx": 1637276,
@@ -190,7 +197,7 @@
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
-            "state": "coming",
+            "state": "none",
             "grade": null,
             "score": null
         },
@@ -203,7 +210,7 @@
             "away": "Arema FC",
             "home_id": 579296,
             "away_id": 579282,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "away_over_0_5",
                 "label": "Away Over 0.5 Goals",
@@ -228,7 +235,7 @@
             "away": "Bhayangkara FC",
             "home_id": 579281,
             "away_id": 3440,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -253,7 +260,7 @@
             "away": "GFA",
             "home_id": 763090,
             "away_id": 763087,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "home_or_away",
                 "label": "Home or Away (No Draw)",
@@ -278,7 +285,7 @@
             "away": "I.S.P.E",
             "home_id": 763085,
             "away_id": 763078,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -303,7 +310,7 @@
             "away": "Shan United",
             "home_id": 19052,
             "away_id": 8217,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "home_or_draw",
                 "label": "Home or Draw",
