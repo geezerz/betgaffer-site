@@ -3,20 +3,20 @@
     "lagos_day": "2026-12-15",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-14T21:10:02Z",
-    "grades_as_of": "2026-12-15T03:10:02Z",
-    "prev_hash": "sha256:599125ba2a796b590c1fb71395326913c980a00f07106baa231a19af4cd4da54",
-    "picks_hash": "sha256:53b5afdb9f2e3ed817a3acf357e34a2481099c81db8fcd0e89680620b1160d50",
+    "grades_as_of": "2026-12-15T05:10:02Z",
+    "prev_hash": "sha256:cf97d849bacef3bc11a407395436021af6c716119fce21da88d60405ee5a5fad",
+    "picks_hash": "sha256:5fa474b59a42715da0c30a38351ceabbf73c50a65cb274afbd418eb102ec2ec4",
     "counts": {
         "fixtures": 136,
         "priced": 136,
-        "recommended": 125,
+        "recommended": 126,
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 1,
+        "won": 2,
         "lost": 0,
         "pushes": 0,
-        "graded": 1,
+        "graded": 2,
         "pct": 100.0
     },
     "accuracy_rule": 2,
@@ -84,7 +84,7 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
+            "grade": "won",
             "score": {
                 "home": 4,
                 "away": 0,
@@ -1143,7 +1143,7 @@
             "away": "Lubumbashi Sport",
             "home_id": 1064004,
             "away_id": 1064012,
-            "status": "NS",
+            "status": "PST",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -1156,7 +1156,7 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
+            "grade": "void",
             "score": null
         },
         {
@@ -2333,7 +2333,7 @@
             "away": "Sekhukhune United",
             "home_id": 4386,
             "away_id": 8915,
-            "status": "NS",
+            "status": "PST",
             "pick": {
                 "market": "home_or_away",
                 "label": "Home or Away (No Draw)",
@@ -2346,7 +2346,7 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
+            "grade": "void",
             "score": null
         },
         {
@@ -2609,12 +2609,19 @@
             "home_id": 2150,
             "away_id": 2141,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "home_or_draw",
+                "label": "Home or Draw",
+                "pct": 93,
+                "price": 1.1,
+                "price_est": false,
+                "why": "Form, expected goals and home edge"
+            },
+            "frozen_at": "2026-12-15T05:10:02Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
