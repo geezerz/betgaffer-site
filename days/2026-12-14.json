@@ -3,7 +3,7 @@
     "lagos_day": "2026-12-14",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-13T21:10:02Z",
-    "grades_as_of": "2026-12-15T17:10:02Z",
+    "grades_as_of": "2026-12-15T19:10:02Z",
     "prev_hash": "sha256:6a394f0dd37df5c0111483b4e08fdcf2736cd08989c7ef3050444ebb731476b6",
     "picks_hash": "sha256:25b138d7edb184bc0abb634a19afd920f2ba7963c7cb908f93009450eec8dd1d",
     "counts": {
@@ -13,11 +13,11 @@
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 87,
+        "won": 88,
         "lost": 19,
         "pushes": 4,
-        "graded": 106,
-        "pct": 82.08
+        "graded": 107,
+        "pct": 82.24
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -4213,7 +4213,7 @@
             "away": "FC Porto B",
             "home_id": 3482,
             "away_id": 6390,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "over_0_5_2h",
                 "label": "Over 0.5 Goals (2H)",
@@ -4226,8 +4226,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 0,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         }
     ]
 }
