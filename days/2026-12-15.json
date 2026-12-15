@@ -3,7 +3,7 @@
     "lagos_day": "2026-12-15",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-14T21:10:02Z",
-    "grades_as_of": "2026-12-15T22:15:02Z",
+    "grades_as_of": "2026-12-15T23:10:02Z",
     "prev_hash": "sha256:25b138d7edb184bc0abb634a19afd920f2ba7963c7cb908f93009450eec8dd1d",
     "picks_hash": "sha256:13e470baed8c4900bd511c4044f77813a3507f8c44676365dfbeff69ea2834a0",
     "counts": {
@@ -13,11 +13,11 @@
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 94,
-        "lost": 15,
+        "won": 96,
+        "lost": 16,
         "pushes": 5,
-        "graded": 109,
-        "pct": 86.24
+        "graded": 112,
+        "pct": 85.71
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -4142,7 +4142,7 @@
             "away": "Sevilla",
             "home_id": 6109,
             "away_id": 553,
-            "status": "ET",
+            "status": "PEN",
             "pick": {
                 "market": "home_or_away",
                 "label": "Home or Away (No Draw)",
@@ -4155,8 +4155,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "lost",
+            "score": {
+                "home": 1,
+                "away": 1,
+                "aet_home": 1,
+                "aet_away": 1,
+                "pen_home": 0,
+                "pen_away": 2
+            }
         },
         {
             "fx": 1803690,
@@ -4167,7 +4174,7 @@
             "away": "Villarreal",
             "home_id": 6764,
             "away_id": 560,
-            "status": "ET",
+            "status": "PEN",
             "pick": {
                 "market": "away_or_draw",
                 "label": "Away or Draw",
@@ -4180,8 +4187,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 1,
+                "away": 1,
+                "aet_home": 1,
+                "aet_away": 1,
+                "pen_home": 4,
+                "pen_away": 2
+            }
         },
         {
             "fx": 1805453,
@@ -4224,7 +4238,7 @@
             "away": "Famalicão U23",
             "home_id": 5214,
             "away_id": 3514,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "away_over_0_5",
                 "label": "Away Over 0.5 Goals",
@@ -4237,8 +4251,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 1,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1822140,
@@ -4249,7 +4270,7 @@
             "away": "Racing Club Res.",
             "home_id": 109,
             "away_id": 96,
-            "status": "1H",
+            "status": "2H",
             "pick": {
                 "market": "home_or_away",
                 "label": "Home or Away (No Draw)",
