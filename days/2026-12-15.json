@@ -3,7 +3,7 @@
     "lagos_day": "2026-12-15",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-14T21:10:02Z",
-    "grades_as_of": "2026-12-15T09:10:03Z",
+    "grades_as_of": "2026-12-15T11:10:03Z",
     "prev_hash": "sha256:25b138d7edb184bc0abb634a19afd920f2ba7963c7cb908f93009450eec8dd1d",
     "picks_hash": "sha256:5fa474b59a42715da0c30a38351ceabbf73c50a65cb274afbd418eb102ec2ec4",
     "counts": {
@@ -13,10 +13,10 @@
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 2,
+        "won": 3,
         "lost": 0,
         "pushes": 0,
-        "graded": 2,
+        "graded": 3,
         "pct": 100.0
     },
     "accuracy_rule": 2,
@@ -128,14 +128,21 @@
             "away": "Phitsanulok",
             "home_id": 1061676,
             "away_id": 1061687,
-            "status": "2H",
+            "status": "PEN",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
             "state": "none",
             "grade": null,
-            "score": null
+            "score": {
+                "home": 0,
+                "away": 0,
+                "aet_home": 0,
+                "aet_away": 0,
+                "pen_home": 4,
+                "pen_away": 1
+            }
         },
         {
             "fx": 242156,
@@ -146,7 +153,7 @@
             "away": "Brisbane Roar",
             "home_id": 8693,
             "away_id": 7863,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "ah_home_plus_1_5",
                 "label": "AH Home +1.5",
@@ -159,8 +166,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 0,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1802756,
@@ -171,7 +185,7 @@
             "away": "Khon Kaen United",
             "home_id": 1061703,
             "away_id": 767257,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "ah_away_plus_1",
                 "label": "AH Away +1",
@@ -196,7 +210,7 @@
             "away": "Gokulam",
             "home_id": 579174,
             "away_id": 18933,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -221,7 +235,7 @@
             "away": "Felgueiras U23",
             "home_id": 585789,
             "away_id": 585795,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "away_over_0_5",
                 "label": "Away Over 0.5 Goals",
@@ -246,7 +260,7 @@
             "away": "Cagliari U20",
             "home_id": 625864,
             "away_id": 760058,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "over_1_5",
                 "label": "Over 1.5 Goals",
@@ -296,7 +310,7 @@
             "away": "Samui United",
             "home_id": 767242,
             "away_id": 1061698,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "home_or_draw",
                 "label": "Home or Draw",
