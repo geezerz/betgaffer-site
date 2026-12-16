@@ -3,21 +3,21 @@
     "lagos_day": "2026-12-15",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-14T21:10:02Z",
-    "grades_as_of": "2026-12-15T23:10:02Z",
+    "grades_as_of": "2026-12-16T01:10:02Z",
     "prev_hash": "sha256:25b138d7edb184bc0abb634a19afd920f2ba7963c7cb908f93009450eec8dd1d",
-    "picks_hash": "sha256:13e470baed8c4900bd511c4044f77813a3507f8c44676365dfbeff69ea2834a0",
+    "picks_hash": "sha256:c8148e7306e8c17f0dc78f329f5e84b1ebc45077a09d532eeef5a11c5c607137",
     "counts": {
         "fixtures": 138,
-        "priced": 133,
+        "priced": 132,
         "recommended": 127,
         "markets_per_fixture": 100
     },
     "accuracy": {
         "won": 96,
-        "lost": 16,
+        "lost": 17,
         "pushes": 5,
-        "graded": 112,
-        "pct": 85.71
+        "graded": 113,
+        "pct": 84.96
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -114,9 +114,11 @@
             },
             "frozen_at": "2026-12-14T21:10:02Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
@@ -4270,7 +4272,7 @@
             "away": "Racing Club Res.",
             "home_id": 109,
             "away_id": 96,
-            "status": "2H",
+            "status": "PEN",
             "pick": {
                 "market": "home_or_away",
                 "label": "Home or Away (No Draw)",
@@ -4283,8 +4285,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "lost",
+            "score": {
+                "home": 0,
+                "away": 0,
+                "aet_home": 0,
+                "aet_away": 0,
+                "pen_home": 2,
+                "pen_away": 4
+            }
         }
     ]
 }
