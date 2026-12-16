@@ -3,13 +3,13 @@
     "lagos_day": "2026-12-16",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-15T21:10:02Z",
-    "grades_as_of": "2026-12-16T09:10:02Z",
+    "grades_as_of": "2026-12-16T11:10:02Z",
     "prev_hash": "sha256:c8148e7306e8c17f0dc78f329f5e84b1ebc45077a09d532eeef5a11c5c607137",
-    "picks_hash": "sha256:319d4e7373e7bd249c7a37458bdc38f8fc7ba305267243292e3c59c04d305314",
+    "picks_hash": "sha256:719272090bc7b84fc2e2423d760369617870ae778c201df71077c2dda44dcd12",
     "counts": {
         "fixtures": 116,
         "priced": 108,
-        "recommended": 93,
+        "recommended": 94,
         "markets_per_fixture": 100
     },
     "accuracy": {
@@ -64,7 +64,7 @@
             "away": "Persepam Madura Utd",
             "home_id": 579297,
             "away_id": 302698,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "over_0_5_2h",
                 "label": "Over 0.5 Goals (2H)",
@@ -78,7 +78,14 @@
             "withdrawn": false,
             "state": "pick",
             "grade": "pending",
-            "score": null
+            "score": {
+                "home": 1,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1377647,
@@ -89,7 +96,7 @@
             "away": "Como U20",
             "home_id": 760048,
             "away_id": 760063,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "over_1_5_early",
                 "label": "Over 1.5 (Early)",
@@ -114,7 +121,7 @@
             "away": "Mombasa Elite",
             "home_id": 760121,
             "away_id": 760158,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -139,7 +146,7 @@
             "away": "Şimal",
             "home_id": 50134,
             "away_id": 50136,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "home_or_draw",
                 "label": "Home or Draw",
@@ -164,7 +171,7 @@
             "away": "Kashiwa Reysol",
             "home_id": 3588,
             "away_id": 7506,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "away_over_0_5",
                 "label": "Away Over 0.5 Goals",
@@ -189,7 +196,7 @@
             "away": "Machida Zelvia",
             "home_id": 3980,
             "away_id": 4301,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -214,7 +221,7 @@
             "away": "Naft Gachsaran",
             "home_id": 278177,
             "away_id": 1054457,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -239,7 +246,7 @@
             "away": "Naft Masjed Soleyman",
             "home_id": 1062549,
             "away_id": 1054455,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -264,7 +271,7 @@
             "away": "Kuching FA",
             "home_id": 5563,
             "away_id": 582718,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "ah_away_plus_1",
                 "label": "AH Away +1",
@@ -289,7 +296,7 @@
             "away": "Migori Youth",
             "home_id": 278611,
             "away_id": 760160,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -314,7 +321,7 @@
             "away": "Bắc Ninh",
             "home_id": 5562,
             "away_id": 81745,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "home_or_draw",
                 "label": "Home or Draw",
@@ -339,7 +346,7 @@
             "away": "Da Nang",
             "home_id": 81717,
             "away_id": 5560,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -364,7 +371,7 @@
             "away": "Mes Kerman",
             "home_id": 1054454,
             "away_id": 1062555,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -389,7 +396,7 @@
             "away": "Buriram United",
             "home_id": 19436,
             "away_id": 8216,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "over_1_5_early",
                 "label": "Over 1.5 (Early)",
@@ -1596,12 +1603,19 @@
             "home_id": 278168,
             "away_id": 6179,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "home_or_draw",
+                "label": "Home or Draw",
+                "pct": 81,
+                "price": 1.14,
+                "price_est": false,
+                "why": "Form, expected goals and home edge"
+            },
+            "frozen_at": "2026-12-16T11:10:02Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
