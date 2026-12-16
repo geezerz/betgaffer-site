@@ -17,7 +17,7 @@
 import { escHtml } from '../lib/esc.js';
 import { fmtInt } from '../lib/num.js';
 import {
-  BENEFITS, CLAIM_DAYS, CTA_TEASER, DISCOUNT_PCT, GRACE_DAYS, isNear, LAUNCH_PLACES, PLAN_CREDITS_PCT, TOTAL_PLACES, VARIANTS, WAITLIST_PLACES,
+  BENEFITS, CLAIM_DAYS, CTA_TEASER, DISCOUNT_PCT, GRACE_DAYS, isNear, PLAN_CREDITS_PCT, TOTAL_PLACES, VARIANTS, WAITLIST_PLACES,
 } from '../lib/founding.js';
 
 export const META = Object.freeze({
@@ -30,8 +30,7 @@ export const META = Object.freeze({
 const LEDE = `${fmtInt(TOTAL_PLACES)} places. Founding members get ${DISCOUNT_PCT}% off subscription payments `
   + `while they stay subscribed, plus ${PLAN_CREDITS_PCT}% more plan Credits, early access to new features and priority support.`;
 
-const FULL_LINE = `All ${fmtInt(WAITLIST_PLACES)} waitlist places are taken. Join anyway and we'll email your invite `
-  + `when it's ready — with a head start on one of the ${fmtInt(LAUNCH_PLACES)} launch places.`;
+const FULL_LINE = `All ${fmtInt(TOTAL_PLACES)} founding places are reserved. Join anyway and we'll email you if one comes free.`;
 
 const STEPS = Object.freeze([
   ['Join the waitlist.', `The first ${fmtInt(WAITLIST_PLACES)} people reserve a founding place.`],
@@ -45,8 +44,8 @@ const QUESTIONS = Object.freeze([
   ['When does Bet Gaffer launch?',
     "Invites go out in batches. Join the waitlist and we'll email you when yours is ready."],
   [`What if I miss the ${CLAIM_DAYS} days?`,
-    'Your waitlist place goes to the earliest-paying subscriber without a place. If launch places are still open '
-    + "when you subscribe, you'll get one of those."],
+    'Your place goes to the earliest-paying subscriber without a place. If a place is still free when you subscribe, '
+    + "you'll get it."],
   ['Does the free account or a free trial count?',
     'No. Founding status starts with your first paid subscription. A first payment that is refunded or reversed '
     + "doesn't count."],
@@ -151,11 +150,6 @@ export function render(cfg, { waitlistHtml } = {}) {
 <p class="t-lbl t-lbl--quiet">Waitlist places</p>
 <p class="bg-fd__count mono" data-waitlist-places>${escHtml(`${fmtInt(WAITLIST_PLACES)} places`)}</p>
 <p class="bg-fd__tile-note">${escHtml(`for the first ${fmtInt(WAITLIST_PLACES)} people to join the waitlist.`)}</p>
-</div>
-<div class="bg-fd__tile">
-<p class="t-lbl t-lbl--quiet">Launch places</p>
-<p class="bg-fd__count mono">${escHtml(`${fmtInt(LAUNCH_PLACES)} places`)}</p>
-<p class="bg-fd__tile-note">for the first people to subscribe at launch.</p>
 </div>
 <div class="bg-fd__tile">
 <p class="t-lbl t-lbl--quiet">Applications</p>

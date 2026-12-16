@@ -27,9 +27,8 @@ import { commitmentSentences, commitmentViolations } from '../site/lib/commitmen
 const NOW = Date.parse('2026-10-07T22:30:00Z');
 
 // ── spec copy (§2, §3; amendments "Task 4 additions") ──────────────────────────────────────────
-const LEDE = '1,000 places. Founding members get 30% off subscription payments while they stay subscribed, plus 25% more plan Credits, early access to new features and priority support.';
-const LAUNCH_TILE = '500 places for the first people to subscribe at launch.';
-const FULL_LINE = "All 500 waitlist places are taken. Join anyway and we'll email your invite when it's ready — with a head start on one of the 500 launch places.";
+const LEDE = '500 places. Founding members get 30% off subscription payments while they stay subscribed, plus 25% more plan Credits, early access to new features and priority support.';
+const FULL_LINE = "All 500 founding places are reserved. Join anyway and we'll email you if one comes free.";
 const STEPS = [
   ['Join the waitlist.', 'The first 500 people reserve a founding place.'],
   ['Claim it at launch.', "We'll email your invite. Start any paid plan within 30 days of it and the place is yours. Places not claimed in time go to the earliest-paying subscribers without a place."],
@@ -37,13 +36,13 @@ const STEPS = [
 ];
 const QUESTIONS = [
   ['When does Bet Gaffer launch?', "Invites go out in batches. Join the waitlist and we'll email you when yours is ready."],
-  ['What if I miss the 30 days?', "Your waitlist place goes to the earliest-paying subscriber without a place. If launch places are still open when you subscribe, you'll get one of those."],
+  ['What if I miss the 30 days?', "Your place goes to the earliest-paying subscriber without a place. If a place is still free when you subscribe, you'll get it."],
   ['Does the free account or a free trial count?', "No. Founding status starts with your first paid subscription. A first payment that is refunded or reversed doesn't count."],
   ['Can I give my place to someone else?', "No. Founding places are personal and can't be transferred or exchanged for anything. Claiming a place needs a verified phone number — one place per number."],
   ['Does the 30% combine with other discounts?', 'No. If another percentage discount applies, you get whichever saves you more.'],
   ['What if I cancel?', 'You have 90 days after your last paid period ends to subscribe again and keep everything. After that, the place passes to the next member in line.'],
 ];
-const META_DESCRIPTION = '1,000 founding places. 30% off subscription payments while you stay subscribed, 25% more plan Credits, early access to new features and priority support.';
+const META_DESCRIPTION = '500 founding places. 30% off subscription payments while you stay subscribed, 25% more plan Credits, early access to new features and priority support.';
 const THANKS = "You're on the founding waitlist. We'll email your invite when it's ready — if you're among the first 500, you'll have 30 days from that email to claim your place.";
 
 const RESULT_KINDS = ['thanks', 'invalid', 'slow-down', 'unavailable'];
@@ -224,7 +223,7 @@ describe('/waitlist/ and the founding card in the built site', () => {
     const meta = (k, v) => find(doc, (n) => n.tag === 'meta' && n.attrs[k] === v)?.attrs.content;
     assert.equal(meta('name', 'description'), META_DESCRIPTION);
     assert.equal(meta('property', 'og:description'), META_DESCRIPTION);
-    assert.equal(meta('property', 'og:image'), 'https://betgaffer.com/assets/img/og-default.jpg', 'D322: og-founding.png still says "double Credits"');
+    assert.equal(meta('property', 'og:image'), 'https://betgaffer.com/assets/img/og-default.jpg');
     assert.equal(meta('property', 'og:image:width'), '1584');
     assert.equal(meta('property', 'og:image:height'), '672');
     assert.ok(meta('property', 'og:image:alt'));
@@ -257,7 +256,6 @@ describe('/waitlist/ and the founding card in the built site', () => {
     const order = [
       ['hero h1', (n) => n.tag === 'h1'],
       ['counter tile', (n) => n.attrs['data-waitlist-places'] !== undefined],
-      ['launch tile', (n) => n.tag === 'p' && textOf(n).startsWith('500 places') && n.attrs['data-waitlist-places'] === undefined],
       ['form', (n) => n.tag === 'form' && n.attrs['data-waitlist'] !== undefined],
       // spec §17.3: the Gaffer aside comes right after the join form in the DOM (below 1024 px it follows
       // the form full width; from 1024 px CSS moves it to the right column).
@@ -289,7 +287,7 @@ describe('/waitlist/ and the founding card in the built site', () => {
     assert.equal(lede.attrs['data-figure'], 'offer');
   });
 
-  test('counters: ONE waitlist counter (the tile, outside the form) reading "500 places"; the launch tile', () => {
+  test('counters: ONE waitlist counter (the tile, outside the form) reading "500 places"; no launch tile (D363)', () => {
     const counters = findAll(doc, (n) => n.attrs['data-waitlist-places'] !== undefined);
     assert.equal(counters.length, 1, 'one counter on the page');
     assert.equal(textOf(counters[0]), '500 places');
@@ -297,10 +295,9 @@ describe('/waitlist/ and the founding card in the built site', () => {
     const form = find(doc, (n) => n.tag === 'form' && n.attrs['data-waitlist'] !== undefined);
     assert.equal(find(form, (n) => n.attrs['data-waitlist-places'] !== undefined), null, 'the form has no places line');
     const tiles = findAll(doc, (n) => has(n, 'bg-fd__tile'));
-    assert.equal(tiles.length, 3);
+    assert.equal(tiles.length, 2);
     assert.equal(textOf(tiles[0]), 'Waitlist places 500 places for the first 500 people to join the waitlist.');
-    assert.equal(textOf(tiles[1]), `Launch places ${LAUNCH_TILE}`);
-    assert.equal(textOf(tiles[2]), 'Applications Approved first come, first served.', 'no number until JS has a real count');
+    assert.equal(textOf(tiles[1]), 'Applications Approved first come, first served.', 'no number until JS has a real count');
   });
 
   test('applications tile: the count ships hidden (no safe static guess) and un-hides once JS has a real figure', () => {

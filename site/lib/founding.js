@@ -3,9 +3,8 @@
 // together with those rules.
 import { fmtInt } from './num.js';
 
-export const TOTAL_PLACES = 1000;
+export const TOTAL_PLACES = 500; // D363 (operator 12-16): the founding offer closes at 500, every place a waitlist place
 export const WAITLIST_PLACES = 500;
-export const LAUNCH_PLACES = 500;
 export const CLAIM_DAYS = 30;
 export const GRACE_DAYS = 90;
 export const DISCOUNT_PCT = 30;
@@ -65,7 +64,7 @@ export const VARIANTS = Object.freeze([
   variant([P('Help when you need it, '), H('first')],
     [H('Priority support'), P(' on any paid plan, plus a founding-members '), H('WhatsApp community'), P(' with our team.')]),
   variant([P('Only '), H(`${ALL} founding places`)],
-    [H(fmtInt(WAITLIST_PLACES)), P(' for the waitlist and '), H(fmtInt(LAUNCH_PLACES)), P(' for the first subscribers at launch.')]),
+    [P('The first '), H(fmtInt(WAITLIST_PLACES)), P(' people on the waitlist reserve them. Any not claimed in time go to the first subscribers at launch.')]),
   variant([P('Founding benefits that '), H('stay with you')],
     [P('Stay subscribed and keep your '), H(OFF), P(', '), H(MORE), P(' and '), H('priority support'), P('.')]),
   variant([P('Get the '), H('founding member'), P(' badge')],
@@ -104,18 +103,18 @@ export function pathHash(s) {
 
 /**
  * The static variant of every fixed page with the card, each a different one (a reader moving between
- * them without JS sees different copy). The home page leads with variant 1, "Be one of 1,000 founding
+ * them without JS sees different copy). The home page leads with variant 1, "Be one of 500 founding
  * members" (operator, 2026-10-08). tests/build.test.js fails when a fixed page is added or removed
  * without updating this map. Dated pages (/day/YYYY-MM-DD/) are not listed: they use the path hash.
  */
 export const PAGE_VARIANTS = Object.freeze({
-  '/': 0, // Be one of 1,000 founding members
+  '/': 0, // Be one of 500 founding members
   '/our-record/': 1, // 30% off for as long as you subscribe
   '/features/': 4, // See new features before everyone else
   '/privacy/': 2, // Reserve your founding place
   '/terms/': 7, // Founding benefits that stay with you
   '/refunds/': 5, // Help when you need it, first
-  '/404.html': 6, // Only 1,000 founding places
+  '/404.html': 6, // Only 500 founding places
 });
 
 /** The variant a page's static HTML carries: its PAGE_VARIANTS entry, else a stable hash of its site path. */

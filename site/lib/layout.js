@@ -7,10 +7,9 @@
 
 import { escHtml, escAttr } from './esc.js';
 import { lagosToday } from './time.js';
-import { fmtInt } from './num.js';
 import { requireOperator } from '../config.js';
 import { rcNumber } from '../content/common.js';
-import { TOTAL_PLACES, variantFor } from './founding.js';
+import { variantFor } from './founding.js';
 import { foundingCard } from '../content/waitlist.js';
 
 /**
@@ -42,8 +41,6 @@ export const NAV_SCRIPT = '/assets/js/nav.js';
 /** Restores today's tab row below 600 px when scripting is off; linked inside <noscript>, never in site.css. */
 export const NOJS_CSS = '/assets/css/nojs.css';
 
-/** The founding Open Graph image (1200x630, generated once and committed) and its alt text. */
-export const OG_FOUNDING = '/assets/img/og-founding.png';
 /** Social-preview images (SEO 2026-10-20), one per page family; dimensions are each image's real
  *  pixel size (never 1200x630 by assumption -- page() takes ogImageWidth/ogImageHeight per image). */
 export const OG_HOME = '/assets/img/og-home.jpg';
@@ -73,7 +70,6 @@ export const ldText = (o) => JSON.stringify(o).replace(/</g, '\\u003c');
 /** The exact <script type="application/ld+json"> text content every page carries. */
 export const JSON_LD_CONTENT = ldText(JSON_LD_SITE);
 const OG_ALT = Object.freeze({
-  [OG_FOUNDING]: `Bet Gaffer: become a founding member. ${fmtInt(TOTAL_PLACES)} places.`,
   [OG_HOME]: 'Bet Gaffer: football match predictions, probability by probability.',
   [OG_DAY]: "Bet Gaffer: today's recommended picks, each with its probability.",
   [OG_RECORD]: 'Bet Gaffer: Our Record, graded pick accuracy over time.',
@@ -242,10 +238,10 @@ ${blogCol}<div class="bg-foot__col">
  *                                banner.js as the first module script
  * @param {string} [o.ogImage]    site path of a PNG/JPEG -> og:image (absolute, from config.origin)
  *                                + og:image:width/height/alt
- * @param {string} [o.ogImageAlt] og:image:alt; defaults to the known alt of OG_FOUNDING, required
+ * @param {string} [o.ogImageAlt] og:image:alt; defaults to the known alt of an OG_* image, required
  *                                for any other image
  * @param {number} [o.ogImageWidth]  the image's real pixel width; defaults to OG_DIMENSIONS[ogImage],
- *                                 else 1200 (OG_FOUNDING's own); required for any other image
+ *                                 else 1200
  * @param {number} [o.ogImageHeight] as ogImageWidth, default 630
  * @param {string} [o.ogType]     og:type (default 'website')
  * @param {string} [o.fullTitle]  the whole <title>/og:title when it is not "<title> — <brand>"

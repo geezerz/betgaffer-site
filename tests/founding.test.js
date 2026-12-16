@@ -4,10 +4,10 @@ import * as F from '../site/lib/founding.js';
 import config from '../site/config.js';
 
 test('founding numbers match the programme rules (founding-member-programme.md §1-§3)', () => {
-  assert.equal(F.TOTAL_PLACES, 1000);
+  assert.equal(F.TOTAL_PLACES, 500); // D363: the founding offer closes at 500, every place a waitlist place
   assert.equal(F.WAITLIST_PLACES, 500);
-  assert.equal(F.LAUNCH_PLACES, 500);
-  assert.equal(F.TOTAL_PLACES, F.WAITLIST_PLACES + F.LAUNCH_PLACES);
+  assert.equal(F.TOTAL_PLACES, F.WAITLIST_PLACES);
+  assert.equal(F.LAUNCH_PLACES, undefined, 'no launch pool (D363)');
   assert.equal(F.CLAIM_DAYS, 30);
   assert.equal(F.GRACE_DAYS, 90);
   assert.equal(F.DISCOUNT_PCT, 30);
@@ -102,15 +102,15 @@ test('plans are the operator-decided prices (2026-10-08)', () => {
 // Typed out from the spec table on purpose (never derived from founding.js): **bold** marks the words
 // the card highlights (bold, in the accent colour).
 const SPEC_VARIANTS = Object.freeze([
-  ['Be one of our **1,000 founding members.**', 'Founding members get **30% off** subscription payments while they stay subscribed · **25% more plan Credits** · **20% extra** on top-ups · **early access** to new features · **priority support**'],
-  ['**30% off** while you stay subscribed', 'Founding members get **30%** off their subscription payments while they stay subscribed. There are **1,000 founding places**.'],
+  ['Be one of our **500 founding members.**', 'Founding members get **30% off** subscription payments while they stay subscribed · **25% more plan Credits** · **20% extra** on top-ups · **early access** to new features · **priority support**'],
+  ['**30% off** while you stay subscribed', 'Founding members get **30%** off their subscription payments while they stay subscribed. There are **500 founding places**.'],
   ['Reserve your **founding place**', 'The first **500** people on the waitlist get a founding place, claimed with a paid subscription within **30 days** of launch. Joining the waitlist is **free**.'],
   ["Your plan's Credits, **25% more**", 'Founding members get **25% more plan Credits** every month on any paid plan, and **20% extra** Credits on every top-up.'],
   ['See new features **before everyone else**', "Founding members get **early access** to new features and help **shape them** while they're built."],
   ['Help when you need it, **first**', '**Priority support** on any paid plan, plus a founding-members **WhatsApp community** with our team.'],
-  ['Only **1,000 founding places**', '**500** for the waitlist and **500** for the first subscribers at launch.'],
+  ['Only **500 founding places**', 'The first **500** people on the waitlist reserve them. Any not claimed in time go to the first subscribers at launch.'],
   ['Founding benefits that **stay with you**', 'Stay subscribed and keep your **30% off**, **25% more plan Credits** and **priority support**.'],
-  ['Get the **founding member** badge', 'A **founding badge**, **30% off** and **25% more plan Credits**, for our **1,000 founding members**.'],
+  ['Get the **founding member** badge', 'A **founding badge**, **30% off** and **25% more plan Credits**, for our **500 founding members**.'],
   ['Coming at launch: **the Ticket Builder**', "You'll be able to set your stake and target odds and get a ticket built from our model's rated picks, to your rules."],
 ]);
 /** Segments -> the spec's **markdown** form. */
@@ -154,11 +154,11 @@ describe('VARIANTS: the founding card copy (spec §16.5)', () => {
     assert.deepEqual([...new Set(pcts)].sort(), [`${F.TOPUP_BONUS_PCT}%`, `${F.DISCOUNT_PCT}%`, `${F.PLAN_CREDITS_PCT}%`].sort());
   });
 
-  test('the place counts track the constants (1,000 with a thousands separator)', () => {
+  test('the place counts track the constants (D363: 500, never 1,000)', () => {
     const text = (v) => [...v.heading, ...v.line].map((s) => s.t).join('');
-    assert.match(text(F.VARIANTS[0]), /1,000 founding members/);
-    assert.match(text(F.VARIANTS[6]), /^Only 1,000 founding places500 for the waitlist and 500 for the first/);
-    assert.ok(F.VARIANTS.every((v) => !/\b1000\b/.test(text(v))), 'never "1000"');
+    assert.match(text(F.VARIANTS[0]), /500 founding members/);
+    assert.match(text(F.VARIANTS[6]), /^Only 500 founding placesThe first 500 people on the waitlist reserve them\./);
+    assert.ok(F.VARIANTS.every((v) => !/1,?000|launch places/.test(text(v))), 'never 1,000, never a launch pool');
   });
 
   test('frozen: a page cannot rewrite the copy', () => {
@@ -205,7 +205,7 @@ describe('variantFor(path): the static variant of a page', () => {
     const map = F.PAGE_VARIANTS;
     assert.ok(Object.isFrozen(map));
     assert.equal(map['/'], 0, "operator's pick (2026-10-08): the home page leads with variant 1");
-    assert.equal(F.VARIANTS[F.variantFor('/')].heading.map((x) => x.t).join(''), 'Be one of our 1,000 founding members.');
+    assert.equal(F.VARIANTS[F.variantFor('/')].heading.map((x) => x.t).join(''), 'Be one of our 500 founding members.');
     const values = Object.values(map);
     assert.ok(values.every((i) => Number.isInteger(i) && i >= 0 && i < F.VARIANTS.length), String(values));
     assert.equal(new Set(values).size, values.length, `distinct: ${JSON.stringify(map)}`);

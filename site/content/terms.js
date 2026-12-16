@@ -8,11 +8,11 @@
 import { escHtml } from '../lib/esc.js';
 import { fmtInt } from '../lib/num.js';
 import {
-  BENEFITS, DISCOUNT_PCT, PLAN_CREDITS_PCT, TOPUP_BONUS_PCT, TOTAL_PLACES, WAITLIST_PLACES, LAUNCH_PLACES, CLAIM_DAYS, GRACE_DAYS, NOTICE_DAYS, SUPPORT_REPLY_HOURS,
+  BENEFITS, DISCOUNT_PCT, PLAN_CREDITS_PCT, TOPUP_BONUS_PCT, TOTAL_PLACES, WAITLIST_PLACES, CLAIM_DAYS, GRACE_DAYS, NOTICE_DAYS, SUPPORT_REPLY_HOURS,
 } from '../lib/founding.js';
 import { legalDoc, operatorOf, operatorLine, mailto, SAME } from './common.js';
 
-export const LAST_UPDATED = '2026-12-10';
+export const LAST_UPDATED = '2026-12-16';
 
 export const META = Object.freeze({
   path: '/terms/',
@@ -41,11 +41,10 @@ function founding() {
     id: 'founding',
     title: 'Founding Member Programme',
     now: `<p>Joining the founding waitlist reserves one of ${waitlist} waitlist places for the first ${waitlist} people to join. It costs nothing and creates no account. Founding status itself starts only when you start a paid subscription after launch.</p>`,
-    launch: `<p><strong>Places.</strong> There are ${total} founding places in total: ${waitlist} waitlist places and ${fmtInt(LAUNCH_PLACES)} launch places. The total is always ${total}.</p>
+    launch: `<p><strong>Places.</strong> There are ${total} founding places in total, all of them waitlist places. The total is always ${total}.</p>
 <ul>
 <li>Waitlist places go to the first ${waitlist} people to join the founding waitlist (18 or over, one per person), in the order their sign-ups were received, after removing duplicates and addresses whose owners asked us to delete them. At launch we email each of them an invite. A paid subscription started within ${CLAIM_DAYS} days of the invite claims the place; subscribing before the invite arrives also claims it.</li>
-<li>People who join after the first ${waitlist} stay on the waitlist and are invited too, with a head start on one of the launch places.</li>
-<li>Launch places go to paying subscribers without a waitlist place, in the order of their first paid subscription, while places remain.</li>
+<li>People who join after the first ${waitlist} stay on the waitlist and are invited too. They get a place only if one comes free.</li>
 <li>Waitlist places not claimed in time go to the earliest-paying subscriber without a place: first come, first served by the date of their first paid subscription. A place released later passes as set out under "When it ends".</li>
 </ul>
 <p><strong>What counts.</strong> Founding status starts with the first paid subscription that claims a place: a successful payment for a paid plan. Free trials and the free account never count. A first payment that is refunded (including the 7-day cooling-off refund) or charged back does not count, and any place it earned is released.</p>

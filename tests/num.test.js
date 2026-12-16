@@ -89,7 +89,7 @@ test('the one allowed duplicate (waitlist.js) groups digits identically to fmtIn
 
 test('every module that prints counts imports the formatter', () => {
   const importsNum = (rel) => /from\s+'(?:\.\/|\.\.\/lib\/|\.\/lib\/)num\.js'/.test(readFileSync(join(ROOT, rel), 'utf8'));
-  for (const rel of ['site/lib/fixtures.js', 'site/lib/ring.js', 'site/lib/balloon-model.js', 'site/lib/record.js', 'site/lib/layout.js',
+  for (const rel of ['site/lib/fixtures.js', 'site/lib/ring.js', 'site/lib/balloon-model.js', 'site/lib/record.js',
     'site/lib/founding.js', 'site/build.mjs', 'site/assets/js/predictions.js', 'site/content/features.js', 'site/content/waitlist.js', 'site/content/terms.js']) {
     assert.ok(importsNum(rel), rel);
   }

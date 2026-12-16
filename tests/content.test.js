@@ -525,7 +525,7 @@ describe('policy pages (Plan A Task 7, spec §4 and §9)', () => {
 
   test('policy dates: refunds and privacy 8 October 2026, terms 10 December 2026 (D322 founding Credits)', () => {
     for (const mod of [refunds, privacy]) assert.equal(mod.LAST_UPDATED, '2026-10-08');
-    assert.equal(terms.LAST_UPDATED, '2026-12-10');
+    assert.equal(terms.LAST_UPDATED, '2026-12-16');
   });
 
   test('terms: a "Founding Member Programme" section, id="founding", right after subscriptions, in the contents', () => {
@@ -548,12 +548,13 @@ describe('policy pages (Plan A Task 7, spec §4 and §9)', () => {
     const sec = section(renderPage('terms'), 'founding');
     const { launch } = cols(sec);
     for (const s of [
-      `${n(F.TOTAL_PLACES)} founding places`, `${n(F.WAITLIST_PLACES)} waitlist places`, `${n(F.LAUNCH_PLACES)} launch places`,
+      `${n(F.TOTAL_PLACES)} founding places`,
       `within ${F.CLAIM_DAYS} days of the invite`, `${F.GRACE_DAYS} days' grace`, `at least ${F.EARLY_ACCESS_HOURS} hours`,
       `within ${F.SUPPORT_REPLY_HOURS} hours`, `${F.DISCOUNT_PCT}% off`, `${F.TOPUP_BONUS_PCT}% extra`, '25% more plan Credits',
       "the plan's monthly Credit allowance plus 25%",
     ]) assert.ok(launch.includes(s), `founding launch column says: ${s}`);
-    assert.equal(F.TOTAL_PLACES, F.WAITLIST_PLACES + F.LAUNCH_PLACES, 'premise: 500 + 500 = 1,000');
+    assert.equal(F.TOTAL_PLACES, F.WAITLIST_PLACES, 'premise (D363): every place is a waitlist place');
+    assert.ok(!/launch places|1,000/.test(launch), 'no launch pool, never 1,000 (D363)');
     // Every percentage is an offer figure, and only the two offer numbers appear.
     assert.deepEqual(percentagesOutsideOffers(sec), []);
     const pcts = [...visibleText(sec).matchAll(/\d+%/g)].map((m) => m[0]);
@@ -568,7 +569,8 @@ describe('policy pages (Plan A Task 7, spec §4 and §9)', () => {
       `The total is always ${n(F.TOTAL_PLACES)}.`,
       'first come, first served by the date of their first paid subscription',
       'subscribing before the invite arrives also claims it',
-      `People who join after the first ${n(F.WAITLIST_PLACES)} stay on the waitlist and are invited too, with a head start on one of the launch places.`,
+      `There are ${n(F.TOTAL_PLACES)} founding places in total, all of them waitlist places.`,
+      `People who join after the first ${n(F.WAITLIST_PLACES)} stay on the waitlist and are invited too. They get a place only if one comes free.`,
       'Free trials and the free account never count.',
       'refunded (including the 7-day cooling-off refund) or charged back does not count, and any place it earned is released',
       'matched to the account opened with the same address (letter case is ignored)',
@@ -919,8 +921,8 @@ describe('features (teaser copy spec 2026-11-12, section A)', () => {
     const offer = find(sec, (n) => n.attrs['data-figure'] === 'offer');
     assert.ok(offer, 'the summary is an offer figure');
     assert.equal(textOf(offer), 'Founding members get 30% off subscription payments while they stay subscribed · 25% more plan Credits · 20% extra on top-ups · early access to new features · priority support');
-    assert.equal(TOTAL_PLACES, 1000, 'premise: the heading prints 1,000');
-    assert.equal(textOf(find(sec, (n) => n.tag === 'h2')), 'Be one of our 1,000 founding members.');
+    assert.equal(TOTAL_PLACES, 500, 'premise (D363): the heading prints 500');
+    assert.equal(textOf(find(sec, (n) => n.tag === 'h2')), 'Be one of our 500 founding members.');
     const terms = findAll(sec, (n) => n.tag === 'a' && n.attrs.href === '/terms/#founding');
     assert.equal(terms.length, 1);
     assert.equal(textOf(terms[0]), 'When each benefit starts: Subscription Terms');

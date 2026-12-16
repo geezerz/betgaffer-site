@@ -266,10 +266,8 @@ describe('a build whose every count runs to four or five digits', () => {
     }
   });
 
-  test('premise: Our Record and the founding copy already print separated counts', async () => {
+  test('premise: Our Record already prints separated counts', async () => {   // the founding counts are 500 since D363: nothing to separate
     assert.match(visibleText(await read('our-record/index.html')), /\d{1,3},\d{3} of \d{1,3},\d{3}/);
-    assert.match(visibleText(await read('terms/index.html')), /There are 1,000 founding places in total/);
-    assert.match(visibleText(await read('waitlist/index.html')), /1,000 places\./);
   });
 
   test('guard: no page of the build carries a bare count of four or more digits', () => {

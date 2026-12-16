@@ -570,7 +570,7 @@ async function buildLocked({ rootAbs, outAbs, config, now = Date.now(), warn, be
     body: waitlist.render(config, { waitlistHtml: waitlistForm({ places: false }) }),
     scripts: [SCRIPT.waitlist],
     banner: false,
-    ogImage: OG_DEFAULT, // D322: og-founding.png still says "double Credits"; back to it once redrawn
+    ogImage: OG_DEFAULT,
   });
   for (const kind of WAITLIST_RESULT_KINDS) {
     const meta = waitlistResultMeta(kind);

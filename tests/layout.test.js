@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import vm from 'node:vm';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
-import { page, NAV, OG_FOUNDING, navCurrent, navItems, JSON_LD_SITE, JSON_LD_CONTENT } from '../site/lib/layout.js';
+import { page, NAV, OG_HOME, navCurrent, navItems, JSON_LD_SITE, JSON_LD_CONTENT } from '../site/lib/layout.js';
 import { lagosToday } from '../site/lib/time.js';
 import { isNear, VARIANTS, variantFor } from '../site/lib/founding.js';
 import { foundingCard } from '../site/content/waitlist.js';
@@ -629,17 +629,16 @@ test('banner.js swaps text with DOM APIs only: no innerHTML, no style, no fetch;
 // ---------------------------------------------------------------------------------------------
 
 test('ogImage renders og:image (absolute, from config.origin), its size and its alt text', () => {
-  assert.equal(OG_FOUNDING, '/assets/img/og-founding.png');
-  const html = base({ ogImage: OG_FOUNDING });
-  assert.match(html, /<meta property="og:image" content="https:\/\/betgaffer\.com\/assets\/img\/og-founding\.png">/);
-  assert.match(html, /<meta property="og:image:width" content="1200">/);
-  assert.match(html, /<meta property="og:image:height" content="630">/);
+  const html = base({ ogImage: OG_HOME });
+  assert.match(html, /<meta property="og:image" content="https:\/\/betgaffer\.com\/assets\/img\/og-home\.jpg">/);
+  assert.match(html, /<meta property="og:image:width" content="1424">/);
+  assert.match(html, /<meta property="og:image:height" content="752">/);
   const alt = html.match(/<meta property="og:image:alt" content="([^"]+)">/);
   assert.ok(alt, 'og:image:alt');
-  assert.match(alt[1], /founding member/i);
+  assert.match(alt[1], /football match predictions/i);
   assert.doesNotMatch(alt[1], /%/, 'no offer percentage outside an offer figure');
-  assert.match(base({ ogImage: OG_FOUNDING, config: { ...cfg, origin: 'https://staging.example' } }),
-    /<meta property="og:image" content="https:\/\/staging\.example\/assets\/img\/og-founding\.png">/);
+  assert.match(base({ ogImage: OG_HOME, config: { ...cfg, origin: 'https://staging.example' } }),
+    /<meta property="og:image" content="https:\/\/staging\.example\/assets\/img\/og-home\.jpg">/);
 });
 
 test('without ogImage no og:image meta is emitted; a bad ogImage throws', () => {
@@ -653,16 +652,8 @@ test('without ogImage no og:image meta is emitted; a bad ogImage throws', () => 
   assert.match(html, /<meta property="og:image:alt" content="A &quot;card&quot; &lt;b&gt;">/);
 });
 
-test('og-founding.png ships as a real 1200x630 PNG under 200 KB', () => {
-  const p = join(ASSETS, 'img', 'og-founding.png');
-  assert.ok(existsSync(p), 'exists');
-  const png = readFileSync(p);
-  assert.deepEqual([...png.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], 'PNG signature');
-  assert.equal(png.subarray(12, 16).toString('latin1'), 'IHDR', 'IHDR is the first chunk');
-  assert.equal(png.readUInt32BE(16), 1200, 'width');
-  assert.equal(png.readUInt32BE(20), 630, 'height');
-  assert.ok(png.length < 200 * 1024, `${png.length} bytes < 200 KB`);
-  assert.ok(png.length > 5 * 1024, 'not a stub');
+test('og-founding.png is gone: it promised "double Credits" (D322, Legal 12-16)', () => {
+  assert.ok(!existsSync(join(ASSETS, 'img', 'og-founding.png')));
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -805,7 +796,7 @@ const CARD_BASE_PINNED = [
   ['(max-width:399.98px)', '.bg-btn', ['white-space:normal', 'text-align:center']],
 ];
 // The ten rendered cards (copy, highlights, classes, the CTA label, the teaser, the dots) and the two font files.
-const CARD_MARKUP_SHA256 = '6fefee83fac8672982afee635ab551a13238a5be21872bfedd5baff6ea23e02e'; // 2026-12-10 D322: '25% more plan Credits' copy, re-measured at every step width, tallest unchanged. Before: 2026-11-15: 'A bigger say' variant removed (no voting feature, Legal); measured heights unchanged, the tallest-variant reservation only gets looseruilder: #10 still shorter than #0 at every width
+const CARD_MARKUP_SHA256 = '65f212b12c65f2dc9075e8c45794615dc7ca9070f6f8cbec08256f0bba69efa0'; // 2026-12-16 D363: 500 places (variants 1, 2, 7, 9), re-measured at every step width, tallest unchanged (variant 7 at 320: 342.28px, was 297.28px). Before: 2026-12-10 D322: '25% more plan Credits' copy, re-measured at every step width, tallest unchanged. Before: 2026-11-15: 'A bigger say' variant removed (no voting feature, Legal); measured heights unchanged, the tallest-variant reservation only gets looseruilder: #10 still shorter than #0 at every width
 const FONT_SHA256 = Object.freeze({
   'inter-latin.woff2': '3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62',
   'jetbrains-mono-latin.woff2': '18be452724bfdc236c074ca94a249a7f41a86752c7d04ab258ce9ed5651f6a7e',
