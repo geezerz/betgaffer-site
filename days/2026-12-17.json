@@ -3,21 +3,21 @@
     "lagos_day": "2026-12-17",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-16T21:10:02Z",
-    "grades_as_of": "2026-12-17T09:10:02Z",
+    "grades_as_of": "2026-12-17T11:10:02Z",
     "prev_hash": "sha256:6996df77282f6143be3937a37d47e133fabb41b9be1f85324b95a537995f552e",
-    "picks_hash": "sha256:3b19efa9f89dfb69fd2f98117369a90c318505826913716f82764ab637efc68b",
+    "picks_hash": "sha256:c88bf56b32f001b79eb8ab5003f0e9097a9328ddd803869c945db29d4f8a5a95",
     "counts": {
         "fixtures": 97,
         "priced": 96,
-        "recommended": 83,
+        "recommended": 85,
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 4,
-        "lost": 0,
+        "won": 5,
+        "lost": 1,
         "pushes": 0,
-        "graded": 4,
-        "pct": 100.0
+        "graded": 6,
+        "pct": 83.33
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -217,7 +217,7 @@
             "away": "Police Tero",
             "home_id": 1061682,
             "away_id": 784542,
-            "status": "HT",
+            "status": "PEN",
             "pick": {
                 "market": "over_1_5",
                 "label": "Over 1.5 Goals",
@@ -230,8 +230,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "lost",
+            "score": {
+                "home": 0,
+                "away": 0,
+                "aet_home": 1,
+                "aet_away": 1,
+                "pen_home": 5,
+                "pen_away": 4
+            }
         },
         {
             "fx": 1802763,
@@ -242,14 +249,21 @@
             "away": "Udon United",
             "home_id": 1061694,
             "away_id": 1061672,
-            "status": "HT",
+            "status": "FT",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
             "state": "none",
             "grade": null,
-            "score": null
+            "score": {
+                "home": 2,
+                "away": 4,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1803533,
@@ -260,7 +274,7 @@
             "away": "Garudayaksa",
             "home_id": 18942,
             "away_id": 579326,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "over_0_5_2h",
                 "label": "Over 0.5 Goals (2H)",
@@ -273,8 +287,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 2,
+                "away": 3,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1825148,
@@ -310,12 +331,12 @@
             "away": "Xankəndi FK",
             "home_id": 50060,
             "away_id": 194946,
-            "status": "NS",
+            "status": "2H",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
-            "state": "coming",
+            "state": "none",
             "grade": null,
             "score": null
         },
@@ -328,7 +349,7 @@
             "away": "Karvan",
             "home_id": 50057,
             "away_id": 7377,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "over_1_5",
                 "label": "Over 1.5 Goals",
@@ -353,12 +374,12 @@
             "away": "Ha Noi",
             "home_id": 81716,
             "away_id": 5564,
-            "status": "NS",
+            "status": "2H",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
-            "state": "coming",
+            "state": "none",
             "grade": null,
             "score": null
         },
@@ -371,7 +392,7 @@
             "away": "Sumqayıt",
             "home_id": 874,
             "away_id": 732,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "over_0_5_2h",
                 "label": "Over 0.5 Goals (2H)",
@@ -396,7 +417,7 @@
             "away": "Albinoleffe U20",
             "home_id": 760057,
             "away_id": 760064,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "home_over_1_5",
                 "label": "Home Over 1.5 Goals",
@@ -421,7 +442,7 @@
             "away": "Lazio U20",
             "home_id": 760054,
             "away_id": 760056,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -446,7 +467,7 @@
             "away": "Phu Dong",
             "home_id": 81718,
             "away_id": 8433,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "away_over_0_5",
                 "label": "Away Over 0.5 Goals",
@@ -471,7 +492,7 @@
             "away": "Phichit United",
             "home_id": 767256,
             "away_id": 1061696,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "ah_home_plus_1_5",
                 "label": "AH Home +1.5",
@@ -933,12 +954,19 @@
             "home_id": 799375,
             "away_id": 799342,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "ah_home_plus_1_5",
+                "label": "AH Home +1.5",
+                "pct": 89,
+                "price": 1.14,
+                "price_est": false,
+                "why": "Projected margin against the line"
+            },
+            "frozen_at": "2026-12-17T11:10:02Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
@@ -951,12 +979,19 @@
             "home_id": 81862,
             "away_id": 81832,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "ah_home_plus_1_5",
+                "label": "AH Home +1.5",
+                "pct": 89,
+                "price": 1.14,
+                "price_est": false,
+                "why": "Projected margin against the line"
+            },
+            "frozen_at": "2026-12-17T11:10:02Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
