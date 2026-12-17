@@ -3,13 +3,13 @@
     "lagos_day": "2026-12-18",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-17T21:10:03Z",
-    "grades_as_of": "2026-12-17T21:10:03Z",
+    "grades_as_of": "2026-12-17T23:10:02Z",
     "prev_hash": "sha256:2c07a98e263fd607b22fbee391c6e5f434cc71ac55e6704754e0ac1d70fe028b",
-    "picks_hash": "sha256:49f68ddf70c5b700dd425b3b8c79d91139f5161c9d32475a04c8c27cee5cce48",
+    "picks_hash": "sha256:6da6683596d0b540fa0fd05e0366abe6e1a3da7ccda3e608162e3ca544bc2bb0",
     "counts": {
         "fixtures": 199,
         "priced": 194,
-        "recommended": 165,
+        "recommended": 166,
         "markets_per_fixture": 100
     },
     "accuracy": {
@@ -308,12 +308,19 @@
             "home_id": 7373,
             "away_id": 81731,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "ah_home_plus_1_5",
+                "label": "AH Home +1.5",
+                "pct": 82,
+                "price": 1.22,
+                "price_est": false,
+                "why": "Projected margin against the line"
+            },
+            "frozen_at": "2026-12-17T23:10:02Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
