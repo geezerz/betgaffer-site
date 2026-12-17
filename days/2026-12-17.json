@@ -3,7 +3,7 @@
     "lagos_day": "2026-12-17",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-16T21:10:02Z",
-    "grades_as_of": "2026-12-17T01:10:02Z",
+    "grades_as_of": "2026-12-17T03:10:01Z",
     "prev_hash": "sha256:3ce5705d369f01bc5094976e6952bc84a228d27eec69f2e14cc4d7034513c347",
     "picks_hash": "sha256:750917a011fa0d53dd22595f0f70806f77c4ce0d083a88e424f9fc7570e3f17d",
     "counts": {
@@ -13,10 +13,10 @@
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 1,
+        "won": 2,
         "lost": 0,
         "pushes": 0,
-        "graded": 1,
+        "graded": 2,
         "pct": 100.0
     },
     "accuracy_rule": 2,
@@ -71,7 +71,7 @@
             "away": "Santa Fe",
             "home_id": 257,
             "away_id": 252,
-            "status": "1H",
+            "status": "PEN",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -84,8 +84,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 1,
+                "away": 3,
+                "aet_home": 1,
+                "aet_away": 3,
+                "pen_home": 3,
+                "pen_away": 4
+            }
         },
         {
             "fx": 1821908,
@@ -146,7 +153,7 @@
             "away": "CD Olimpia",
             "home_id": 605235,
             "away_id": 3678,
-            "status": "NS",
+            "status": "HT",
             "pick": {
                 "market": "ah_away_plus_1",
                 "label": "AH Away +1",
