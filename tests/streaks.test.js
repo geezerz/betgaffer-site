@@ -63,6 +63,14 @@ describe('build of the fixture board', () => {
     for (const old of ['sun-29-nov', 'sun-22-nov']) assert.ok(!existsSync(join(ws.out, 'streaks/10-10-club', old)), old);
   });
 
+  test('every streak page previews with the site banner, never a crest (D560 og_default, D519)', async () => {
+    for (const r of result.routes.filter((r) => r.startsWith('/streaks/'))) {
+      const html = await pageOf(r.slice(1));
+      assert.match(html, /<meta property="og:image" content="[^"]*\/assets\/img\/og-default\.jpg"/, r);
+      assert.doesNotMatch(html, /<meta (?:property|name)="(?:og|twitter):image" content="[^"]*crests/, r);
+    }
+  });
+
   test('dated pages are noindex, with no canonical, and are in neither the sitemap, llms.txt nor robots.txt', async () => {
     const sitemap = await read(ws, 'sitemap.xml');
     const llms = await read(ws, 'llms.txt');
