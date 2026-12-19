@@ -230,8 +230,9 @@ describe('variants of the board', () => {
       assert.match(hub, /<details class="sk-mkts"><summary class="bg-btn bg-btn--ghost">All 7 markets<\/summary>/);
       assert.equal((hub.match(/<details/g) ?? []).length, 1);
     }],
-    ['a free row kicking off at exactly generated_at finishes the day; one second later does not', (b) => {
+    ['the last kickoff of the board at exactly generated_at finishes the day', (b) => {
       b.series[0].rows.forEach((r) => { r.ko = '2026-12-20T10:00:00Z'; });
+      b.series[0].last_ko = '2026-12-20T10:00:00Z';
     }, async (ws) => {
       const html = await read(ws, `${LIVE_DAY}index.html`);
       assert.match(html, /This board has finished/);
@@ -239,7 +240,15 @@ describe('variants of the board', () => {
     }],
     ['one second later stays live', (b) => {
       b.series[0].rows.forEach((r) => { r.ko = '2026-12-20T10:00:01Z'; });
+      b.series[0].last_ko = '2026-12-20T10:00:01Z';
     }, async (ws) => assert.match(await read(ws, `${LIVE_DAY}index.html`), /<div data-finished hidden>/)],
+    ['every free row kicked off but a locked row is still to play: live, with the lock', (b) => {
+      b.series[0].rows.forEach((r) => { r.ko = '2026-12-20T10:00:00Z'; });
+    }, async (ws) => {
+      const html = await read(ws, `${LIVE_DAY}index.html`);
+      assert.match(html, /<div data-finished hidden>/);
+      assert.match(html, /Join the founders list to see the full board/);
+    }],
     ['a day with no free rows is live and says the board goes up this morning', (b) => {
       b.series[0].rows = [];
       b.series[0].total = 0;
@@ -250,7 +259,7 @@ describe('variants of the board', () => {
     }],
     ['no history: no _redirects file', (b) => { b.history = []; }, async (ws) => assert.ok(!existsSync(join(ws.out, '_redirects')))],
     ['a history day outside the window that is also a series day keeps its page and gets no redirect', (b) => {
-      b.series.push({ series: '10-10-club', day: 'sun-29-nov', date: '2026-11-29', total: 1, rows: [b.series[0].rows[0]] });
+      b.series.push({ series: '10-10-club', day: 'sun-29-nov', date: '2026-11-29', total: 1, last_ko: b.series[0].last_ko, rows: [b.series[0].rows[0]] });
     }, async (ws) => {
       assert.ok(existsSync(join(ws.out, 'streaks/10-10-club/sun-29-nov/index.html')));
       assert.doesNotMatch(await read(ws, '_redirects'), /sun-29-nov/);
@@ -424,6 +433,21 @@ describe('streaks.js on the real pages', () => {
     assert.deepEqual(calls, []);
     const part = await roundTrip(LIVE_DAY, { now: T_AFTER_FIRST, fetchFn: ok([]) });
     assert.equal(part.doc.querySelector('[data-finished]').hidden, true, 'rows remain: still live');
+    const late = `${LIVE_DAY}#late`; // a locked row plays after every free one
+    html[late] = html[LIVE_DAY].replace('data-last-ko="2026-12-20T19:45:00Z"', 'data-last-ko="2026-12-21T12:00:00Z"');
+    assert.notEqual(html[late], html[LIVE_DAY]);
+    const locked = await roundTrip(late, { now: Date.parse('2026-12-20T20:00:00Z'), fetchFn: ok([]) });
+    assert.equal(koCount(locked.doc), 0, 'every free row is gone');
+    assert.equal(locked.doc.querySelector('[data-finished]').hidden, true, 'a locked row is still to play: still live');
+  });
+
+  test('a join on this page (bg:joined) opens the board without a reload, once', async () => {
+    const { doc, calls, handlers } = await roundTrip('streaks/over-1-5-goals/', { cookie: '', fetchFn: ok([]) });
+    assert.equal(calls.length, 0, 'no cookie yet: no request');
+    doc.cookie = 'bg_fl_h=1';
+    const [, onJoined] = handlers.find(([t]) => t === 'bg:joined');
+    await onJoined();
+    assert.equal(calls.length, 1);
   });
 
   test('rows are built with textContent: markup in a name stays text', async () => {
