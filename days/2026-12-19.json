@@ -3,13 +3,13 @@
     "lagos_day": "2026-12-19",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-18T21:10:02Z",
-    "grades_as_of": "2026-12-18T23:10:03Z",
+    "grades_as_of": "2026-12-19T01:10:02Z",
     "prev_hash": "sha256:b90a0c5c285aa3dec5ff27403f3fece5dee9f616fe67265a3bacebf8ddee7d14",
-    "picks_hash": "sha256:8beabb8ce18f41c75c3cd7070ff2f374b3eab1a78441bd49330d1f09d59fd7b7",
+    "picks_hash": "sha256:4ec9b86dd748088f522865db6321c3e77ba50c30db866176985d11fed4e560bf",
     "counts": {
         "fixtures": 723,
         "priced": 721,
-        "recommended": 626,
+        "recommended": 628,
         "markets_per_fixture": 100
     },
     "accuracy": {
@@ -901,12 +901,19 @@
             "home_id": 76987,
             "away_id": 76973,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "over_1_5",
+                "label": "Over 1.5 Goals",
+                "pct": 81,
+                "price": 1.16,
+                "price_est": false,
+                "why": "Attacking output vs both defenses"
+            },
+            "frozen_at": "2026-12-19T01:10:02Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
@@ -14826,12 +14833,19 @@
             "home_id": 2788,
             "away_id": 763,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "away_or_draw",
+                "label": "Away or Draw",
+                "pct": 81,
+                "price": 1.16,
+                "price_est": false,
+                "why": "Form, expected goals and home edge"
+            },
+            "frozen_at": "2026-12-19T01:10:02Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
