@@ -1,4 +1,4 @@
-// Shared by the waitlist Functions (POST/GET /api/waitlist, GET /r/[code]). Workerd only: Web APIs, no node: imports.
+// Shared by the waitlist Functions (POST/GET /api/waitlist, GET /join/[code]). Workerd only: Web APIs, no node: imports.
 // Not a route (no onRequest* export). The per-IP limit is a Cache-API backstop to the WAF rule (docs/DEPLOY.md).
 
 export function cacheStore() {

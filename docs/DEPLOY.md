@@ -1,7 +1,7 @@
 # Deploying and operating betgaffer.com
 
 Operator guide. The site is a static build of this repository served by **Cloudflare Pages**, plus one
-Pages Function (`functions/api/waitlist.js`) backed by **D1** (plus `/r/[code]`). Work through the sections in
+Pages Function (`functions/api/waitlist.js`) backed by **D1** (plus `/join/[code]`). Work through the sections in
 order the first time; sections 11–12 are for after launch.
 
 Cloudflare moves settings around its dashboard from time to time. Where a menu path below doesn't
@@ -137,7 +137,7 @@ node tools/new-secret.mjs --key C:/Users/<you>/Desktop/betgaffer-secrets/streaks
 
 **Reading the referral counts** (operator, D1 console or `wrangler d1 execute betgaffer-waitlist --remote --command "..."`):
 `SELECT j.id, j.email, j.referrals, r.email AS referred_by FROM joins j LEFT JOIN joins r ON r.ref_code = j.referred_by ORDER BY j.referrals DESC, j.id`.
-Members see only their own count, at `/r/<code>/count` (120 an hour per IP; count only), on a return visit to `/waitlist/`.
+Members see only their own count, at `/join/<code>/count` (120 an hour per IP; count only), on a return visit to `/waitlist/`.
 
 Without the `DB` binding, the secret (or a secret under 32 characters) or `WAITLIST_HOST`, the waitlist
 answers "temporarily unavailable" (503). It never pretends to succeed.
@@ -149,7 +149,7 @@ readable without JavaScript.
 
 - [ ] **WAF rate-limiting rule** (Security → **Security rules** → Create rule → **Rate limiting
       rules**; older dashboards: Security → WAF → Rate limiting rules; the Free plan allows one):
-  - match: URI Path equals `/api/waitlist` **or starts with `/r/`** (also Method equals `POST` where your plan offers the
+  - match: URI Path equals `/api/waitlist` **or starts with `/join/`** (also Method equals `POST` where your plan offers the
     Method field — the Free plan matches on Path and Verified Bot only, which is fine: a page view
     costs one GET);
   - counting: per IP, **10 requests per 10 seconds**;
@@ -157,8 +157,8 @@ readable without JavaScript.
     timeout are 10 seconds).
 
   This is the primary limit. The Function's own limit (20 attempts per hour per IP, kept in
-  Cloudflare's cache; also 300 places reads, 120 `/r/` opens and 120 `/r/<code>/count` reads an hour) is only a per-data-centre backstop. Without
-  `WAITLIST_SECRET` the `/r/` route answers 503.
+  Cloudflare's cache; also 300 places reads, 120 `/join/` opens and 120 `/join/<code>/count` reads an hour) is only a per-data-centre backstop. Without
+  `WAITLIST_SECRET` the `/join/` route answers 503.
 - [ ] **Under Attack Mode: OFF** (zone Overview → Quick Actions; off by default). The old Security
       Level values such as "Essentially Off" no longer exist; Security Level now only toggles Under
       Attack Mode. Any WAF rule action is **Block — never Challenge**: a challenge sets the
@@ -308,7 +308,7 @@ pages and `/api/gate` retire with it.
 
 **Cutover to the full platform (planned, nothing deployed).** The teaser's `/waitlist/` gets a 301 to the
 landing's founding section anchor on the platform (R-420: there is no `/founding-member/` page, so the R-18 target is
-dropped). 6c confirms the exact anchor id from WR2 at cutover; `/r/<code>` links shared before then should redirect to the
+dropped). 6c confirms the exact anchor id from WR2 at cutover; `/join/<code>` links shared before then should redirect to the
 same place, with the `#r=` fragment preserved if the platform still reads it.
 
 ## 13. Operator decisions

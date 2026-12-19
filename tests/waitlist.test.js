@@ -12,8 +12,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
-import { onRequestGet as onRequestR } from '../functions/r/[code].js';
-import { onRequestGet as onRequestCount } from '../functions/r/[code]/count.js';
+import { onRequestGet as onRequestR } from '../functions/join/[code].js';
+import { onRequestGet as onRequestCount } from '../functions/join/[code]/count.js';
 import { importSql } from '../tools/kv-to-d1.mjs';
 import { refCode } from '../functions/_lib/waitlist-core.js';
 import { onRequestPost, onRequestGet } from '../functions/api/waitlist.js';
@@ -44,7 +44,7 @@ const MSG = {
   down: 'The waitlist is temporarily unavailable.',
 };
 const sha = (s) => createHash('sha256').update(s, 'utf8').digest('hex');
-const linkOf = async (email) => `${ORIGIN}/r/${await refCode(SECRET, email.trim().toLowerCase())}`;
+const linkOf = async (email) => `${ORIGIN}/join/${await refCode(SECRET, email.trim().toLowerCase())}`;
 const ch = (code) => String.fromCharCode(code);
 
 // ─── fakes ──────────────────────────────────────────────────────────────────────────────────────
@@ -267,7 +267,7 @@ test('a new address is stored as one row: hashed key, address as typed, sign-up 
   assert.equal(d1.writes(), 1, 'exactly one write per new sign-up');
   const r = rows[0];
   assert.deepEqual([r.id, r.email_hash, r.email, r.referred_by, r.referrals], [1, sha('ada@example.com'), 'ada@example.com', null, 0]);
-  assert.equal(r.ref_code, (await linkOf('ada@example.com')).split('/r/')[1]);
+  assert.equal(r.ref_code, (await linkOf('ada@example.com')).split('/join/')[1]);
   assert.match(r.ref_code, /^[0-9a-f]{10}$/);
   assert.match(r.ts, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/);
   assert.ok(Date.parse(r.ts) >= before - 1000 && Date.parse(r.ts) <= Date.now() + 1000);
@@ -838,7 +838,7 @@ test('the Function is self-contained for workerd: no node: imports, no require',
 
 // ─── F136: queue position, personal link, referrals ─────────────────────────────────────────────
 
-const codeOf = async (email) => (await linkOf(email)).split('/r/')[1];
+const codeOf = async (email) => (await linkOf(email)).split('/join/')[1];
 let joinSeq = 0;
 const join = (d1, email, { ref, ...extra } = {}, e = {}) => post(env(d1, e), { ...extra, ip: `192.0.2.${(joinSeq += 1) % 250 + 1}`, fields: { email, ...(ref ? { ref } : {}) } });
 const SHOW = { SHOW_POSITION: '1' };
@@ -993,15 +993,15 @@ test('KV to D1 import: sign-up order becomes ids 1..n, ref codes match the Funct
   await assert.rejects(importSql(records, 'short'), /WAITLIST_SECRET/);
 });
 
-// ─── GET /r/<code> ──────────────────────────────────────────────────────────────────────────────
+// ─── GET /join/<code> ──────────────────────────────────────────────────────────────────────────────
 
 const rGet = (code, { ip = IP, e = { WAITLIST_SECRET: SECRET } } = {}) => onRequestR({
-  request: new Request(`${ORIGIN}/r/${code}`, { headers: { 'CF-Connecting-IP': ip } }),
+  request: new Request(`${ORIGIN}/join/${code}`, { headers: { 'CF-Connecting-IP': ip } }),
   env: e,
   params: { code: [code] },
 });
 
-test('/r/<code>: 302 to /waitlist/#r=<code> for a well-formed code, to / for anything else; no-store', async () => {
+test('/join/<code>: 302 to /waitlist/#r=<code> for a well-formed code, to / for anything else; no-store', async () => {
   const ok = await rGet('0123456789');
   assert.equal(ok.status, 302);
   assert.equal(ok.headers.get('Location'), '/waitlist/#r=0123456789');
@@ -1013,7 +1013,7 @@ test('/r/<code>: 302 to /waitlist/#r=<code> for a well-formed code, to / for any
   }
 });
 
-test('/r/<code> fails closed without a usable secret (R-421)', async () => {
+test('/join/<code> fails closed without a usable secret (R-421)', async () => {
   for (const e of [{}, { WAITLIST_SECRET: 'short' }]) {
     const r = await rGet('0123456789', { e });
     assert.equal(r.status, 503);
@@ -1029,16 +1029,16 @@ test('GET places is rate-limited in code too (R-421): the 301st read in the hour
   await assertJson(await read(), 429, MSG.slow);
 });
 
-// ─── GET /r/<code>/count ────────────────────────────────────────────────────────────────────────
+// ─── GET /join/<code>/count ────────────────────────────────────────────────────────────────────────
 
 const cGet = (code, { ip = IP, e, clock = fakeTiming() } = {}) => onRequestCount({
-  request: new Request(`${ORIGIN}/r/${code}/count`, { headers: { 'CF-Connecting-IP': ip } }),
+  request: new Request(`${ORIGIN}/join/${code}/count`, { headers: { 'CF-Connecting-IP': ip } }),
   env: e,
   params: { code: [code] },
   __waitlistTiming: clock.timing,
 }).then((res) => Object.assign(res, { clock }));
 
-test('/r/<code>/count: a known code returns the referral count and nothing else; unknown or malformed is 404 after the same floor', async () => {
+test('/join/<code>/count: a known code returns the referral count and nothing else; unknown or malformed is 404 after the same floor', async () => {
   const d1 = new FakeD1();
   await join(d1, 'host@example.com');
   const code = await codeOf('host@example.com');
@@ -1057,7 +1057,7 @@ test('/r/<code>/count: a known code returns the referral count and nothing else;
   assert.equal(junk.clock.now, 250);
 });
 
-test('/r/<code>/count is rate-limited per IP (R-421) and fails closed without the secret or the database', async () => {
+test('/join/<code>/count is rate-limited per IP (R-421) and fails closed without the secret or the database', async () => {
   installCache();
   const d1 = new FakeD1();
   for (let i = 0; i < 120; i += 1) assert.equal((await cGet('ffffffffff', { e: env(d1) })).status, 404, `request ${i + 1}`);
@@ -1074,7 +1074,7 @@ test('the count line: singular and plural, whole numbers only', () => {
   assert.equal(friendsLine(12), '12 friends joined with your link');
 });
 
-test('/r/<code> is rate-limited per IP (R-421): the 121st request in the hour is 429; another IP is unaffected', async () => {
+test('/join/<code> is rate-limited per IP (R-421): the 121st request in the hour is 429; another IP is unaffected', async () => {
   installCache();
   for (let i = 0; i < 120; i += 1) assert.equal((await rGet('0123456789')).status, 302, `request ${i + 1}`);
   const over = await rGet('0123456789');
@@ -1265,7 +1265,7 @@ test('the thanks screen carries Legal set AA\'s exact lines (F136)', () => {
     shared: 'Shared. Your place updates when a friend joins.',
   });
   assert.equal(positionTitle(14), "You're number 14 on the founding waitlist.");
-  const link = 'https://betgaffer.com/r/0123456789';
+  const link = 'https://betgaffer.com/join/0123456789';
   const wa = decodeURIComponent(shareUrl('whatsapp', link).split('text=')[1]);
   assert.equal(wa, `I'm on the BetGaffer founding waitlist, a sport prediction platform with Gaffer, an AI assistant that reads your ticket before you stake. Join with my link and I move up: ${link} (18+)`);
   const x = decodeURIComponent(shareUrl('x', link).split('text=')[1]);
@@ -1279,17 +1279,17 @@ test('thanks copy never promises: no date, countdown, Credits figure, "guarantee
   assert.ok(!/guarantee|countdown|\bwin\b|credits|soon|\b20\d\d\b/i.test(all), all);
 });
 
-test('refFromHash / saneLink / thanksView: only a well-formed code and this site\'s own /r/ link get through', () => {
+test('refFromHash / saneLink / thanksView: only a well-formed code and this site\'s own /join/ link get through', () => {
   assert.equal(refFromHash('#r=0123456789'), '0123456789');
   for (const bad of ['', '#', '#r=', '#r=XYZ', '#r=0123456789a', '#x=0123456789', '#r=<script>']) assert.equal(refFromHash(bad), '', bad);
   const origin = 'https://betgaffer.com';
-  assert.equal(saneLink(`${origin}/r/0123456789`, origin), `${origin}/r/0123456789`);
-  for (const bad of ['https://evil.example/r/0123456789', `${origin}/r/short`, `${origin}/x/0123456789`, `${origin}/r/0123456789/extra`, 7, null]) {
+  assert.equal(saneLink(`${origin}/join/0123456789`, origin), `${origin}/join/0123456789`);
+  for (const bad of ['https://evil.example/join/0123456789', `${origin}/join/short`, `${origin}/x/0123456789`, `${origin}/r/0123456789`, `${origin}/join/0123456789/extra`, 7, null]) {
     assert.equal(saneLink(bad, origin), '', String(bad));
   }
-  assert.deepEqual(thanksView({ link: `${origin}/r/0123456789` }, origin), { title: THANKS.title, link: `${origin}/r/0123456789` });
-  assert.equal(thanksView({ link: `${origin}/r/0123456789`, position: 5 }, origin).title, positionTitle(5));
-  assert.equal(thanksView({ link: `${origin}/r/0123456789`, position: '5' }, origin).title, THANKS.title, 'position must be a number');
+  assert.deepEqual(thanksView({ link: `${origin}/join/0123456789` }, origin), { title: THANKS.title, link: `${origin}/join/0123456789` });
+  assert.equal(thanksView({ link: `${origin}/join/0123456789`, position: 5 }, origin).title, positionTitle(5));
+  assert.equal(thanksView({ link: `${origin}/join/0123456789`, position: '5' }, origin).title, THANKS.title, 'position must be a number');
   assert.equal(thanksView({ message: 'x' }, origin), null, 'no link: the plain thanks message stands');
 });
 

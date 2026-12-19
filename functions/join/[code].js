@@ -1,4 +1,4 @@
-// Cloudflare Pages Function: GET /r/<code> -> 302 to /waitlist/#r=<code>, where the waitlist form picks the code up (the form lives only on /waitlist/;
+// Cloudflare Pages Function: GET /join/<code> -> 302 to /waitlist/#r=<code>, where the waitlist form picks the code up (the form lives only on /waitlist/;
 // the fragment never reaches a server and keeps "?" out of page URLs, R-177).
 // No storage read: a malformed or unknown code lands on the plain home page, so the route reveals
 // nothing about which codes exist. Rate-limited per IP like every route (R-421).

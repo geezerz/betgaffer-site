@@ -1,4 +1,4 @@
-// Cloudflare Pages Function: GET /r/<code>/count -> {"referrals": n}, the number of friends who joined with a link.
+// Cloudflare Pages Function: GET /join/<code>/count -> {"referrals": n}, the number of friends who joined with a link.
 // Count only: no names, no rank, no addresses. The code is a public identifier (it is shared), never an auth key
 // (R-247), so nothing here is more than what the link's owner would tell a friend. An unknown or malformed code
 // answers 404 after the same floor as a known one, so timing does not tell them apart. Rate-limited per IP (R-421).

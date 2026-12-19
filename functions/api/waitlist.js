@@ -208,7 +208,7 @@ async function positionOf(db, id, referrals, cap) {
   return 1 + (row ? row.n : 0);
 }
 
-const linkFor = (env, code) => ({ link: `https://${env.WAITLIST_HOST.trim().toLowerCase()}/r/${code}` });
+const linkFor = (env, code) => ({ link: `https://${env.WAITLIST_HOST.trim().toLowerCase()}/join/${code}` });
 
 /**
  * The JSON a successful join adds to the message: the personal link always, and the position only for a

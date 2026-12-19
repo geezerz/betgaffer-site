@@ -53,7 +53,7 @@ export function shareUrl(kind, link) {
 }
 
 const REF_RE = /^[0-9a-f]{10}$/;
-const LINK_PREFIX = '/r/';
+const LINK_PREFIX = '/join/';
 
 /** The ref code from a location.hash string (#r=<code>), or '' when absent or malformed. */
 export function refFromHash(hash) {
@@ -61,7 +61,7 @@ export function refFromHash(hash) {
   return r !== null && REF_RE.test(r) ? r : '';
 }
 
-/** The link only when it is this site's own /r/<code>, so a tampered answer cannot plant a foreign URL. */
+/** The link only when it is this site's own /join/<code>, so a tampered answer cannot plant a foreign URL. */
 export function saneLink(link, origin) {
   if (typeof link !== 'string' || !link.startsWith(origin)) return '';
   const path = link.slice(origin.length);
