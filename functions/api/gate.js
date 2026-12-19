@@ -91,5 +91,6 @@ export async function onRequestGet(context) {
   }
   const group = board.includes('/') ? gated?.series : gated?.markets;
   const rows = group && Object.hasOwn(group, board) ? group[board] : null;
-  return Array.isArray(rows) ? reply(200, { rows }) : reply(404, { error: 'not found' });
+  // forward-only (D500): a row whose match has kicked off is never sent, even before the next publish drops it
+  return Array.isArray(rows) ? reply(200, { rows: rows.filter((r) => Date.parse(r?.ko) > Date.now()) }) : reply(404, { error: 'not found' });
 }

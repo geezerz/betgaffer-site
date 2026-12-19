@@ -49,16 +49,15 @@ export function rowEl(doc, r, withMarket) {
   return li;
 }
 
-/** Remove every row whose kickoff has passed; on a day page that emptied, swap in the finished block. */
+/** Remove every row whose kickoff has passed; on a day page whose last kickoff (locked rows included) has passed, swap in the finished block. */
 function sweep(doc, nowMs) {
-  let removed = 0;
   for (const li of doc.querySelectorAll('[data-ko]')) {
-    if (Date.parse(li.getAttribute('data-ko')) <= nowMs) { li.remove(); removed += 1; }
+    if (Date.parse(li.getAttribute('data-ko')) <= nowMs) li.remove();
   }
   const done = doc.querySelector('[data-finished]');
   if (!done) return false;
   if (!done.hidden) return true;
-  if (removed === 0 || doc.querySelector('[data-ko]')) return false;
+  if (!(Date.parse(doc.querySelector('main')?.dataset.lastKo) <= nowMs)) return false;
   done.hidden = false;
   const live = doc.querySelector('[data-live]');
   if (live) live.hidden = true;
@@ -92,6 +91,8 @@ export async function init({ doc = document, fetchFn = (...a) => fetch(...a), no
     await unlock(doc, board, fetchFn, now());
   };
   doc.addEventListener('visibilitychange', () => { if (doc.visibilityState !== 'hidden') run(); });
+  // waitlist.js fires this after a join has set the cookie, so the board opens without a reload
+  doc.addEventListener('bg:joined', () => { asked = false; run(); });
   await run();
 }
 

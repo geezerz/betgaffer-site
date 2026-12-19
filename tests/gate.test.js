@@ -116,6 +116,13 @@ describe('GET /api/gate', () => {
     assert.deepEqual(fetched, Array(2).fill(`${ORIGIN}/streaks/gated.json`));
   });
 
+  test('a gated row past its kickoff is never sent (forward-only)', async () => {
+    const past = { ...PLAIN.markets['over-1-5-goals'][0], team: 'Kicked Off FC', ko: '2020-01-01T00:00:00Z' };
+    gated = await encrypt(key, { ...PLAIN, markets: { ...PLAIN.markets, 'over-1-5-goals': [past, ...PLAIN.markets['over-1-5-goals']] } });
+    const { rows } = await (await call('over-1-5-goals', { cookie: await fl() })).json();
+    assert.deepEqual(rows, PLAIN.markets['over-1-5-goals']);
+  });
+
   test('refusals: status table (cookie checked before the board id)', async () => {
     gated = await encrypt(key, PLAIN);
     const good = await fl();

@@ -72,6 +72,8 @@ function validateBoard(o) {
     board(s, `series[${i}]`, { key: (b) => `series ${b.series}/${b.day}`, slugKeys: ['series', 'day'] });
     if (!Object.hasOwn(SERIES, s.series)) fail(`series[${i}].series ${JSON.stringify(s.series)} is not a known series`);
     if (!isDate(s.date)) fail(`series[${i}].date must be a real YYYY-MM-DD date`);
+    // the board's last kickoff, gated rows included: free rows alone would finish a day whose locked rows are still to play
+    if (!isIsoZ(s.last_ko) || s.rows.some((r) => r.ko > s.last_ko)) fail(`series[${i}].last_ko must be an instant no earlier than any row's ko`);
   });
   list(o.history, 'history').forEach((h, i) => {
     if (!isObj(h)) fail(`history[${i}] must be an object`);
@@ -196,11 +198,11 @@ export function renderStreaks({ board: b, crests, copies }, { origin, scripts })
     scripts: [scripts.waitlist],
   });
 
-  // Day pages: live rows + lock, or the finished state (history, or every free row already kicked off).
+  // Day pages: live rows + lock, or the finished state (history, or the board's last kickoff has passed).
   const live = [];
   for (const s of b.series) {
     const id = `${s.series}/${s.day}`;
-    if (historyIds.has(id) || (s.rows.length > 0 && s.rows.every((r) => Date.parse(r.ko) <= genMs))) {
+    if (historyIds.has(id) || Date.parse(s.last_ko) <= genMs) {
       finishedPage(s.series, s.day, s.date);
       continue;
     }
@@ -224,7 +226,7 @@ ${tail}
 <div data-finished hidden>${finishedHtml(s.series, s.date, 'skf')}</div>
 ${AGE}`,
       scripts: [scripts.waitlist, scripts.streaks],
-      mainData: { board: id },
+      mainData: { board: id, lastKo: s.last_ko },
       ...(n > 0 ? gatedLd : {}),
     });
   }
