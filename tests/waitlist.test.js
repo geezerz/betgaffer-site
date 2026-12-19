@@ -1269,7 +1269,7 @@ test('the thanks screen carries Legal set AA\'s exact lines (F136)', () => {
   const wa = decodeURIComponent(shareUrl('whatsapp', link).split('text=')[1]);
   assert.equal(wa, `I'm on the BetGaffer founding waitlist, a sport prediction platform with Gaffer, an AI assistant that reads your ticket before you stake. Join with my link and I move up: ${link} (18+)`);
   const x = decodeURIComponent(shareUrl('x', link).split('text=')[1]);
-  assert.equal(x, `On the founding waitlist for @BetGaffer: recommended picks graded in public, misses included, and Gaffer reads your ticket before you stake. Join with my link and I move up: ${link} 18+`);
+  assert.equal(x, `On the founding waitlist for @BetGaffer: recommended picks graded in public, and Gaffer reads your ticket before you stake. Join with my link and I move up: ${link} 18+`);
   assert.ok(shareUrl('whatsapp', link).startsWith('https://wa.me/?text='));
   assert.ok(shareUrl('x', link).startsWith('https://twitter.com/intent/tweet?text='));
 });

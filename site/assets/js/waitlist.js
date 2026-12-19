@@ -43,7 +43,7 @@ export const positionTitle = (n) => `You're number ${n} on the founding waitlist
 
 const SHARE_TEXT = Object.freeze({
   whatsapp: (link) => `I'm on the BetGaffer founding waitlist, a sport prediction platform with Gaffer, an AI assistant that reads your ticket before you stake. Join with my link and I move up: ${link} (18+)`,
-  x: (link) => `On the founding waitlist for @BetGaffer: recommended picks graded in public, misses included, and Gaffer reads your ticket before you stake. Join with my link and I move up: ${link} 18+`,
+  x: (link) => `On the founding waitlist for @BetGaffer: recommended picks graded in public, and Gaffer reads your ticket before you stake. Join with my link and I move up: ${link} 18+`,
 });
 
 /** The share intent URL for 'whatsapp' or 'x'. */
