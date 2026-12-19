@@ -3,19 +3,19 @@
     "lagos_day": "2026-12-18",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-17T21:10:03Z",
-    "grades_as_of": "2026-12-19T03:10:02Z",
+    "grades_as_of": "2026-12-19T05:10:02Z",
     "prev_hash": "sha256:754075391981f816ebfe525041d30e805849365625b8339d745cf27d3cfdf428",
-    "picks_hash": "sha256:b90a0c5c285aa3dec5ff27403f3fece5dee9f616fe67265a3bacebf8ddee7d14",
+    "picks_hash": "sha256:8478d13da3884a7c175f239b4579aae087fc37bb04090beb92ffe69794a9f9cf",
     "counts": {
         "fixtures": 203,
-        "priced": 189,
+        "priced": 188,
         "recommended": 172,
         "markets_per_fixture": 100
     },
     "accuracy": {
         "won": 129,
         "lost": 26,
-        "pushes": 4,
+        "pushes": 5,
         "graded": 155,
         "pct": 83.23
     },
@@ -1146,14 +1146,21 @@
             "away": "Retrô",
             "home_id": 282,
             "away_id": 4719,
-            "status": "NS",
+            "status": "FT",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
             "state": "none",
             "grade": null,
-            "score": null
+            "score": {
+                "home": 1,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1802634,
@@ -3258,9 +3265,11 @@
             },
             "frozen_at": "2026-12-17T21:10:03Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
@@ -3752,7 +3761,7 @@
             "away": "Camboriú",
             "home_id": 4730,
             "away_id": 4820,
-            "status": "NS",
+            "status": "FT",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -3765,8 +3774,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "push",
+            "score": {
+                "home": 2,
+                "away": 3,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 157041,
