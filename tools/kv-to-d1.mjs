@@ -1,7 +1,7 @@
 // One-off: turn a KV export into the D1 import SQL, in sign-up (ts) order, ids 1..n.
-//   node tools/kv-to-d1.mjs kv-export.json > import.sql        (never commit either file: they hold addresses)
-// The export is `[{"email": "...", "ts": "..."}, ...]` (the KV values, one per `e:` key). The secret is
-// read from the WAITLIST_SECRET environment variable here, never from argv or a file.
+//   node tools/kv-to-d1.mjs kv-export.json <secret file> > import.sql   (never commit either file: they hold addresses)
+// The export is `[{"email": "...", "ts": "..."}, ...]` (the KV values, one per `e:` key). The secret is read from
+// the file tools/new-secret.mjs wrote outside the repo, never from argv or the environment, and never printed.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { sha256Hex, refCode } from '../functions/_lib/waitlist-core.js';
@@ -20,5 +20,6 @@ export async function importSql(records, secret) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  console.log(await importSql(JSON.parse(readFileSync(process.argv[2], 'utf8')), process.env.WAITLIST_SECRET));
+  if (!process.argv[3]) throw new Error('usage: node tools/kv-to-d1.mjs kv-export.json <secret file>');
+  console.log(await importSql(JSON.parse(readFileSync(process.argv[2], 'utf8')), readFileSync(process.argv[3], 'utf8').trim()));
 }

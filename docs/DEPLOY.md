@@ -111,7 +111,8 @@ refuses `show_prices: true` while `tiers` is empty.
       database `betgaffer-waitlist`. Do not bind it in Preview.
 - [ ] One-off import of the existing KV records (sign-up order becomes ids 1..n): export the `e:` values
       to `kv-export.json` (`[{"email","ts"}, ...]`), then
-      `WAITLIST_SECRET=<the secret> node tools/kv-to-d1.mjs kv-export.json > import.sql` and
+      `node tools/kv-to-d1.mjs kv-export.json <secret file> > import.sql` (the secret file is the one
+      `node tools/new-secret.mjs <file outside every repo>` wrote; it prints only "written, length 64") and
       paste `import.sql` into the D1 **Console** (or `wrangler d1 execute betgaffer-waitlist --remote --file import.sql`).
       The import uses ids 1..n, so it runs BEFORE this branch deploys: a join written to D1 first would take id 1
       and the import's `INSERT OR IGNORE` would drop the record it collides with. Deploy straight after; then
@@ -126,10 +127,11 @@ refuses `show_prices: true` while `tiers` is empty.
         `<project>.pages.dev`, gets 503 from the waitlist — those hosts bypass the WAF rule.
   - [ ] Optional: `REFERRAL_CAP` (default 20) and `SHOW_POSITION` (`1` shows the queue position on the thanks
         screen; default off until the operator decides D31).
-  - [ ] `WAITLIST_SECRET` = 32 or more random characters, type **Secret** (encrypted). Generate one:
+  - [ ] `WAITLIST_SECRET` = 32 or more random characters, type **Secret** (encrypted). Generate it into a file
+        outside every repo, never on screen, and paste it from that file:
 
 ```sh
-node -e "console.log(require('crypto').randomBytes(36).toString('base64url'))"
+node tools/new-secret.mjs C:/Users/<you>/Desktop/betgaffer-secrets/waitlist_secret.txt   # prints only "written, length 64"
 ```
 
   - [ ] `STREAKS_KEY` = base64 of 32 random bytes, type **Secret** (opens `streaks/gated.json` for `/api/gate`; the

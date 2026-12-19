@@ -9,12 +9,15 @@
 
 import { test, afterEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join as pathJoin } from 'node:path';
 import { createHash } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { onRequestGet as onRequestR } from '../functions/join/[code].js';
 import { onRequestGet as onRequestCount } from '../functions/join/[code]/count.js';
 import { importSql } from '../tools/kv-to-d1.mjs';
+import { writeSecret } from '../tools/new-secret.mjs';
 import { refCode } from '../functions/_lib/waitlist-core.js';
 import { onRequestPost, onRequestGet } from '../functions/api/waitlist.js';
 import {
@@ -1306,4 +1309,14 @@ test('the /waitlist/ queue line and thanks styles ship (F136)', async () => {
   assert.equal(QUEUE_LINE, 'Join the waitlist, and move up as friends join with your link.');
   const css = readFileSync(new URL('../site/assets/css/waitlist.css', import.meta.url), 'utf8');
   for (const c of ['.bg-wl-thanks{', '.bg-wl-thanks__actions{']) assert.ok(css.includes(c), c);
+});
+
+test('new-secret: 64 characters in a file outside the repo, never overwritten, refused inside the repo', () => {
+  const dir = mkdtempSync(pathJoin(tmpdir(), 'bgs-secret-'));
+  const REPO = pathJoin(dir, 'repo');
+  const file = pathJoin(dir, 'betgaffer-secrets', 'waitlist_secret.txt');
+  assert.equal(writeSecret(file, REPO), 64);
+  assert.match(readFileSync(file, 'utf8'), /^[A-Za-z0-9_-]{64}$/);
+  assert.throws(() => writeSecret(file, REPO), /EEXIST/);
+  for (const inside of [REPO, pathJoin(REPO, 'tools', 'secret.txt')]) assert.throws(() => writeSecret(inside, REPO), /outside the repo/);
 });
