@@ -118,10 +118,11 @@ node -e "console.log(require('crypto').randomBytes(36).toString('base64url'))"
 ```
 
   - [ ] `STREAKS_KEY` = base64 of 32 random bytes, type **Secret** (opens `streaks/gated.json` for `/api/gate`; the
-        publisher encrypts with the same key). Generate one:
+        publisher encrypts with the same key). Generate it into a file outside every repo, never on screen, and
+        paste it from that file; the publisher reads the same file:
 
 ```sh
-node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+node tools/new-secret.mjs --key C:/Users/<you>/Desktop/betgaffer-secrets/streaks_key.txt   # prints only "written, length 44"
 ```
 
 - [ ] Bindings and variables apply to **new** deployments only: Deployments → latest production →
@@ -132,7 +133,7 @@ answers "temporarily unavailable" (503). It never pretends to succeed.
 
 ## 6. Security settings
 
-These keep the privacy policy true ("this site sets no cookies") and keep the contact address
+These keep the privacy policy true (our only cookies are the first-party ones it lists, none on a first page view) and keep the contact address
 readable without JavaScript.
 
 - [ ] **WAF rate-limiting rule** (Security → **Security rules** → Create rule → **Rate limiting

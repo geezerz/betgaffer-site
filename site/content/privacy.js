@@ -2,8 +2,8 @@
 //
 // Accurate TODAY. Every promise here names a mechanism that exists: the waitlist stores {email, ts}
 // only (Task 7); the rate-limit key is an HMAC of the IP held in the Cache API for at most one hour;
-// analytics are Cloudflare Web Analytics (cookieless) and Bot Fight Mode is off (docs/DEPLOY.md), so
-// the site sets no cookies; data-subject requests are handled by hand by the operator (DEPLOY.md
+// analytics are Cloudflare Web Analytics (cookieless) and Bot Fight Mode is off (docs/DEPLOY.md); the only
+// cookies are our own bg_fl/bg_fl_h (set by a join), bg_src (only after an OK) and bg_consent; data-subject requests are handled by hand by the operator (DEPLOY.md
 // runbook). No DPO, no SCCs, no self-service tool is claimed, because none exists.
 // Teaser v2 (spec §9, §13): the waitlist purpose is the founding invite, its claim window and matching
 // the address to the account opened with it (the waitlist consent line says the same); at launch a phone
@@ -60,7 +60,13 @@ function sections(op) {
     {
       id: 'cookies-and-analytics',
       title: 'Cookies and analytics',
-      now: `<p><strong>This site sets no cookies.</strong> If Cloudflare's security check challenges your connection, Cloudflare may set one strictly necessary cookie (cf_clearance) to remember that you passed.</p>
+      now: `<p>Our cookies are first-party only: we set them on betgaffer.com and share them with no one. We use no third-party trackers and no advertising cookies. Each one is listed here.</p>
+<ul>
+<li><strong>bg_fl</strong> and <strong>bg_fl_h</strong>: set when you join the founders list, to open the full streak boards on this device. bg_fl holds only an expiry date and a signature, never your email address; bg_fl_h holds only the value 1. Both last 180 days. They are strictly necessary for what you asked for, so we do not ask first.</li>
+<li><strong>bg_src</strong>: which of our posts brought you here (the post and the platform), and nothing about you. It lasts 30 days. It is a marketing cookie, so we set it only if you say OK when we ask.</li>
+<li><strong>bg_consent</strong>: remembers your OK or No to bg_src, so we do not ask again. It holds only that answer and lasts 180 days.</li>
+</ul>
+<p>If Cloudflare's security check challenges your connection, Cloudflare may set one strictly necessary cookie (cf_clearance) to remember that you passed.</p>
 <p>We use Cloudflare Web Analytics, which is cookieless: it counts page views in aggregate without identifying individual visitors and without following you across other sites.</p>`,
       launch: `<p>Signing in needs cookies that keep you signed in and protect your account. These are strictly necessary for a service you have asked for.</p>
 <p>We will not set analytics or marketing cookies that are not strictly necessary without asking you first, and we will describe any we use here before they are set.</p>`,
