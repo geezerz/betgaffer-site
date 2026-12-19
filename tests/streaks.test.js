@@ -10,6 +10,7 @@ import { pathToFileURL } from 'node:url';
 
 import { build, HEADERS, GATED_LD_CSP_HASH, JSON_LD_CSP_HASH } from '../site/build.mjs';
 import { GATED_LD } from '../site/lib/streaks.js';
+import { checkRow } from '../site/lib/streak-row.js';
 import { PAGE_VARIANTS, VARIANTS, pathHash } from '../site/lib/founding.js';
 import { claimViolations, cspViolations, find, findAll, parse, textOf } from './html-scan.js';
 import { fakeDocument, serialize } from './fake-dom.js';
@@ -312,7 +313,7 @@ describe('a bad file fails the build loudly', () => {
     ['a bad history date', (b) => { b.history[0].date = 'soon'; }, /history\[0\]\.date/],
     ['total below the free rows', (b) => { b.markets[0].total = 2; }, /total/],
     ['last with another letter', (b) => { b.markets[0].rows[0].last = 'WWX'; }, /rows\[0\]\.last/],
-    ['last of 21', (b) => { b.markets[0].rows[0].last = 'W'.repeat(21); }, /rows\[0\]\.last/],
+    ['last of 31 (wider than mig 889 cells VARCHAR(30))', (b) => { b.markets[0].rows[0].last = 'W'.repeat(31); }, /rows\[0\]\.last/],
     ['n not the length of last', (b) => { b.markets[0].rows[0].n = 9; }, /rows\[0\]\.n/],
     ['hits not the W count', (b) => { b.markets[0].rows[0].hits = 3; }, /rows\[0\]\.hits/],
     ['prob 0', (b) => { b.markets[0].rows[0].prob = 0; }, /rows\[0\]\.prob/],
@@ -326,6 +327,10 @@ describe('a bad file fails the build loudly', () => {
     ['markets not an array', (b) => { b.markets = {}; }, /markets must be an array/],
     ['a series row with a bad run', (b) => { b.series[0].rows[0] = { ...row(), run: -1 }; }, /series\[0\]\.rows\[0\]\.run/],
   ];
+  test('a Last-30 row passes: mig 889 cells is VARCHAR(30) so Last-N can grow', () => {
+    const r = { ...row(), last: 'W'.repeat(30), n: 30, hits: 30 };
+    assert.equal(checkRow(r, 'r'), r);
+  });
   for (const [name, mutate, message] of cases) {
     test(name, async () => {
       await assert.rejects(site(mutate), message);

@@ -4,7 +4,7 @@ import { isIsoZ, lagosParts } from './time.js';
 
 export const SLUG_RE = /^[a-z0-9-]{1,40}$/;
 const CREST_RE = /^\d{1,9}\.[0-9a-f]{8}$/;
-const LAST_RE = /^[WL]{1,20}$/;
+const LAST_RE = /^[WL]{1,30}$/; // W8 mig 889 cells VARCHAR(30): Last-N may grow past 10
 const NAME_KEYS = ['team', 'market', 'home', 'away'];
 const isInt = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
 
@@ -16,9 +16,9 @@ export function checkRow(r, at) {
     if (typeof r[k] !== 'string' || r[k].trim() === '' || r[k].length > 80) bad(k, 'must be a non-empty string of at most 80 characters');
   }
   if (r.crest !== null && !(typeof r.crest === 'string' && CREST_RE.test(r.crest))) bad('crest', 'must be "<id>.<8 hex>" or null');
-  if (typeof r.last !== 'string' || !LAST_RE.test(r.last)) bad('last', 'must be 1-20 of W or L');
-  if (!isInt(r.n, 1, 20) || r.n !== r.last.length) bad('n', 'must equal the length of last');
-  if (!isInt(r.hits, 0, 20) || r.hits !== [...r.last].filter((c) => c === 'W').length) bad('hits', 'must equal the W count of last');
+  if (typeof r.last !== 'string' || !LAST_RE.test(r.last)) bad('last', 'must be 1-30 of W or L');
+  if (!isInt(r.n, 1, 30) || r.n !== r.last.length) bad('n', 'must equal the length of last');
+  if (!isInt(r.hits, 0, 30) || r.hits !== [...r.last].filter((c) => c === 'W').length) bad('hits', 'must equal the W count of last');
   if (!isInt(r.run, 0, 999)) bad('run', 'must be an integer 0-999');
   if (!isInt(r.prob, 1, 99)) bad('prob', 'must be an integer 1-99');
   if (!isIsoZ(r.ko)) bad('ko', 'must be a YYYY-MM-DDTHH:MM:SSZ instant');

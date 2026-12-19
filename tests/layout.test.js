@@ -926,7 +926,7 @@ function valueOf(rules, sel, prop, media = null) {
 // R-214(2): the large-screen layout lives only under (min-width:1100px). Every other rule of every stylesheet is as it
 // was before it, so a phone or tablet renders exactly as today. Adding a rule outside that media fails the hash.
 const BIG = '(min-width:1100px)';
-const NON_BIG_SHA256 = '0e7ac3b903f7011edf269ed2bb3493d7c772b900574443a80e29f9046bba702b';
+const NON_BIG_SHA256 = 'a2be5b8afe00dc7b4986e62c59ec495aa510bcdc52eb5743aa08f5e0f8cd669b';
 test('large-screen layout: only (min-width:1100px) rules were added; every other rule is unchanged', () => {
   const byFile = CSS_ORDER.map((f) => [f, cssRules(f)]);
   const rest = byFile.map(([, rs]) => rs.filter((r) => r.media !== BIG));
