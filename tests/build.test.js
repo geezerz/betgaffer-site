@@ -75,7 +75,7 @@ describe('build of the fixture artifact', () => {
     for (const f of ['day.js', 'stale.js', 'waitlist.js', 'predictions.js', 'balloon.js', 'banner.js', 'nav.js', 'early.js']) {
       assert.deepEqual(await readFile(join(ws.out, 'assets/js', f)), await readFile(join(REPO_ROOT, 'site/assets/js', f)), f);
     }
-    assert.deepEqual([...ISOMORPHIC_LIB].sort(), ['balloon-model.js', 'esc.js', 'fixtures.js', 'founding.js', 'hash.js', 'num.js', 'ring.js', 'search.js', 'time.js']);
+    assert.deepEqual([...ISOMORPHIC_LIB].sort(), ['balloon-model.js', 'esc.js', 'fixtures.js', 'founding.js', 'hash.js', 'num.js', 'ring.js', 'search.js', 'streak-row.js', 'time.js']);
     for (const f of ISOMORPHIC_LIB) {
       assert.deepEqual(await readFile(join(ws.out, 'assets/js/lib', f)), await readFile(join(REPO_ROOT, 'site/lib', f)), f);
     }
@@ -98,7 +98,7 @@ describe('build of the fixture artifact', () => {
   });
 
   test('site.css concatenates the stylesheets in the fixed order', async () => {
-    assert.deepEqual([...CSS_ORDER], ['base.css', 'fixtures.css', 'predictions.css', 'balloon.css', 'record.css', 'content.css', 'waitlist.css', 'founding.css', 'blog.css']);
+    assert.deepEqual([...CSS_ORDER], ['base.css', 'fixtures.css', 'predictions.css', 'balloon.css', 'record.css', 'content.css', 'waitlist.css', 'founding.css', 'blog.css', 'streaks.css']);
     const css = await read(ws, 'assets/css/site.css');
     let at = -1;
     for (const f of CSS_ORDER) {
@@ -124,6 +124,8 @@ describe('build of the fixture artifact', () => {
       '/index.json',
       '  Cache-Control: public, max-age=120',
       '/assets/fonts/*',
+      '  Cache-Control: public, max-age=31536000, immutable',
+      '/assets/crests/*',
       '  Cache-Control: public, max-age=31536000, immutable',
       'https://:project.pages.dev/*',
       '  X-Robots-Tag: noindex',
@@ -235,7 +237,8 @@ describe('build of the fixture artifact', () => {
     }
     assert.ok(datedPages >= 2, 'premise: day pages were built');
     // The map's keys are exactly the built fixed pages: a new page needs its own variant, a removed one leaves no stale key.
-    assert.deepEqual([...fixed.keys()].sort(), Object.keys(PAGE_VARIANTS).sort());
+    // /streaks/ is built only from streaks/board.json (tests/streaks.test.js covers its variant)
+    assert.deepEqual([...fixed.keys()].sort(), Object.keys(PAGE_VARIANTS).filter((p) => p !== '/streaks/').sort());
     for (const [path, v] of fixed) assert.equal(v, PAGE_VARIANTS[path], path);
     assert.equal(new Set(fixed.values()).size, fixed.size, `all different: ${JSON.stringify([...fixed])}`);
     assert.equal(fixed.get('/'), 0, 'the home page carries variant 1');

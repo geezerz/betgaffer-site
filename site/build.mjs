@@ -26,10 +26,11 @@ import { loadSite } from './lib/data.js';
 import { escAttr, escHtml } from './lib/esc.js';
 import { receiptCode, renderDay } from './lib/fixtures.js';
 import {
-  JSON_LD_CONTENT, OG_DAY, OG_DEFAULT, OG_FEATURES, OG_HOME, OG_RECORD, page,
+  JSON_LD_CONTENT, OG_DAY, OG_DEFAULT, OG_FEATURES, OG_HOME, OG_RECORD, ldText, page,
 } from './lib/layout.js';
 import { readBlog, receiptFooter, receipts, renderBlog } from './lib/blog.js';
 import { renderRecord } from './lib/record.js';
+import { GATED_LD, readStreaks, renderStreaks } from './lib/streaks.js';
 import { ring } from './lib/ring.js';
 import { fmtInt, plural } from './lib/num.js';
 import { addDays, fmtDayLong, lagosToday } from './lib/time.js';
@@ -44,15 +45,15 @@ const SITE = dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = resolve(SITE, '..');
 
 /** site.css = these files, in this order. */
-export const CSS_ORDER = Object.freeze(['base.css', 'fixtures.css', 'predictions.css', 'balloon.css', 'record.css', 'content.css', 'waitlist.css', 'founding.css', 'blog.css']);
+export const CSS_ORDER = Object.freeze(['base.css', 'fixtures.css', 'predictions.css', 'balloon.css', 'record.css', 'content.css', 'waitlist.css', 'founding.css', 'blog.css', 'streaks.css']);
 /** Linked from <noscript> by layout.js (NOJS_CSS); copied as its own file, never concatenated. */
 const NOJS_CSS_FILE = 'nojs.css';
 /** site/lib modules that run in the browser too, copied to /assets/js/lib/ (archive loader, toolbar, floating ring, founding card). */
-export const ISOMORPHIC_LIB = Object.freeze(['esc.js', 'time.js', 'num.js', 'hash.js', 'ring.js', 'fixtures.js', 'search.js', 'balloon-model.js', 'founding.js']);
+export const ISOMORPHIC_LIB = Object.freeze(['esc.js', 'time.js', 'num.js', 'hash.js', 'ring.js', 'fixtures.js', 'search.js', 'balloon-model.js', 'founding.js', 'streak-row.js']);
 /** Same-site browser entry modules. */
 const SCRIPT = Object.freeze({
   stale: '/assets/js/stale.js', day: '/assets/js/day.js', waitlist: '/assets/js/waitlist.js', predictions: '/assets/js/predictions.js',
-  balloon: '/assets/js/balloon.js',
+  balloon: '/assets/js/balloon.js', streaks: '/assets/js/streaks.js',
 });
 /** The predictions toolbar loads where a day card has its toolbar slot (a zero-fixture day has none). */
 const hasDayTools = (body) => /\bdata-day-tools[\s>]/.test(body);
@@ -61,6 +62,10 @@ const hasDayTools = (body) => /\bdata-day-tools[\s>]/.test(body);
  *  the shell's no-inline-script rule (plan S4 Task 2) stands; this is a pinned, reviewable
  *  exception for exactly that content, never 'unsafe-inline'. */
 export const JSON_LD_CSP_HASH = `'sha256-${createHash('sha256').update(JSON_LD_CONTENT, 'utf8').digest('base64')}'`;
+
+/** The CSP hash-source for GATED_LD, the JSON-LD on the gated streak pages. It joins script-src only in a build that
+ *  has streak pages: one more exact-content hash, never a looser policy. */
+export const GATED_LD_CSP_HASH = `'sha256-${createHash('sha256').update(ldText(GATED_LD), 'utf8').digest('base64')}'`;
 
 /** dist/_headers (Cloudflare Pages), exactly as the plan states it. The pages.dev host (production alias and
  *  every branch preview) is a duplicate of betgaffer.com: kept out of search (blog plan 2026-11-12 §3.7). */
@@ -75,6 +80,8 @@ export const HEADERS = `/*
 /index.json
   Cache-Control: public, max-age=120
 /assets/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/crests/*
   Cache-Control: public, max-age=31536000, immutable
 https://:project.pages.dev/*
   X-Robots-Tag: noindex
@@ -481,6 +488,9 @@ async function buildLocked({ rootAbs, outAbs, config, now = Date.now(), warn, be
   const rc = receipts(new Set(listed.filter((e) => e.picks_hash).map((e) => e.day)), lagosDay);
   const receiptLine = receiptFooter(rc.since);
   const blog = renderBlog(await readBlog(blogDir), { today: lagosDay, origin: config.origin, rc });
+  // The streak pages exist only with streaks/board.json (like the blog with its pieces).
+  const streakData = await readStreaks(rootAbs);
+  const streaks = streakData && renderStreaks(streakData, { origin: config.origin, scripts: { waitlist: SCRIPT.waitlist, streaks: SCRIPT.streaks } });
 
   // 4–5. Render every page in memory first: a renderer that throws stops the build before disk.
   const pages = new Map();
@@ -580,6 +590,8 @@ async function buildLocked({ rootAbs, outAbs, config, now = Date.now(), warn, be
     add({ ...meta, body, banner: false, scripts: /data-waitlist[\s>]/.test(body) ? [SCRIPT.waitlist] : [] });
   }
 
+  for (const o of streaks?.pages ?? []) add(o);
+
   add({ path: '/404.html', title: 'Page not found', description: 'There is no page at this address.', body: notFoundBody(), noindex: true });
 
   // 6. What gets copied (sources checked before anything is written).
@@ -591,6 +603,7 @@ async function buildLocked({ rootAbs, outAbs, config, now = Date.now(), warn, be
       copies.push([join(rootAbs, 'days', name), `days/${name}`]);
     }
   }
+  copies.push(...(streaks?.copies ?? []));
   const assets = join(SITE, 'assets');
   for (const sub of ['fonts', 'img', 'js']) {
     for (const f of await filesIn(join(assets, sub))) copies.push([join(assets, sub, f), `assets/${sub}/${f}`]);
@@ -604,8 +617,9 @@ async function buildLocked({ rootAbs, outAbs, config, now = Date.now(), warn, be
   // meta tag already written into its own html is the one source of truth here, so a page can
   // never drift out of sync with its sitemap listing).
   const sitemapUrls = [...pages].filter(([, html]) => !NOINDEX_META.test(html)).map(([path]) => config.origin + path);
+  const streakUrls = new Set((streaks?.indexed ?? []).map((p) => config.origin + p)); // the only pages with a lastmod
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`
-    + sitemapUrls.map((u) => `  <url><loc>${escHtml(u)}</loc></url>`).join('\n') + '\n</urlset>\n';
+    + sitemapUrls.map((u) => `  <url><loc>${escHtml(u)}</loc>${streakUrls.has(u) ? `<lastmod>${streaks.lastmod}</lastmod>` : ''}</url>`).join('\n') + '\n</urlset>\n';
   // AI policy OD-SEO-1 "B+" (operator 2026-11-10): answer engines may read and cite us live; training-only
   // crawlers may not, because a trained model repeats a dated figure without its period. Google-Extended
   // stays allowed so the Gemini app can ground on us (the operator accepted Gemini training for that).
@@ -623,6 +637,7 @@ async function buildLocked({ rootAbs, outAbs, config, now = Date.now(), warn, be
     + `- [Features](${config.origin}/features/): what the platform does\n`
     + `- [Terms](${config.origin}/terms/): terms of use, including responsible play\n\n`
     + (blog ? blog.llms : '')
+    + (streaks ? streaks.llms : '')
     + `## Quoting our figures\n\n`
     + `An accuracy figure from BetGaffer is only true with its sample size and period. Quote both and link Our Record.\n`;
 
@@ -645,7 +660,8 @@ async function buildLocked({ rootAbs, outAbs, config, now = Date.now(), warn, be
     await write('sitemap.xml', sitemap);
     await write('robots.txt', robots);
     await write('llms.txt', llms);
-    await write('_headers', HEADERS);
+    await write('_headers', streaks ? HEADERS.replace(JSON_LD_CSP_HASH, `${JSON_LD_CSP_HASH} ${GATED_LD_CSP_HASH}`) : HEADERS);
+    if (streaks?.redirects) await write('_redirects', streaks.redirects);
     await write(MARKER, MARKER_TEXT);
     for (const [from, rel] of copies) {
       const p = join(tmp, rel);

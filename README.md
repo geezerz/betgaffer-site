@@ -28,7 +28,8 @@ cover, with at most one recommended pick per fixture. It is not a bookmaker and 
 | `days/YYYY-MM-DD.min.json` | Summary of a day older than 90 days; the full file stays in git history |
 | `index.json` | The list of published days (newest first) and the record figures |
 | `site/` | The static site build, the verifier and the page renderers |
-| `functions/` | The waitlist endpoint (a Cloudflare Pages Function) |
+| `functions/` | The waitlist endpoint and the streaks gate (Cloudflare Pages Functions) |
+| `streaks/` | `board.json` (the public part of the streak boards), `crests/`, and `gated.json` (the rest, AES-GCM ciphertext); written by the publisher, optional |
 | `tests/` | The site's tests, with sample data under `tests/fixtures/` |
 | `docs/DEPLOY.md` | How the site is deployed and operated |
 
