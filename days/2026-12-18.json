@@ -3,12 +3,12 @@
     "lagos_day": "2026-12-18",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-17T21:10:03Z",
-    "grades_as_of": "2026-12-19T05:10:02Z",
+    "grades_as_of": "2026-12-19T07:10:02Z",
     "prev_hash": "sha256:754075391981f816ebfe525041d30e805849365625b8339d745cf27d3cfdf428",
-    "picks_hash": "sha256:8478d13da3884a7c175f239b4579aae087fc37bb04090beb92ffe69794a9f9cf",
+    "picks_hash": "sha256:3a97091e332272eca3f47d6f50b7a3b3a41c26fdce695ceea8d3f8d42bcaefd2",
     "counts": {
         "fixtures": 203,
-        "priced": 188,
+        "priced": 187,
         "recommended": 172,
         "markets_per_fixture": 100
     },
@@ -2022,9 +2022,11 @@
             },
             "frozen_at": "2026-12-17T21:10:03Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
@@ -2920,6 +2922,31 @@
                 "pen_home": null,
                 "pen_away": null
             }
+        },
+        {
+            "fx": 1826744,
+            "api_fx": 1658918,
+            "ko": "2026-12-18T16:00:00Z",
+            "comp": "Friendlies Clubs (World)",
+            "home": "Club Queretaro",
+            "away": "Puebla",
+            "home_id": 2983,
+            "away_id": 2871,
+            "status": "NS",
+            "pick": {
+                "market": "over_1_5",
+                "label": "Over 1.5 Goals",
+                "pct": 81,
+                "price": 1.18,
+                "price_est": true,
+                "why": "Attacking output vs both defenses"
+            },
+            "frozen_at": "2026-12-17T21:10:03Z",
+            "pre_ko": true,
+            "withdrawn": false,
+            "state": "pick",
+            "grade": "pending",
+            "score": null
         },
         {
             "fx": 1828707,
@@ -6152,31 +6179,6 @@
                 "pen_home": null,
                 "pen_away": null
             }
-        },
-        {
-            "fx": 1826744,
-            "api_fx": 1658918,
-            "ko": "2026-12-18T21:00:00Z",
-            "comp": "Friendlies Clubs (World)",
-            "home": "Club Queretaro",
-            "away": "Puebla",
-            "home_id": 2983,
-            "away_id": 2871,
-            "status": "NS",
-            "pick": {
-                "market": "over_1_5",
-                "label": "Over 1.5 Goals",
-                "pct": 81,
-                "price": 1.18,
-                "price_est": true,
-                "why": "Attacking output vs both defenses"
-            },
-            "frozen_at": "2026-12-17T21:10:03Z",
-            "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
-            "score": null
         }
     ]
 }
