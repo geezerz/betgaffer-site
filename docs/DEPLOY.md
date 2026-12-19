@@ -117,6 +117,13 @@ refuses `show_prices: true` while `tiers` is empty.
 node -e "console.log(require('crypto').randomBytes(36).toString('base64url'))"
 ```
 
+  - [ ] `STREAKS_KEY` = base64 of 32 random bytes, type **Secret** (opens `streaks/gated.json` for `/api/gate`; the
+        publisher encrypts with the same key). Generate one:
+
+```sh
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+```
+
 - [ ] Bindings and variables apply to **new** deployments only: Deployments → latest production →
       **⋯** → **Retry deployment** (or push a commit).
 

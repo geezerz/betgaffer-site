@@ -3,7 +3,7 @@
 // Nothing here spawns a process: the tests import build() and call it.
 
 import { mkdtemp, mkdir, readFile, writeFile, readdir, rm, cp } from 'node:fs/promises';
-import { createHash } from 'node:crypto';
+import { createHash, webcrypto } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -260,4 +260,12 @@ export async function bigArtifact(root) {
   }
   await writeJson(join(root, 'index.json'), index);
   return home;
+}
+
+/** streaks/gated.json as the publisher writes it: AES-256-GCM of the JSON, a 12-byte iv, the tag appended to ct. */
+export async function encryptGated(keyBytes, obj) {
+  const iv = webcrypto.getRandomValues(new Uint8Array(12));
+  const key = await webcrypto.subtle.importKey('raw', keyBytes, 'AES-GCM', false, ['encrypt']);
+  const ct = await webcrypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(obj)));
+  return { v: 1, iv: Buffer.from(iv).toString('base64'), ct: Buffer.from(ct).toString('base64') };
 }

@@ -224,7 +224,7 @@ function allowedBy(el, pct, kinds = null) {
 
 function figureOf(el, pct) {
   const fig = el.attrs['data-figure'];
-  if (fig === 'pick-prob') return 'pick-prob';
+  if (fig === 'pick-prob' || fig === 'streak-prob') return fig;
   // The founding offer (Plan A Task 1b): the percentage itself, and every percentage in the
   // figure's visible text, is one of the programme's two numbers. One wrong value licenses none.
   if (fig === 'offer') {

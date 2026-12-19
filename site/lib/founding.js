@@ -115,6 +115,7 @@ export const PAGE_VARIANTS = Object.freeze({
   '/terms/': 7, // Founding benefits that stay with you
   '/refunds/': 5, // Help when you need it, first
   '/404.html': 6, // Only 500 founding places
+  '/streaks/': 3, // Your plan's Credits, 25% more (only when streaks/board.json exists; its sub-pages use the path hash)
 });
 
 /** The variant a page's static HTML carries: its PAGE_VARIANTS entry, else a stable hash of its site path. */
