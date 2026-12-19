@@ -59,7 +59,8 @@ const PLAN_BANNED = ['sure bet', 'sure game', 'banker', 'guaranteed', 'fixed mat
   'win rate', 'profitable', 'ROI', 'profit', 'yield', 'staking', 'bankroll', 'tipster', 'punter', 'gambler',
   INTERNAL, 'token', 'we win', 'we won', 'odds target', '20 odds', '50 odds',
   // Task 5 review M7
-  'cashout', "we'll win", 'we will win', 'we have won', 'Green Month Guarantee', 'sportsbook', 'betting site'];
+  'cashout', "we'll win", 'we will win', 'we have won', 'Green Month Guarantee', 'sportsbook', 'betting site',
+  'misses included', 'losses included', "past results don't promise", 'nothing is certain'];
 
 test('claims: BANNED is exactly the plan list (+ review M7) and ALLOW is exactly Gamblers Anonymous', () => {
   assert.deepEqual([...BANNED].sort(), [...PLAN_BANNED].sort());
@@ -720,7 +721,7 @@ describe('features (teaser copy spec 2026-11-12, section A)', () => {
     ['Ask Gaffer', 'A ticket can look strong and still hide a weak leg.',
       'Gaffer is our AI football assistant. Bring your ticket, and Gaffer finds the weak legs. Gaffer answers use Credits on every plan.', 'At launch'],
     ['Our Record', 'Anyone can claim a big number.',
-      'Every recommended pick is graded in public after full time, misses included, month by month.', 'At launch'],
+      'Every recommended pick is graded in public after full time, month by month.', 'At launch'],
     ['Credits', "Some features you'll only want now and then.",
       'Monthly Credits on plans that include them, and top-ups on any plan.', 'At launch'],
     ['Breaks and limits', 'Betting should stay fun, and sometimes that means a break.',

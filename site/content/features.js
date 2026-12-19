@@ -22,7 +22,7 @@ export const META = Object.freeze({
   title: 'Features',
   fullTitle: 'Features | BetGaffer',
   description: 'What BetGaffer will do at launch: our probabilities for the markets your plan covers, a recommended '
-    + 'pick where we have one, graded in public, misses included.',
+    + 'pick where we have one, graded in public.',
 });
 
 export const H1 = 'What BetGaffer will do';
@@ -67,7 +67,7 @@ export const ROWS = [
   ['Ask Gaffer', 'A ticket can look strong and still hide a weak leg.',
     'Gaffer is our AI football assistant. Bring your ticket, and Gaffer finds the weak legs. Gaffer answers use Credits on every plan.'],
   ['Our Record', 'Anyone can claim a big number.',
-    'Every recommended pick is graded in public after full time, misses included, month by month.'],
+    'Every recommended pick is graded in public after full time, month by month.'],
   ['Credits', "Some features you'll only want now and then.",
     'Monthly Credits on plans that include them, and top-ups on any plan.'],
   ['Breaks and limits', 'Betting should stay fun, and sometimes that means a break.',

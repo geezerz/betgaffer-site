@@ -616,7 +616,7 @@ async function buildLocked({ rootAbs, outAbs, config, now = Date.now(), warn, be
     + `Disallow: /\n\nSitemap: ${config.origin}/sitemap.xml\n${blog ? `Sitemap: ${config.origin}/sitemap-blog.xml\n` : ''}`;
   // llms.txt (SEO spec §5): a charter-checked description for agents that read it. NO figures: a number
   // here would go stale and travel without its period.
-  const llms = `# BetGaffer\n\n> BetGaffer publishes football predictions as model probabilities and grades every recommended pick in public, misses included. It is not a bookmaker and takes no bets.\n\n`
+  const llms = `# BetGaffer\n\n> BetGaffer publishes football predictions as model probabilities and grades every recommended pick in public. It is not a bookmaker and takes no bets.\n\n`
     + `## Pages\n\n`
     + `- [Home](${config.origin}/): what BetGaffer is\n`
     + `- [Our Record](${config.origin}/our-record/): every graded recommended pick, by day and by month, with its sample size and period\n`
@@ -624,7 +624,7 @@ async function buildLocked({ rootAbs, outAbs, config, now = Date.now(), warn, be
     + `- [Terms](${config.origin}/terms/): terms of use, including responsible play\n\n`
     + (blog ? blog.llms : '')
     + `## Quoting our figures\n\n`
-    + `An accuracy figure from BetGaffer is only true with its sample size and period. Quote both and link Our Record. Past results don't promise future ones.\n`;
+    + `An accuracy figure from BetGaffer is only true with its sample size and period. Quote both and link Our Record.\n`;
 
   // 7–8. Write <out>.tmp, then swap.
   await rmrf(tmp);

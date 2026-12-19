@@ -22,6 +22,8 @@ export const BANNED = Object.freeze([
   // is one word, so it needs its own entry. No negation ("not a betting site", "not a sportsbook")
   // is allowed: no page uses one, so the negated form is reported too.
   'cashout', "we'll win", 'we will win', 'we have won', 'Green Month Guarantee', 'sportsbook', 'betting site',
+  // D565 (operator, 19 Dec): no discouraging lines outside the Terms; "no guarantee" stays legal there, so it is not listed
+  'misses included', 'losses included', "past results don't promise", 'nothing is certain',
 ]);
 
 /**
