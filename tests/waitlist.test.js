@@ -608,22 +608,24 @@ test('KV failures (the record read, the record write, the daily write limit) →
 
 // ─── rate limit (Cache-API backstop) ────────────────────────────────────────────────────────────
 
-test('RATE LIMIT: the 21st attempt from one IP within the hour → 429; nothing IP-derived reaches KV', async () => {
+const JOIN_LIMIT = 60; // D561 raise_60: carrier NAT puts many phones behind one IP
+
+test('RATE LIMIT: the attempt after JOIN_LIMIT from one IP within the hour → 429; nothing IP-derived reaches KV', async () => {
   const cache = installCache();
   const d1 = new FakeD1();
-  for (let i = 1; i <= 20; i += 1) {
+  for (let i = 1; i <= JOIN_LIMIT; i += 1) {
     const res = await post(env(d1), { fields: { email: `user${i}@example.com` } });
     assert.equal(res.status, 200, `attempt ${i}`);
   }
-  await assertJson(await post(env(d1), { fields: { email: 'user21@example.com' } }), 429, MSG.slow);
-  assert.ok(!d1.has('user21@example.com'), 'the limited attempt stored nothing');
+  await assertJson(await post(env(d1), { fields: { email: 'over@example.com' } }), 429, MSG.slow);
+  assert.ok(!d1.has('over@example.com'), 'the limited attempt stored nothing');
   const nojs = await post(env(d1), { js: false, fields: { email: 'user22@example.com' } });
   assert.equal(nojs.status, 303);
   assert.equal(nojs.headers.get('Location'), '/waitlist/slow-down/');
 
   await assertJson(await post(env(d1), { ip: '198.51.100.9', fields: { email: 'other@example.com' } }), 200, SUCCESS.message);
 
-  assert.equal(d1.count(), 21);
+  assert.equal(d1.count(), JOIN_LIMIT + 1);
   for (const r of d1.all()) assert.ok(!JSON.stringify(r).includes(IP), `IP found in row ${r.id}`);
   assert.ok(cache.entries.size >= 1);
   for (const [k, e] of cache.entries) {
@@ -636,8 +638,8 @@ test('RATE LIMIT (I2): IPv6 addresses share a bucket per /56, whatever the notat
   const cache = installCache();
   const d1 = new FakeD1();
   // rotate both the interface ID and the subnet byte (low byte of group 3) inside 2001:db8:1:200::/56
-  for (let i = 1; i <= 20; i += 1) {
-    const ip = `2001:db8:1:2${(i * 12).toString(16).padStart(2, '0')}::${i.toString(16)}`;
+  for (let i = 1; i <= JOIN_LIMIT; i += 1) {
+    const ip = `2001:db8:1:2${(i * 4).toString(16).padStart(2, '0')}::${i.toString(16)}`;
     assert.equal((await post(env(d1), { ip, fields: { email: `v6-${i}@example.com` } })).status, 200, ip);
   }
   assert.equal(cache.rateBuckets().length, 1, 'one bucket for the whole /56');
@@ -659,7 +661,7 @@ test('RATE LIMIT: the window closes after an hour', async () => {
   mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-10-07T10:00:00Z') });
   installCache();
   const d1 = new FakeD1();
-  for (let i = 0; i < 20; i += 1) await post(env(d1), { fields: { email: `w${i}@example.com` } });
+  for (let i = 0; i < JOIN_LIMIT; i += 1) await post(env(d1), { fields: { email: `w${i}@example.com` } });
   assert.equal((await post(env(d1), { fields: { email: 'late@example.com' } })).status, 429);
   mock.timers.tick(59 * 60 * 1000);
   assert.equal((await post(env(d1), { fields: { email: 'late@example.com' } })).status, 429);
@@ -670,21 +672,21 @@ test('RATE LIMIT: the window closes after an hour', async () => {
 test('RATE LIMIT: invalid attempts count too (a flood of junk is throttled)', async () => {
   installCache();
   const d1 = new FakeD1();
-  for (let i = 0; i < 20; i += 1) assert.equal((await post(env(d1), { fields: { email: 'nope' } })).status, 400);
+  for (let i = 0; i < JOIN_LIMIT; i += 1) assert.equal((await post(env(d1), { fields: { email: 'nope' } })).status, 400);
   assert.equal((await post(env(d1))).status, 429);
 });
 
 test('without caches.default (or with a failing cache) the backstop is skipped, not fatal', async () => {
   const d1 = new FakeD1();
-  for (let i = 0; i < 25; i += 1) {
+  for (let i = 0; i < JOIN_LIMIT + 5; i += 1) {
     assert.equal((await post(env(d1), { fields: { email: `n${i}@example.com` } })).status, 200);
   }
   const cache = installCache();
   cache.fail = true;
-  for (let i = 0; i < 25; i += 1) {
+  for (let i = 0; i < JOIN_LIMIT + 5; i += 1) {
     assert.equal((await post(env(d1), { fields: { email: `f${i}@example.com` } })).status, 200);
   }
-  assert.equal(d1.count(), 50);
+  assert.equal(d1.count(), 2 * (JOIN_LIMIT + 5));
 });
 
 test('cache writes go through waitUntil when it exists, and are awaited inline when it does not', async () => {

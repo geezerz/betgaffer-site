@@ -34,7 +34,7 @@ import {
 
 const CAP = 500;                  // = site/config.js waitlist_places = founding.js WAITLIST_PLACES (asserted by tests/waitlist.test.js)
 const MAX_BODY = 2048;
-const RATE_LIMIT = 20;            // attempts per bucket per window (loose: carrier NAT puts many behind one IP)
+const RATE_LIMIT = 60;            // attempts per bucket per window (D561: carrier NAT puts many phones behind one IP)
 const PLACES_RATE_LIMIT = 300;    // places reads per bucket per hour: a page view is one GET, and the answer is cached
 const PLACES_CACHE_S = 600;
 const DOWN_S = 60;                // flag lifetime after a write error that is not the daily limit

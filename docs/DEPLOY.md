@@ -166,7 +166,7 @@ readable without JavaScript.
   - action: **Block**, for **1 minute** where your plan allows it (the Free plan's only period and
     timeout are 10 seconds).
 
-  This is the primary limit. The Function's own limit (20 attempts per hour per IP, kept in
+  This is the primary limit. The Function's own limit (60 attempts per hour per IP, D561, kept in
   Cloudflare's cache; also 300 places reads, 120 `/join/` opens and 120 `/join/<code>/count` reads an hour) is only a per-data-centre backstop. Without
   `WAITLIST_SECRET` the `/join/` route answers 503.
 - [ ] **Under Attack Mode: OFF** (zone Overview → Quick Actions; off by default). The old Security
