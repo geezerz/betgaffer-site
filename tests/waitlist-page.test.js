@@ -607,3 +607,8 @@ describe('/waitlist/ and the founding card in the built site', () => {
     assert.deepEqual(props.match(/#[0-9a-f]{3,8}\b/gi) ?? [], [], 'colours come from base.css tokens');
   });
 });
+
+test('waitlist.css: a hidden form stays hidden after a join ([hidden] beats .bg-wl display:flex)', () => {
+  const css = readFileSync(join(REPO_ROOT, 'site/assets/css/waitlist.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.match(css, /\.bg-wl\[hidden\]\s*\{\s*display\s*:\s*none/);
+});

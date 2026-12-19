@@ -10,6 +10,7 @@
   background:var(--surface); border:1px solid var(--line); border-radius:var(--r-2);
 }
 @media (min-width:640px){ .bg-wl{ padding:22px 24px; } }
+.bg-wl[hidden]{ display:none; }
 
 /* "500 waitlist places" → "n of 500 waitlist places left" (JS). Never a date. */
 .bg-wl__places{
