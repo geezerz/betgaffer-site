@@ -3,13 +3,13 @@
     "lagos_day": "2026-12-20",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-19T21:10:02Z",
-    "grades_as_of": "2026-12-19T21:10:02Z",
+    "grades_as_of": "2026-12-19T23:10:03Z",
     "prev_hash": "sha256:218cb59ed8dd3e04692b1551dcdeb3478846ce5896cbc1d8328dd9647324f47d",
-    "picks_hash": "sha256:f91b57d1774b90150a97ff9949b23da35e86409ac929620f9c2820b7c10b3bf1",
+    "picks_hash": "sha256:fe8a9a2d8c60581883a4f294d873691fcc0667c0fa53bff4058e31c13dc60463",
     "counts": {
         "fixtures": 585,
         "priced": 576,
-        "recommended": 478,
+        "recommended": 480,
         "markets_per_fixture": 100
     },
     "accuracy": {
@@ -39,7 +39,7 @@
             "away": "America de Cali",
             "home_id": 256,
             "away_id": 262,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "under_3_5",
                 "label": "Under 3.5 Goals",
@@ -5561,12 +5561,19 @@
             "home_id": 8357,
             "away_id": 4386,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "away_over_0_5",
+                "label": "Away Over 0.5 Goals",
+                "pct": 85,
+                "price": 1.2,
+                "price_est": false,
+                "why": "Attacking output vs both defenses"
+            },
+            "frozen_at": "2026-12-19T23:10:03Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
@@ -10856,12 +10863,19 @@
             "home_id": 738,
             "away_id": 540,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "over_1_5",
+                "label": "Over 1.5 Goals",
+                "pct": 85,
+                "price": 1.17,
+                "price_est": false,
+                "why": "Attacking output vs both defenses"
+            },
+            "frozen_at": "2026-12-19T23:10:03Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
