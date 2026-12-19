@@ -399,7 +399,7 @@ describe('the built blog (committed content, real data)', () => {
       // The article's own words (the site footer carries Legal's cleared "listed after kickoff" line on every page).
       const body = readFileSync(join(REAL_BLOG, 'how-to-check-us.html'), 'utf8');
       for (const word of ['12 October', 'after kickoff', 'tipster']) assert.ok(!body.includes(word), `the post body does not say "${word}"`);
-      assert.ok(check.includes('BetGaffer opens at launch. This is how its picks work.'));
+      assert.ok(check.includes('This is how BetGaffer&#39;s picks work.'));
       assert.ok(check.includes('Each pick is set to freeze no later than 30 minutes before kick-off.'));
       assert.ok(!check.includes('{{') && !body.includes('{{data_file}}'), 'no raw tokens, no data-file link in the body');
       assert.ok(check.includes('<meta name="description" content="At launch, picks are set to freeze before kick-off and don&#39;t change after that. Here&#39;s how to check us yourself.">'), 'the meta description is the cleared dek');
