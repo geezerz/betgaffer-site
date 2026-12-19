@@ -286,6 +286,12 @@ more than 24 months after joining.
 - Free KV allows 1,000 writes and 1,000 list operations a day. Past the write cap the waitlist
   answers "temporarily unavailable" until 00:00 UTC. The Workers Paid plan removes both caps.
 
+**Cutover: streaks (D558).** When betgaffer.com becomes the app, the app serves the same public `/streaks/`,
+`/streaks/<market>/` and `/streaks/<series>/<day>/` pages at the same paths, so posted links keep working. They are a named
+exception to guests-zero-data, limited to the public tier (team, market, Last 10, run, our chance; no prices, edge,
+picks or Why). The locked rows move from `/api/gate` to the app's own gate (free sign-up). This site's `/streaks/*`
+pages and `/api/gate` retire with it.
+
 ## 13. Operator decisions
 
 Operator decisions are tracked privately.
