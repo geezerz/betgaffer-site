@@ -105,14 +105,22 @@ refuses `show_prices: true` while `tiers` is empty.
 ## 5. Waitlist storage and settings
 
 - [ ] Storage & databases → **D1** → **Create database** `betgaffer-waitlist`, then create the one table:
-      `wrangler d1 execute betgaffer-waitlist --remote --file d1/0001_joins.sql`.
+      open it → **Console** → paste `d1/0001_joins.sql` → **Execute** (or
+      `wrangler d1 execute betgaffer-waitlist --remote --file d1/0001_joins.sql`).
 - [ ] Pages project → Settings → **Bindings** → **Production** → D1 database: variable name `DB`,
       database `betgaffer-waitlist`. Do not bind it in Preview.
 - [ ] One-off import of the existing KV records (sign-up order becomes ids 1..n): export the `e:` values
       to `kv-export.json` (`[{"email","ts"}, ...]`), then
       `WAITLIST_SECRET=<the secret> node tools/kv-to-d1.mjs kv-export.json > import.sql` and
-      `wrangler d1 execute betgaffer-waitlist --remote --file import.sql`. Delete both files afterwards (they hold
-      addresses); leave the KV namespace read-only until the D1 count matches, then remove it.
+      paste `import.sql` into the D1 **Console** (or `wrangler d1 execute betgaffer-waitlist --remote --file import.sql`).
+      The import uses ids 1..n, so it runs BEFORE this branch deploys: a join written to D1 first would take id 1
+      and the import's `INSERT OR IGNORE` would drop the record it collides with. Deploy straight after; then
+      compare the KV key count with the export (shortcut: a join landing in KV between the export and the deploy
+      is added by hand without an id, so it ranks after anyone who joined on D1 first; fine at today's volume).
+      `WAITLIST_SECRET` cannot be read back from Cloudflare: when the import is signed with a new secret, set the
+      same value here before deploying (no personal link exists before this branch, so nothing breaks).
+      Delete both files afterwards (they hold addresses); leave the KV namespace read-only until the D1 count
+      matches, then remove it.
 - [ ] Settings → **Variables and Secrets** → **Production** → **Add**:
   - [ ] `WAITLIST_HOST` = `betgaffer.com` (plain text). Any other host, including
         `<project>.pages.dev`, gets 503 from the waitlist — those hosts bypass the WAF rule.
