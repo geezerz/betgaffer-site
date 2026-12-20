@@ -3,13 +3,13 @@
     "lagos_day": "2026-12-20",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-19T21:10:02Z",
-    "grades_as_of": "2026-12-19T23:10:03Z",
+    "grades_as_of": "2026-12-20T01:10:02Z",
     "prev_hash": "sha256:218cb59ed8dd3e04692b1551dcdeb3478846ce5896cbc1d8328dd9647324f47d",
-    "picks_hash": "sha256:fe8a9a2d8c60581883a4f294d873691fcc0667c0fa53bff4058e31c13dc60463",
+    "picks_hash": "sha256:98d650b9e657e036b234b2133111afadc44c5c16b7bc6dd203bf52e9638f8733",
     "counts": {
         "fixtures": 585,
         "priced": 576,
-        "recommended": 480,
+        "recommended": 481,
         "markets_per_fixture": 100
     },
     "accuracy": {
@@ -39,7 +39,7 @@
             "away": "America de Cali",
             "home_id": 256,
             "away_id": 262,
-            "status": "1H",
+            "status": "P",
             "pick": {
                 "market": "under_3_5",
                 "label": "Under 3.5 Goals",
@@ -64,7 +64,7 @@
             "away": "CD Marathon",
             "home_id": 3678,
             "away_id": 605235,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "over_0_5_2h",
                 "label": "Over 0.5 Goals (2H)",
@@ -89,7 +89,7 @@
             "away": "Real Estelí",
             "home_id": 605234,
             "away_id": 605213,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -4045,12 +4045,19 @@
             "home_id": 5270,
             "away_id": 6794,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "over_1_5",
+                "label": "Over 1.5 Goals",
+                "pct": 80,
+                "price": 1.32,
+                "price_est": false,
+                "why": "Attacking output vs both defenses"
+            },
+            "frozen_at": "2026-12-20T01:10:02Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
