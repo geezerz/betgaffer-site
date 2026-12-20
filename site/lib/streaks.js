@@ -102,7 +102,7 @@ const readDir = async (dir) => {
 
 /**
  * Read <root>/streaks. null when there is no board.json (no streak pages at all). Otherwise
- * { board, crests: Set of "<id>.<hash>", copies: [[from, rel-in-dist]] }.
+ * { board, crests: Set of "<id>.<hash>", copies: [[from, rel-in-dist]], gated: whether gated.json ships }.
  */
 export async function readStreaks(root) {
   const dir = join(root, 'streaks');
@@ -117,7 +117,7 @@ export async function readStreaks(root) {
     validateGated(await readFile(join(dir, 'gated.json'), 'utf8'));
     copies.push([join(dir, 'gated.json'), 'streaks/gated.json']);
   } catch (e) { if (e.code !== 'ENOENT') throw e; }
-  return { board, crests: new Set(files.map((f) => CREST_FILE_RE.exec(f)[1])), copies };
+  return { board, crests: new Set(files.map((f) => CREST_FILE_RE.exec(f)[1])), copies, gated: copies.some(([, to]) => to === 'streaks/gated.json') };
 }
 
 // ------------------------------------------------------------------ rendering
@@ -148,13 +148,19 @@ ${waitlistForm({ idPrefix: formPrefix, places: false })}
 </section>`;
 }
 
-function lockHtml(id, headline) {
-  return `<section class="sk-lock sk-gated" data-lock aria-labelledby="lk-${id}">
-<p class="sk-lock__n">${LOCK_ICON}${escHtml(headline)}</p>
-<h2 id="lk-${id}">Join the founders list to see the full board</h2>
+function lockHtml(id, headline, gated) {
+  // Without gated.json no join opens the board (DROP 1: the unlock ships with the D1 waitlist), so the card promises nothing it can't do.
+  const open = gated
+    ? `<h2 id="lk-${id}">Join the founders list to see the full board</h2>
 <p data-figure="offer">The board opens straight away on this device. Founding members also get ${OFFER}.</p>
 ${waitlistForm({ idPrefix: 'sk', places: false })}
-<p class="sk-lock__alt">Already on the list? Enter the same email and the board opens.</p>
+<p class="sk-lock__alt">Already on the list? Enter the same email and the board opens.</p>`
+    : `<h2 id="lk-${id}">Join the founders list</h2>
+<p data-figure="offer">Founding members get ${OFFER}.</p>
+${waitlistForm({ idPrefix: 'sk', places: false })}`;
+  return `<section class="sk-lock sk-gated" data-lock aria-labelledby="lk-${id}">
+<p class="sk-lock__n">${LOCK_ICON}${escHtml(headline)}</p>
+${open}
 </section>`;
 }
 
@@ -171,11 +177,11 @@ const explainer = (label) => `<section class="sk-about" aria-labelledby="about-h
 
 /**
  * Everything the build needs from the streaks data.
- * @param {{board: object, crests: Set<string>, copies: Array}} s  readStreaks() result
+ * @param {{board: object, crests: Set<string>, copies: Array, gated?: boolean}} s  readStreaks() result
  * @param {{waitlist: string, streaks: string}} scripts  the two script paths (build.mjs's SCRIPT)
  * @returns {{pages: object[], indexed: string[], lastmod: string, llms: string, redirects: string, copies: Array}}
  */
-export function renderStreaks({ board: b, crests, copies }, { origin, scripts }) {
+export function renderStreaks({ board: b, crests, copies, gated = false }, { origin, scripts }) {
   const genMs = Date.parse(b.generated_at);
   const genDate = lagosParts(b.generated_at).date;
   const u = lagosParts(b.saved_at);
@@ -210,7 +216,7 @@ export function renderStreaks({ board: b, crests, copies }, { origin, scripts })
     const n = s.total - s.rows.length;
     const lede = SERIES[s.series].lede(dayName(s.date));
     const tail = n > 0
-      ? lockHtml(id.replace('/', '-'), `${plural(n, 'more team', 'more teams')} on ${dayName(s.date)}'s ${SERIES[s.series].label}`)
+      ? lockHtml(id.replace('/', '-'), `${plural(n, 'more team', 'more teams')} on ${dayName(s.date)}'s ${SERIES[s.series].label}`, gated)
       : s.rows.length > 0 ? ctaHtml(id.replace('/', '-')) : `<p class="sk-empty">Today's board goes up this morning.</p>\n${ctaHtml(id.replace('/', '-'))}`;
     pages.push({
       path: `/streaks/${id}/`,
@@ -246,7 +252,7 @@ ${AGE}`,
     const n = m.total - m.rows.length;
     const path = `/streaks/${m.slug}/`;
     const tail = n > 0
-      ? lockHtml(m.slug, `${plural(n, 'more team', 'more teams')} on today's ${m.label} board`)
+      ? lockHtml(m.slug, `${plural(n, 'more team', 'more teams')} on today's ${m.label} board`, gated)
       : m.rows.length > 0 ? ctaHtml(m.slug) : `<p class="sk-empty">Today's board goes up this morning.</p>\n${ctaHtml(m.slug)}`;
     indexed.push(path);
     pages.push({

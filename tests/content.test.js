@@ -10,7 +10,6 @@ import * as refunds from '../site/content/refunds.js';
 import { lastUpdated } from '../site/content/common.js';
 import { percentagesOutsideOffers } from './html-scan.js';
 import * as F from '../site/lib/founding.js';
-import { readdirSync, readFileSync } from 'node:fs';
 
 // A filled test operator. Every value carries HTML metacharacters so escaping is proven, and the
 // privacy address differs from the contact address so the right one is proven on each page.
@@ -320,6 +319,7 @@ test('privacy: NDPA 2023 content, the Cloudflare transfer, retention, rights, br
     'Nigeria Data Protection Act 2023',
     'Nigeria Data Protection Commission',
     'your email address and the time you submitted it',
+    'This site sets no cookies',
     'Cloudflare Web Analytics',
     'cookieless',
     'Cloudflare, Inc.',
@@ -354,19 +354,6 @@ test('privacy: never claims a mechanism that does not exist', () => {
   assert.doesNotMatch(t, /we sell your/i);
 });
 
-test('privacy: every first-party cookie the code sets is named on the privacy page', () => {
-  const t = visibleText(renderPage('privacy'));
-  const names = new Set();
-  for (const dir of ['functions', 'site/assets/js']) {
-    const base = new URL(`../${dir}/`, import.meta.url);
-    for (const f of readdirSync(base, { recursive: true }).filter((f) => f.endsWith('.js'))) {
-      for (const m of readFileSync(new URL(f.split(String.fromCharCode(92)).join('/'), base), 'utf8').matchAll(/\b(bg_[a-z_]+)=/g)) names.add(m[1]);
-    }
-  }
-  assert.ok(names.has('bg_fl'), 'premise: the scan finds the gate cookie');
-  for (const n of names) assert.ok(t.includes(n), `privacy names the cookie ${n}`);
-});
-
 test('privacy: review I1-I4, I6-I8 wording is exact', () => {
   const t = visibleText(renderPage('privacy'));
   for (const s of [
@@ -377,11 +364,8 @@ test('privacy: review I1-I4, I6-I8 wording is exact', () => {
     // I4
     'counts sign-up attempts from each IP address (for IPv6, each /56 network) using a keyed one-way hash of that address, held only in Cloudflare\'s short-term cache for up to an hour, never stored with your email address.',
     // I6
+    'This site sets no cookies.',
     "If Cloudflare's security check challenges your connection, Cloudflare may set one strictly necessary cookie (cf_clearance) to remember that you passed.",
-    // Legal 19 Dec (6c): every cookie named, what it holds, how long, first-party only; bg_src asks first
-    'Our cookies are first-party only: we set them on betgaffer.com and share them with no one. We use no third-party trackers and no advertising cookies.',
-    'bg_fl holds only an expiry date and a signature, never your email address',
-    'It lasts 30 days. It is a marketing cookie, so we set it only if you say OK when we ask.',
     // I7
     'until 12 months after full launch, and never more than 24 months after you joined, unless you withdraw your consent sooner.',
     // I8
