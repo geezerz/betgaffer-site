@@ -3,7 +3,7 @@
     "lagos_day": "2026-12-20",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-19T21:10:02Z",
-    "grades_as_of": "2026-12-20T01:10:02Z",
+    "grades_as_of": "2026-12-20T03:10:03Z",
     "prev_hash": "sha256:218cb59ed8dd3e04692b1551dcdeb3478846ce5896cbc1d8328dd9647324f47d",
     "picks_hash": "sha256:98d650b9e657e036b234b2133111afadc44c5c16b7bc6dd203bf52e9638f8733",
     "counts": {
@@ -13,11 +13,11 @@
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 0,
+        "won": 2,
         "lost": 0,
         "pushes": 0,
-        "graded": 0,
-        "pct": null
+        "graded": 2,
+        "pct": 100.0
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -39,7 +39,7 @@
             "away": "America de Cali",
             "home_id": 256,
             "away_id": 262,
-            "status": "P",
+            "status": "PEN",
             "pick": {
                 "market": "under_3_5",
                 "label": "Under 3.5 Goals",
@@ -52,8 +52,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 1,
+                "away": 0,
+                "aet_home": 1,
+                "aet_away": 0,
+                "pen_home": 4,
+                "pen_away": 3
+            }
         },
         {
             "fx": 1829331,
@@ -64,7 +71,7 @@
             "away": "CD Marathon",
             "home_id": 3678,
             "away_id": 605235,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "over_0_5_2h",
                 "label": "Over 0.5 Goals (2H)",
@@ -77,8 +84,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 2,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1821157,
@@ -89,7 +103,7 @@
             "away": "Real Estelí",
             "home_id": 605234,
             "away_id": 605213,
-            "status": "1H",
+            "status": "ET",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -114,12 +128,12 @@
             "away": "Inter",
             "home_id": 6966,
             "away_id": 9295,
-            "status": "NS",
+            "status": "2H",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
-            "state": "coming",
+            "state": "none",
             "grade": null,
             "score": null
         },
@@ -132,7 +146,7 @@
             "away": "Brisbane Roar FC W",
             "home_id": 50016,
             "away_id": 50021,
-            "status": "NS",
+            "status": "HT",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -157,7 +171,7 @@
             "away": "LD Alajuelense",
             "home_id": 565946,
             "away_id": 5183,
-            "status": "NS",
+            "status": "TBD",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -170,7 +184,7 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
+            "grade": "void",
             "score": null
         },
         {
