@@ -3,7 +3,7 @@
     "lagos_day": "2026-12-18",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-17T21:10:03Z",
-    "grades_as_of": "2026-12-19T13:10:02Z",
+    "grades_as_of": "2026-12-20T09:10:02Z",
     "prev_hash": "sha256:754075391981f816ebfe525041d30e805849365625b8339d745cf27d3cfdf428",
     "picks_hash": "sha256:3120b15d5546e4fdf809c04508184562c79ed6924c8464ad14e5e3f710f92bac",
     "counts": {
@@ -13,11 +13,11 @@
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 129,
+        "won": 130,
         "lost": 26,
         "pushes": 5,
-        "graded": 155,
-        "pct": 83.23
+        "graded": 156,
+        "pct": 83.33
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -2934,7 +2934,7 @@
             "away": "Puebla",
             "home_id": 2983,
             "away_id": 2871,
-            "status": "NS",
+            "status": "FT",
             "pick": {
                 "market": "over_1_5",
                 "label": "Over 1.5 Goals",
@@ -2947,8 +2947,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 0,
+                "away": 3,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1828707,
