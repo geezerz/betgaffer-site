@@ -28,7 +28,7 @@ const run = (ws) => build({ root: ws.root, out: ws.out, config: testConfig(), no
 const read = (ws, rel) => readFile(join(ws.out, rel), 'utf8');
 
 /** A workspace with the fixture artifact and streaks/ (board, an encrypted gated.json, one crest); `mutate(board, dir)` edits first. */
-async function site(mutate = () => {}) {
+async function site(mutate = () => {}, { gated = true } = {}) {
   const ws = await workspace();
   await copyArtifact(ws.root);
   const dir = join(ws.root, 'streaks');
@@ -36,7 +36,7 @@ async function site(mutate = () => {}) {
   const board = structuredClone(BOARD);
   await mutate(board, dir);
   await writeJson(join(dir, 'board.json'), board);
-  await writeJson(join(dir, 'gated.json'), await encryptGated(KEY, PLAIN));
+  if (gated) await writeJson(join(dir, 'gated.json'), await encryptGated(KEY, PLAIN));
   await writeFile(join(dir, 'crests/559.b5373677.webp'), 'webp-bytes');
   await writeFile(join(dir, 'crests/notes.txt'), 'not a crest');
   return { ws, result: await run(ws) };
@@ -129,6 +129,18 @@ describe('build of the fixture board', () => {
     assert.match(bayern.t, /14 in a row/);
     assert.doesNotMatch(inter.t, /in a row/);
     assert.doesNotMatch(html, /Northgate Rovers|Westbury Town/);
+  });
+
+  test('no gated.json (DROP 1): the lock card counts the rest and offers the founders list, but never promises the board opens', async () => {
+    const { ws } = await site(() => {}, { gated: false });
+    for (const rel of gatedPages) {
+      const html = await read(ws, `${rel}index.html`);
+      assert.match(html, /class="sk-lock__n">.*\d+ more teams? on /, rel);
+      assert.match(html, /<h2 id="lk-[^"]+">Join the founders list<\/h2>/, rel);
+      assert.match(html, /<form class="bg-wl" method="post" action="\/api\/waitlist" data-waitlist>/, rel);
+      assert.doesNotMatch(html, /board opens|see the full board/, rel);
+    }
+    await assert.rejects(read(ws, 'streaks/gated.json'));
   });
 
   test('a market page: explainer, free rows, lock card with the founders form; the hub: free rows and links; empty and all-free variants', async () => {
