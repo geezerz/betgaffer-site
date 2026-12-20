@@ -3,13 +3,13 @@
     "lagos_day": "2026-12-21",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-20T21:10:01Z",
-    "grades_as_of": "2026-12-20T21:10:01Z",
+    "grades_as_of": "2026-12-20T23:10:07Z",
     "prev_hash": "sha256:a90ca5cf18d4ceae05f3a44b0cba05553c6c43c67d05eaa44e036df718a10dc5",
-    "picks_hash": "sha256:9d061c6ced94d4dde9be4ca26c68131740855b757f8e242754777293f145438c",
+    "picks_hash": "sha256:b992c12c73b58613e7bbe902526901cc10ccc9055a88daa57f9c59537830ea6e",
     "counts": {
         "fixtures": 80,
         "priced": 80,
-        "recommended": 71,
+        "recommended": 72,
         "markets_per_fixture": 100
     },
     "accuracy": {
@@ -39,12 +39,12 @@
             "away": "Portmore United",
             "home_id": 73701,
             "away_id": 73703,
-            "status": "NS",
+            "status": "1H",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
-            "state": "coming",
+            "state": "none",
             "grade": null,
             "score": null
         },
@@ -1023,12 +1023,19 @@
             "home_id": 1049343,
             "away_id": 1049346,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "over_1_5",
+                "label": "Over 1.5 Goals",
+                "pct": 82,
+                "price": 1.17,
+                "price_est": false,
+                "why": "Attacking output vs both defenses"
+            },
+            "frozen_at": "2026-12-20T23:10:07Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {

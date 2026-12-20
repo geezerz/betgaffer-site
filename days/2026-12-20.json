@@ -3,7 +3,7 @@
     "lagos_day": "2026-12-20",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-19T21:10:02Z",
-    "grades_as_of": "2026-12-20T22:15:03Z",
+    "grades_as_of": "2026-12-20T23:10:07Z",
     "prev_hash": "sha256:0e6035f930f83d3d9326fdf85e498ed6cb3b62366cae009ca62d067efa84c324",
     "picks_hash": "sha256:a90ca5cf18d4ceae05f3a44b0cba05553c6c43c67d05eaa44e036df718a10dc5",
     "counts": {
@@ -13,11 +13,11 @@
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 372,
-        "lost": 60,
+        "won": 373,
+        "lost": 61,
         "pushes": 16,
-        "graded": 432,
-        "pct": 86.11
+        "graded": 434,
+        "pct": 85.94
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -17609,7 +17609,7 @@
             "away": "Deportivo Camioneros",
             "home_id": 87,
             "away_id": 86,
-            "status": "P",
+            "status": "PEN",
             "pick": {
                 "market": "home_or_draw",
                 "label": "Home or Draw",
@@ -17622,8 +17622,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "lost",
+            "score": {
+                "home": 0,
+                "away": 1,
+                "aet_home": 0,
+                "aet_away": 1,
+                "pen_home": 4,
+                "pen_away": 2
+            }
         },
         {
             "fx": 1829326,
@@ -17755,7 +17762,7 @@
             "away": "Vitória SC",
             "home_id": 761,
             "away_id": 1048,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -17768,8 +17775,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 1,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1830054,
