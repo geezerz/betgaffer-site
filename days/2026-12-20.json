@@ -3,20 +3,20 @@
     "lagos_day": "2026-12-20",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-19T21:10:02Z",
-    "grades_as_of": "2026-12-20T03:10:03Z",
-    "prev_hash": "sha256:218cb59ed8dd3e04692b1551dcdeb3478846ce5896cbc1d8328dd9647324f47d",
-    "picks_hash": "sha256:98d650b9e657e036b234b2133111afadc44c5c16b7bc6dd203bf52e9638f8733",
+    "grades_as_of": "2026-12-20T05:10:03Z",
+    "prev_hash": "sha256:1cb9bcf1a4fc729162969f328025d0e641acea796f639a6afe244a02f4f82a14",
+    "picks_hash": "sha256:4484db8c2b7e62cf29b6d27c6277d6da19b5a36d845e35ba02454ad147ed1821",
     "counts": {
-        "fixtures": 585,
-        "priced": 576,
-        "recommended": 481,
+        "fixtures": 586,
+        "priced": 555,
+        "recommended": 488,
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 2,
+        "won": 3,
         "lost": 0,
-        "pushes": 0,
-        "graded": 2,
+        "pushes": 1,
+        "graded": 3,
         "pct": 100.0
     },
     "accuracy_rule": 2,
@@ -24,9 +24,9 @@
         "strategy": "edge_reliability",
         "fallback": "probability_range",
         "ledger_match_rate": 1.0,
-        "ledger_match_n": 321,
-        "ledger_match_matched": 320,
-        "ledger_match_served_n": 320,
+        "ledger_match_n": 322,
+        "ledger_match_matched": 321,
+        "ledger_match_served_n": 321,
         "ledger_match_unserved": 1
     },
     "fixtures": [
@@ -103,7 +103,7 @@
             "away": "Real Estelí",
             "home_id": 605234,
             "away_id": 605213,
-            "status": "ET",
+            "status": "PEN",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -116,8 +116,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "push",
+            "score": {
+                "home": 1,
+                "away": 2,
+                "aet_home": 1,
+                "aet_away": 2,
+                "pen_home": 3,
+                "pen_away": 4
+            }
         },
         {
             "fx": 1820572,
@@ -128,14 +135,21 @@
             "away": "Inter",
             "home_id": 6966,
             "away_id": 9295,
-            "status": "2H",
+            "status": "PEN",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
             "state": "none",
             "grade": null,
-            "score": null
+            "score": {
+                "home": 0,
+                "away": 0,
+                "aet_home": 0,
+                "aet_away": 0,
+                "pen_home": 1,
+                "pen_away": 3
+            }
         },
         {
             "fx": 1803070,
@@ -146,7 +160,7 @@
             "away": "Brisbane Roar FC W",
             "home_id": 50016,
             "away_id": 50021,
-            "status": "HT",
+            "status": "FT",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -159,8 +173,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 4,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1829475,
@@ -171,7 +192,7 @@
             "away": "LD Alajuelense",
             "home_id": 565946,
             "away_id": 5183,
-            "status": "TBD",
+            "status": "PST",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -607,7 +628,7 @@
             "away": "Yeni Malatyaspor",
             "home_id": 76893,
             "away_id": 6266,
-            "status": "NS",
+            "status": "AWD",
             "pick": {
                 "market": "home_or_draw",
                 "label": "Home or Draw",
@@ -620,7 +641,7 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
+            "grade": "void",
             "score": null
         },
         {
@@ -733,12 +754,19 @@
             "home_id": 76974,
             "away_id": 77067,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "over_0_5_2h",
+                "label": "Over 0.5 Goals (2H)",
+                "pct": 82,
+                "price": 1.1,
+                "price_est": false,
+                "why": "Attacking output vs both defenses"
+            },
+            "frozen_at": "2026-12-20T05:10:03Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
@@ -1329,7 +1357,7 @@
             "away": "Bergantiños",
             "home_id": 5369,
             "away_id": 5440,
-            "status": "NS",
+            "status": "PST",
             "pick": {
                 "market": "ah_home_plus_1_5",
                 "label": "AH Home +1.5",
@@ -1342,7 +1370,7 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
+            "grade": "void",
             "score": null
         },
         {
@@ -1591,12 +1619,19 @@
             "home_id": 5464,
             "away_id": 8720,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "ah_home_plus_1_5",
+                "label": "AH Home +1.5",
+                "pct": 86,
+                "price": 1.1,
+                "price_est": false,
+                "why": "Projected margin against the line"
+            },
+            "frozen_at": "2026-12-20T05:10:03Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
@@ -1702,12 +1737,19 @@
             "home_id": 5479,
             "away_id": 6872,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "home_or_draw",
+                "label": "Home or Draw",
+                "pct": 85,
+                "price": 1.19,
+                "price_est": false,
+                "why": "Form, expected goals and home edge"
+            },
+            "frozen_at": "2026-12-20T05:10:03Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
@@ -2080,7 +2122,7 @@
             "away": "Unionistas II",
             "home_id": 6598,
             "away_id": 681551,
-            "status": "NS",
+            "status": "PST",
             "pick": {
                 "market": "home_or_draw",
                 "label": "Home or Draw",
@@ -2093,7 +2135,7 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
+            "grade": "void",
             "score": null
         },
         {
@@ -2302,9 +2344,11 @@
             },
             "frozen_at": "2026-12-19T21:10:02Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
@@ -2992,9 +3036,11 @@
             },
             "frozen_at": "2026-12-19T21:10:02Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
@@ -3329,9 +3375,11 @@
             },
             "frozen_at": "2026-12-19T21:10:02Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
@@ -3490,9 +3538,11 @@
             },
             "frozen_at": "2026-12-19T21:10:02Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
@@ -3515,9 +3565,11 @@
             },
             "frozen_at": "2026-12-19T21:10:02Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
@@ -5074,12 +5126,19 @@
             "home_id": 598594,
             "away_id": 921215,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "away_over_0_5",
+                "label": "Away Over 0.5 Goals",
+                "pct": 85,
+                "price": 1.44,
+                "price_est": false,
+                "why": "Attacking output vs both defenses"
+            },
+            "frozen_at": "2026-12-20T05:10:03Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
@@ -5288,9 +5347,11 @@
             },
             "frozen_at": "2026-12-19T21:10:02Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
@@ -5972,12 +6033,19 @@
             "home_id": 581497,
             "away_id": 581483,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "home_or_draw",
+                "label": "Home or Draw",
+                "pct": 82,
+                "price": 1.25,
+                "price_est": false,
+                "why": "Form, expected goals and home edge"
+            },
+            "frozen_at": "2026-12-20T05:10:03Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
@@ -8499,9 +8567,11 @@
             },
             "frozen_at": "2026-12-19T21:10:02Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
@@ -8692,9 +8762,11 @@
             },
             "frozen_at": "2026-12-19T21:10:02Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
@@ -8717,9 +8789,11 @@
             },
             "frozen_at": "2026-12-19T21:10:02Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
@@ -8742,9 +8816,11 @@
             },
             "frozen_at": "2026-12-19T21:10:02Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
@@ -8767,9 +8843,11 @@
             },
             "frozen_at": "2026-12-19T21:10:02Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
@@ -8792,9 +8870,11 @@
             },
             "frozen_at": "2026-12-19T21:10:02Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
@@ -8810,8 +8890,10 @@
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
-            "withdrawn": false,
-            "state": "coming",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
             "grade": null,
             "score": null
         },
@@ -9504,6 +9586,31 @@
                 "price": 1.15,
                 "price_est": true,
                 "why": "Projected margin against the line"
+            },
+            "frozen_at": "2026-12-19T21:10:02Z",
+            "pre_ko": true,
+            "withdrawn": false,
+            "state": "pick",
+            "grade": "pending",
+            "score": null
+        },
+        {
+            "fx": 1375301,
+            "api_fx": 1602234,
+            "ko": "2026-12-20T15:00:00Z",
+            "comp": "Premier League (Ghana)",
+            "home": "Samartex",
+            "away": "Basake Holy Stars",
+            "home_id": 7891,
+            "away_id": 7680,
+            "status": "NS",
+            "pick": {
+                "market": "home_or_draw",
+                "label": "Home or Draw",
+                "pct": 82,
+                "price": 1.14,
+                "price_est": true,
+                "why": "Form, expected goals and home edge"
             },
             "frozen_at": "2026-12-19T21:10:02Z",
             "pre_ko": true,
@@ -10386,9 +10493,11 @@
             },
             "frozen_at": "2026-12-19T21:10:02Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
@@ -10698,12 +10807,19 @@
             "home_id": 629489,
             "away_id": 8671,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "ah_away_plus_1",
+                "label": "AH Away +1",
+                "pct": 82,
+                "price": 1.1,
+                "price_est": false,
+                "why": "Projected margin against the line"
+            },
+            "frozen_at": "2026-12-20T05:10:03Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
@@ -11104,6 +11220,31 @@
             "score": null
         },
         {
+            "fx": 1803933,
+            "api_fx": 1648558,
+            "ko": "2026-12-20T15:30:00Z",
+            "comp": "Ligue 1 (Burkina-Faso)",
+            "home": "Salitas",
+            "away": "Comoé",
+            "home_id": 919897,
+            "away_id": 919912,
+            "status": "NS",
+            "pick": {
+                "market": "ah_home_plus_1",
+                "label": "AH Home +1",
+                "pct": 85,
+                "price": 1.1,
+                "price_est": true,
+                "why": "Projected margin against the line"
+            },
+            "frozen_at": "2026-12-20T05:10:03Z",
+            "pre_ko": true,
+            "withdrawn": false,
+            "state": "pick",
+            "grade": "pending",
+            "score": null
+        },
+        {
             "fx": 1803937,
             "api_fx": 1648557,
             "ko": "2026-12-20T15:30:00Z",
@@ -11409,9 +11550,11 @@
             },
             "frozen_at": "2026-12-19T21:10:02Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
@@ -11434,9 +11577,11 @@
             },
             "frozen_at": "2026-12-19T21:10:02Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
@@ -11459,9 +11604,11 @@
             },
             "frozen_at": "2026-12-19T21:10:02Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
@@ -11484,9 +11631,11 @@
             },
             "frozen_at": "2026-12-19T21:10:02Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
@@ -11509,9 +11658,11 @@
             },
             "frozen_at": "2026-12-19T21:10:02Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
@@ -11534,9 +11685,11 @@
             },
             "frozen_at": "2026-12-19T21:10:02Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
@@ -11559,9 +11712,11 @@
             },
             "frozen_at": "2026-12-19T21:10:02Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
@@ -11584,9 +11739,11 @@
             },
             "frozen_at": "2026-12-19T21:10:02Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
@@ -11656,31 +11813,6 @@
                 "price": 1.14,
                 "price_est": false,
                 "why": "Attacking output vs both defenses"
-            },
-            "frozen_at": "2026-12-19T21:10:02Z",
-            "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
-            "score": null
-        },
-        {
-            "fx": 1375301,
-            "api_fx": 1602234,
-            "ko": "2026-12-20T16:00:00Z",
-            "comp": "Premier League (Ghana)",
-            "home": "Samartex",
-            "away": "Basake Holy Stars",
-            "home_id": 7891,
-            "away_id": 7680,
-            "status": "NS",
-            "pick": {
-                "market": "home_or_draw",
-                "label": "Home or Draw",
-                "pct": 82,
-                "price": 1.14,
-                "price_est": true,
-                "why": "Form, expected goals and home edge"
             },
             "frozen_at": "2026-12-19T21:10:02Z",
             "pre_ko": true,
