@@ -415,7 +415,7 @@ export function renderStreaks({ board: b, markets, days, copies, gated }, { orig
       const path = split ? `${todayRoot}${series}/` : todayRoot;
       pages.push(marketPage({
         path, slug, name, m, s, series, split, venue, w, v, to, root: todayRoot, today: b.day, past: false, day: b.day, gated, scripts, shell,
-        trail: [['Streaks', '/streaks/'], [name, todayRoot]],
+        trail: [['Streaks', '/streaks/'], [plain, todayRoot]],
         title: `${plain} streaks today${split ? `, last ${w} ${{ home: 'home ', away: 'away ', any: '' }[v]}matches` : ''}: teams on a run | BetGaffer`,
         noindex: split || !s || s.total === 0,
         board: split ? `${slug}/${series}` : slug,
@@ -425,7 +425,7 @@ export function renderStreaks({ board: b, markets, days, copies, gated }, { orig
     for (const d of dayFiles.get(slug) ?? []) {
       pages.push(marketPage({
         path: `${todayRoot}${d.day}/`, slug, name, m, s: d, series: 'last-10', split: false, venue: '', w: 10, v: 'any', to: () => todayRoot, root: todayRoot, today: b.day, past: true, day: d.day, gated, scripts, shell,
-        trail: [['Streaks', '/streaks/'], [name, todayRoot], [fmtDmy(d.day), `${todayRoot}${d.day}/`]],
+        trail: [['Streaks', '/streaks/'], [plain, todayRoot], [fmtDmy(d.day), `${todayRoot}${d.day}/`]],
         title: `${plain} streaks, ${fmtDmy(d.day)}: teams on a run | BetGaffer`,
         noindex: true,
         board: null,
@@ -448,6 +448,8 @@ export function renderStreaks({ board: b, markets, days, copies, gated }, { orig
 /** One /streaks/<slug>/…/ page: today's board, a split, or a finished day (the app's market page). */
 function marketPage({ path, slug, name, m, s, series, split, venue, w, v, to, root, today, past, day, gated, scripts, shell, trail, title, noindex, board }) {
   const rows = s?.rows ?? [];
+  // A match market's page words its market plainly (the app, W8 12-21); its cards keep the full name ("Matches: …") as their selection label.
+  const plain = name.replace(/^Matches: /, '');
   const lg = new Map();
   for (const r of rows) lg.set(r.f.league_id, [r.f.league_id, r.f.league, (lg.get(r.f.league_id)?.[2] ?? 0) + 1]);
   const leagues = [...lg.values()].sort((x, y) => y[2] - x[2] || x[1].localeCompare(y[1]));
@@ -468,8 +470,8 @@ ${dateRow({ today, day, states: m.states, root })}
     head: (meta) => `${crumbs(trail)}
   <div class="sk-hero">
     <p class="t-lbl">${past ? fmtDowDmy(day) : 'Today’s board'}</p>
-    <h1 class="sk-h1">${escHtml(m.scope === 'match' ? `${name.replace(/^Matches: /, '')}: teams whose matches are on a run` : `${name}: teams on a run`)}</h1>
-    <p class="sk-lede">Teams that came in for ${escHtml(name)} in their recent graded matches${m.own ? ', with their record.' : ', with our chance for their next game.'}</p>
+    <h1 class="sk-h1">${escHtml(`${plain}: teams ${m.scope === 'match' ? 'whose matches are on a run' : 'on a run'}`)}</h1>
+    <p class="sk-lede">Teams ${m.scope === 'match' ? 'whose matches' : 'that'} came in for ${escHtml(plain)} in their recent graded matches${m.own ? ', with their record.' : ', with our chance for their next game.'}</p>
     ${meta}
   </div>`,
     b: s,
@@ -478,7 +480,7 @@ ${dateRow({ today, day, states: m.states, root })}
     empty: `${split ? 'No team is on a run here today.' : s === null ? 'Today’s board goes up this morning.' : 'This board has finished.'} <a href="/streaks/">See the other boards</a>.`,
     tool,
     about: `<section class="sk-about"><h2>How to read this board</h2>
-    <p>Each card is the team’s next match. The flame line shows its last graded matches for ${escHtml(name)}, a filled dot for every match where it came in, and how many in a row it is on right now.</p>
+    <p>Each card is the team’s next match. The flame line shows its last graded matches for ${escHtml(plain)}, a filled dot for every match where it came in, and how many in a row it is on right now.</p>
     <p>${m.own ? 'These cards show the team’s record only, not a prediction.' : 'The percentage is our chance for that match.'} A team leaves the board at kick-off, and a new board goes up every morning.</p></section>
   ${datePanel()}`,
   });
@@ -486,7 +488,7 @@ ${dateRow({ today, day, states: m.states, root })}
     path,
     title: title.replace(/ \| BetGaffer$/, ''),
     fullTitle: title,
-    description: `Teams on a run for ${name}: how many of their last 10 graded matches they came in${m.own ? ', with their record only.' : ', and our chance for their next game.'}`,
+    description: `Teams on a run for ${plain}: how many of their last 10 graded matches they came in${m.own ? ', with their record only.' : ', and our chance for their next game.'}`,
     noindex,
     body: pageBody(body),
     scripts: [scripts.waitlist, scripts.menu, scripts.dropdown, scripts.datepicker, scripts.streaks],

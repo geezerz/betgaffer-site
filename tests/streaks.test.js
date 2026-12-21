@@ -777,7 +777,13 @@ describe('a match market named the feed way ("Matches: …")', () => {
         const h = await read(ws, `${p}index.html`);
         assert.match(h, /<title>Over 2\.5 Goals streaks[^<]*: teams on a run \| BetGaffer<\/title>/, p);
         assert.equal(textOf(find(parse(h), (n) => n.tag === 'h1')), 'Over 2.5 Goals: teams whose matches are on a run', p);
+        assert.match(h, /<p class="sk-lede">Teams whose matches came in for Over 2\.5 Goals in their recent graded matches, with our chance for their next game\.<\/p>/, p);
+        assert.match(h, /<meta name="description" content="Teams on a run for Over 2\.5 Goals: /, p);
+        assert.match(h, /last graded matches for Over 2\.5 Goals, a filled dot/, p);
+        assert.doesNotMatch(h.replace(/<li class="bg-fx"[\s\S]*?<\/li>/g, '').replace(/ data-market="[^"]*"/, ''), /Matches: Over/, `${p}: only the cards (and the gate's card builder, data-market) keep the full name`);
       }
+      const today = await read(ws, 'streaks/over-2-5-goals/index.html');
+      assert.match(today, /<span class="bg-selection__name">Matches: Over 2\.5 Goals<\/span>/, 'a card keeps the full market name as its selection');
     } finally { await ws.cleanup(); }
   });
 });
