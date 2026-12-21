@@ -48,6 +48,11 @@ export class FakeD1 {
           if (this.failRead && this.failRead(sql)) throw new Error('D1_ERROR: read failed');
           return this.db.prepare(sql).get(...args) ?? null;
         },
+        all: async () => {
+          this.reads += 1; tick();
+          if (this.failRead && this.failRead(sql)) throw new Error('D1_ERROR: read failed');
+          return { results: this.db.prepare(sql).all(...args) };
+        },
         run: async () => {
           this.runs += 1; tick();
           if (this.failWrite && this.failWrite(sql)) throw new Error(this.writeError);

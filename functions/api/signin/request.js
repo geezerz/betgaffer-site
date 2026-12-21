@@ -48,7 +48,6 @@ async function handle(context) {
   const now = Math.floor(Date.now() / 1000);
   const hash = await sha256Hex(email.toLowerCase());
   try {
-    await prune(db, now);
     const seen = await db.prepare(
       'SELECT COALESCE(SUM(created_at > ?), 0) AS q, COUNT(*) AS d FROM signin_codes WHERE email_hash = ? AND created_at > ?',
     ).bind(now - 900, hash, now - 86400).first();
@@ -56,11 +55,10 @@ async function handle(context) {
     const member = await db.prepare('SELECT 1 AS ok FROM joins WHERE email_hash = ?').bind(hash).first();
     const ref = !member && typeof fields.ref === 'string' && REF_RE.test(fields.ref) ? fields.ref : null;
     const code = newCode();
-    await db.batch([
-      db.prepare('UPDATE signin_codes SET code_hash = NULL, pending_email = NULL, pending_ref = NULL, used_at = ? WHERE email_hash = ? AND used_at IS NULL').bind(now, hash),
-      db.prepare('INSERT INTO signin_codes (email_hash, pending_email, pending_ref, code_hash, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?)')
-        .bind(hash, member ? null : email, ref, await codeHash(env.WAITLIST_SECRET, hash, code), now, now + CODE_S),
-    ]);
+    // Earlier live codes stay valid (a stranger asking again must never lock the owner out); verify retires them all.
+    await db.prepare('INSERT INTO signin_codes (email_hash, pending_email, pending_ref, code_hash, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?)')
+      .bind(hash, member ? null : email, ref, await codeHash(env.WAITLIST_SECRET, hash, code), now, now + CODE_S).run();
+    await prune(db, now);   // housekeeping only once a code is really sent
     const send = (context.__mail || sendCode)(env, email, code).catch(() => console.error('signin: code email failed'));
     if (typeof context.waitUntil === 'function') context.waitUntil(send); else await send;
     return out(200, SENT);

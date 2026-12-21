@@ -41,12 +41,6 @@ export function sessionToken(request) {
   return m ? m[1] : null;
 }
 
-/** CSRF (with SameSite=Lax): a POST must come from this origin, or carry no Origin at all. */
-export function sameOrigin(request) {
-  const o = request.headers.get('Origin');
-  return o === null || o === new URL(request.url).origin;
-}
-
 /** 1 + the members ranked above: more capped referrals, or as many and signed up earlier (the invite order). */
 export async function placeOf(db, id, referrals, cap = 20) {
   const mine = Math.min(referrals, cap);

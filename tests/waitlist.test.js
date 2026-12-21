@@ -1046,4 +1046,7 @@ test('new-secret: 64 characters in a file outside the repo, never overwritten, r
   assert.match(readFileSync(file, 'utf8'), /^[A-Za-z0-9_-]{64}$/);
   assert.throws(() => writeSecret(file, REPO), /EEXIST/);
   for (const inside of [REPO, pathJoin(REPO, 'tools', 'secret.txt')]) assert.throws(() => writeSecret(inside, REPO), /outside the repo/);
+  const keyFile = pathJoin(dir, 'betgaffer-secrets', 'streaks_key.txt');
+  assert.equal(writeSecret(keyFile, REPO, { key: true }), 44, '--key: STREAKS_KEY');
+  assert.equal(Buffer.from(readFileSync(keyFile, 'utf8'), 'base64').length, 32, 'base64 of 32 bytes, what decryptGated imports');
 });

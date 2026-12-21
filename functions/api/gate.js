@@ -7,10 +7,10 @@
 // Every answer is private, no-store, noindex; the pages treat any failure as "stay locked".
 // Privacy: nothing about the visitor or the key is logged.
 
-import { decryptGated, hmacHex, rateIdentity, verify } from '../_lib/gate.js';
+import { decryptGated, verify } from '../_lib/gate.js';
+import { overLimit } from '../_lib/waitlist-core.js';
 
 const RATE_LIMIT = 120; // per bucket per window; a board is one request per page view
-const RATE_WINDOW_S = 3600;
 const MIN_SECRET = 32;
 const BOARD_RE = /^[a-z0-9-]{1,40}(?:\/[a-z0-9-]{1,40})?$/;
 const HEADERS = Object.freeze({
@@ -31,41 +31,6 @@ function cookieValue(header, name) {
   return null;
 }
 
-function cacheStore() {
-  try {
-    const c = globalThis.caches;
-    return c && c.default && typeof c.default.match === 'function' && typeof c.default.put === 'function' ? c.default : null;
-  } catch {
-    return null;
-  }
-}
-
-/** Per-IP backstop (the waitlist's Cache-API bucket, its own key prefix). True when over the limit; skipped when the cache or IP is unavailable. */
-async function overLimit(context, env) {
-  const { request } = context;
-  const cache = cacheStore();
-  const ip = request.headers.get('CF-Connecting-IP');
-  if (!cache || !ip) return false;
-  try {
-    const key = new Request(`${new URL(request.url).origin}/__gate/rl/${await hmacHex(env.WAITLIST_SECRET, `gate-rl:${rateIdentity(ip)}`)}`, { method: 'GET' });
-    const now = Math.floor(Date.now() / 1000);
-    let start = now;
-    let count = 0;
-    const hit = await cache.match(key);
-    const v = hit ? await hit.json() : null;
-    if (v && Number.isInteger(v.start) && Number.isInteger(v.count) && v.start <= now && now - v.start < RATE_WINDOW_S && v.count >= 0) ({ start, count } = v);
-    count += 1;
-    if (count > RATE_LIMIT) return true;
-    const write = cache.put(key, new Response(JSON.stringify({ start, count }), {
-      headers: { 'Content-Type': 'application/json', 'Cache-Control': `max-age=${Math.max(1, start + RATE_WINDOW_S - now)}` },
-    })).catch(() => {});
-    if (typeof context.waitUntil === 'function') context.waitUntil(write); else await write;
-    return false;
-  } catch {
-    return false;
-  }
-}
-
 export async function onRequestGet(context) {
   const { request, env } = context;
   const url = new URL(request.url);
@@ -73,7 +38,7 @@ export async function onRequestGet(context) {
     || typeof env.WAITLIST_HOST !== 'string' || url.hostname !== env.WAITLIST_HOST.trim().toLowerCase()) {
     return reply(503, { error: 'unavailable' });
   }
-  if (await overLimit(context, env)) return reply(429, { error: 'slow down' });
+  if (await overLimit(context, env.WAITLIST_SECRET, 'gate', RATE_LIMIT)) return reply(429, { error: 'slow down' });
   if (!(await verify(env.WAITLIST_SECRET, cookieValue(request.headers.get('Cookie') || '', 'bg_fl'), Math.floor(Date.now() / 1000)))) {
     return reply(403, { error: 'forbidden' });
   }

@@ -159,7 +159,7 @@ answers "temporarily unavailable" (503). It never pretends to succeed.
 - [ ] Resend → API Keys → Create (Sending access, domain betgaffer.com) → Pages → Settings → Variables and Secrets →
       Production → `RESEND_API_KEY` (type **Secret**). Never paste it anywhere else.
 - [ ] Same place: `MAIL_FROM` = `BetGaffer <signin@betgaffer.com>` (plain text).
-- [ ] WAF: add `/api/signin/request` to the waitlist rate-limiting rule (section 6).
+- [ ] WAF: add `/api/signin/request` and `/api/signin/verify` to the waitlist rate-limiting rule (section 6).
 Without `RESEND_API_KEY` or `MAIL_FROM`, `/api/signin/request` answers 503 and sends nothing. Codes live 10 minutes and their
 rows go within a day; sessions are kept 30 days after they end. Both are pruned by the Functions themselves.
 
@@ -292,26 +292,29 @@ node -e "console.log(require('crypto').createHash('sha256').update(process.argv[
 ```
 
 Then Storage & databases → **D1** → `betgaffer-waitlist` → **Console**: `SELECT * FROM joins WHERE email_hash = '<hash>'`.
-Ranks use row ids, so never renumber; delete rows only. Erasure of a member, in this order:
+Ranks use row ids, so never renumber; delete rows only. Erasure of a member, in this order (sessions hold a foreign
+key to joins, so they go first; the code rows go too, with any address still pending):
+`DELETE FROM sessions WHERE join_id = (SELECT id FROM joins WHERE email_hash = ?)`,
+`DELETE FROM signin_codes WHERE email_hash = ?`,
 `UPDATE joins SET referred_by = NULL WHERE referred_by = (SELECT ref_code FROM joins WHERE email_hash = ?)`, then
-`DELETE FROM joins WHERE email_hash = ?` (the first clears the link between the member and the friends they referred).
+`DELETE FROM joins WHERE email_hash = ?` (the third clears the link between the member and the friends they referred).
 The referral link is HMAC(`WAITLIST_SECRET`, address): rotating the secret changes every shared link, so don't.
 
 | Request | Action |
 |---|---|
 | Access / portability | Copy the value (`{"email":…,"ts":…}`) into the reply |
-| Erasure, withdraw consent, objection, restriction | Delete the row; confirm by email |
+| Erasure, withdraw consent, objection, restriction | The four statements above; confirm by email |
 | Rectification | `UPDATE joins SET email = ?, email_hash = ? WHERE email_hash = ?` (the new hash; `ref_code` stays tied to the old address, so the member keeps the link they have) |
-| Under 18 | `DELETE FROM joins WHERE email_hash = ?` |
+| Under 18 | The four erasure statements above |
 
 Deleting a row frees a founding place; the places line catches up within about 10 minutes.
 
 **Retention sweep.** The privacy policy promises: kept until 12 months after full launch, and never
 more than 24 months after joining.
 
-- [ ] At launch: set a reminder for launch + 12 months; on that day `DELETE FROM joins`.
-- [ ] If launch is late, from 24 months after the waitlist opened: once a month, `DELETE FROM joins WHERE`
-      `ts` is more than 24 months old.
+- [ ] At launch: set a reminder for launch + 12 months; on that day `DELETE FROM sessions`, `DELETE FROM signin_codes`, then `DELETE FROM joins`.
+- [ ] If launch is late, from 24 months after the waitlist opened: once a month, delete the `sessions` of members whose
+      `ts` is more than 24 months old, then those `joins` rows.
 
 **Accepted residual risks**
 

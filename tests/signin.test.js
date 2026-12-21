@@ -5,7 +5,7 @@ import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { FakeD1, installCache, fakeTiming, run, snap, sha, ORIGIN } from './fn-fakes.js';
 import {
-  newCode, codeHash, sameHex, newToken, tokenHash, sessionCookie, clearCookie, sameOrigin, placeOf, SESSION_S,
+  newCode, codeHash, sameHex, newToken, tokenHash, sessionCookie, clearCookie, placeOf, SESSION_S,
 } from '../functions/_lib/signin-core.js';
 import { onRequestPost as requestCode, SENT } from '../functions/api/signin/request.js';
 import { onRequestPost as verifyCode, WRONG } from '../functions/api/signin/verify.js';
@@ -56,13 +56,6 @@ test('session token: 32 random bytes as base64url; only its sha256 is stored; co
   assert.equal(SESSION_S, 30 * 86400);
   assert.equal(sessionCookie(t, SESSION_S), `bg_sess=${t}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=2592000`);
   assert.equal(clearCookie(), 'bg_sess=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0');
-});
-
-test('sameOrigin: a same-origin or absent Origin passes, any other fails (CSRF, with SameSite)', () => {
-  const req = (origin) => new Request(`${ORIGIN}/api/signin/request`, { method: 'POST', headers: origin ? { Origin: origin } : {} });
-  for (const [o, want] of [[ORIGIN, true], [null, true], ['https://evil.example', false], ['https://betgaffer.com.evil.example', false], ['null', false]]) {
-    assert.equal(sameOrigin(req(o)), want, String(o));
-  }
 });
 
 test('placeOf: capped referrals first, then sign-up order (the f136 rank)', async () => {
@@ -126,7 +119,7 @@ test('request: a new address is NOT a join until its code is verified; it waits 
   assert.equal(d1.row('host@example.com').referrals, 0, 'no referral credit before the code is verified');
 });
 
-test('request: the mail carries a fresh 6-digit code; D1 keeps only its HMAC; a newer code retires the older one', async () => {
+test('request: the mail carries a fresh 6-digit code; D1 keeps only its HMAC; an earlier live code stays valid', async () => {
   installCache();
   const d1 = new FakeD1();
   d1.add('member@example.com');
@@ -136,8 +129,8 @@ test('request: the mail carries a fresh 6-digit code; D1 keeps only its HMAC; a 
   assert.equal(mail.sent.length, 2);
   for (const m of mail.sent) { assert.equal(m.to, 'member@example.com'); assert.match(m.code, /^\d{6}$/); }
   const rows = codes(d1);
-  assert.equal(rows[0].code_hash, null, 'the older code is retired');
-  assert.ok(rows[0].used_at !== null);
+  assert.equal(rows[0].code_hash, await codeHash(SECRET, sha('member@example.com'), mail.sent[0].code), 'the earlier code is still live');
+  assert.equal(rows[0].used_at, null);
   assert.equal(rows[1].code_hash, await codeHash(SECRET, sha('member@example.com'), mail.sent[1].code));
   assert.equal(rows[1].pending_email, null, 'a member needs no pending address');
   assert.equal(rows[1].expires_at - rows[1].created_at, 600);
@@ -254,7 +247,7 @@ test('verify: a pending address joins only now, with its referral credited once'
   assert.deepEqual([c.pending_email, c.pending_ref, c.code_hash], [null, null, null], 'the pending data is erased on use');
 });
 
-test('verify: 5 wrong tries kill the code (even the right one fails after); expired fails; only the newest code works', async () => {
+test('verify: 5 wrong tries kill the code (even the right one fails after); expired fails; signing in with one live code retires the rest', async () => {
   installCache();
   const d1 = new FakeD1();
   d1.add('m@example.com');
@@ -268,8 +261,8 @@ test('verify: 5 wrong tries kill the code (even the right one fails after); expi
   d1.db.prepare('UPDATE signin_codes SET created_at = created_at - 1000').run();   // out of the 3-per-15-minutes window
   const c3 = await codeFor(env(d1), 'm@example.com');
   const c4 = await codeFor(env(d1), 'm@example.com');
-  if (c3 !== c4) assert.equal((await verify(env(d1), 'm@example.com', c3)).status, 400, 'an older code is retired');
-  assert.equal((await verify(env(d1), 'm@example.com', c4)).status, 200);
+  assert.equal((await verify(env(d1), 'm@example.com', c3)).status, 200, 'an earlier live code still signs in');
+  if (c3 !== c4) assert.equal((await verify(env(d1), 'm@example.com', c4)).status, 400, 'and the later one is retired by it');
 });
 
 test('verify: an unknown address, no code, a wrong code and a malformed code get the same bytes', async () => {
@@ -381,4 +374,38 @@ test('me and signout are rate-limited per IP (R-421)', async () => {
   assert.equal(last.status, 429);
   for (let i = 0; i < 61; i++) last = await signOut(env(d1), null, {}, { ip: '192.0.2.251' });
   assert.equal(last.status, 429);
+});
+
+// ─── review findings (12-21) ────────────────────────────────────────────────────────────────────
+
+test('verify: parallel wrong guesses cannot get past 5 per code (the attempt is reserved before the compare)', async () => {
+  installCache();
+  const d1 = new FakeD1();
+  d1.add('m@example.com');
+  const code = await codeFor(env(d1), 'm@example.com');
+  const wrong = code === '000000' ? '000001' : '000000';
+  const results = await Promise.all(Array.from({ length: 12 }, (_, i) => verify(env(d1), 'm@example.com', wrong, { ip: `198.18.0.${i + 1}` })));
+  assert.ok(results.every((r) => r.status === 400));
+  assert.equal((await verify(env(d1), 'm@example.com', code)).status, 400, 'the code died after 5 tries, parallel or not');
+  assert.ok(codes(d1).every((c) => c.attempts <= 5));
+});
+
+test('request: a new request never cancels a code already sent (nobody can lock an owner out by asking again)', async () => {
+  installCache();
+  const d1 = new FakeD1();
+  d1.add('m@example.com');
+  const mine = await codeFor(env(d1), 'm@example.com');
+  await codeFor(env(d1), 'm@example.com');   // someone else asks for the same address
+  assert.equal((await verify(env(d1), 'm@example.com', mine)).status, 200, 'the owner\'s code still works');
+  assert.ok(codes(d1).every((c) => c.code_hash === null), 'signing in retires every other live code');
+});
+
+test('verify: a wrong guess costs one write (housekeeping stays off the guessing path)', async () => {
+  installCache();
+  const d1 = new FakeD1();
+  d1.add('m@example.com');
+  const code = await codeFor(env(d1), 'm@example.com');
+  const before = d1.writes();
+  await verify(env(d1), 'm@example.com', code === '000000' ? '000001' : '000000');
+  assert.equal(d1.writes() - before, 1);
 });

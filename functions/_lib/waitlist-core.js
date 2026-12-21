@@ -53,7 +53,7 @@ export async function hmacHex(secret, text) {
  * subscriber typically holds a /56 or larger, so rotating the low 72 bits must not buy fresh buckets).
  * Unparseable input is used verbatim — it is only ever hashed.
  */
-function rateIdentity(ip) {
+export function rateIdentity(ip) {
   let s = ip.trim().toLowerCase();
   if (!s.includes(':')) return `v4:${s}`;
   s = s.replace(/%.*$/, '');                             // zone id

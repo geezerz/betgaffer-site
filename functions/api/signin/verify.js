@@ -34,22 +34,27 @@ async function handle(context) {
   const lower = email.toLowerCase();
   const hash = await sha256Hex(lower);
   try {
-    await prune(db, now);
-    const row = await db.prepare(
+    // Reserve the attempt BEFORE comparing: one atomic write per guess against every live code of the address, so
+    // parallel guesses can never exceed MAX_ATTEMPTS per code. No live code left to reserve on → the same answer.
+    const live = `email_hash = ? AND used_at IS NULL AND code_hash IS NOT NULL AND expires_at > ? AND attempts < ${MAX_ATTEMPTS}`;
+    const reserved = await db.prepare(`UPDATE signin_codes SET attempts = attempts + 1 WHERE ${live}`).bind(hash, now).run();
+    if (reserved.meta.changes < 1) return out(400, WRONG);
+    const want = await codeHash(env.WAITLIST_SECRET, hash, code);
+    const rows = await db.prepare(
       `SELECT id, code_hash, pending_email, pending_ref FROM signin_codes
-        WHERE email_hash = ? AND used_at IS NULL AND code_hash IS NOT NULL AND expires_at > ? AND attempts < ?
-        ORDER BY id DESC LIMIT 1`,
-    ).bind(hash, now, MAX_ATTEMPTS).first();
+        WHERE email_hash = ? AND used_at IS NULL AND code_hash IS NOT NULL AND expires_at > ? AND attempts <= ${MAX_ATTEMPTS}`,
+    ).bind(hash, now).all();
+    const row = (rows.results ?? []).find((r) => sameHex(want, r.code_hash));
     if (!row) return out(400, WRONG);
-    if (!sameHex(await codeHash(env.WAITLIST_SECRET, hash, code), row.code_hash)) {
-      await db.prepare('UPDATE signin_codes SET attempts = attempts + 1 WHERE id = ?').bind(row.id).run();
-      return out(400, WRONG);
-    }
     // Spend the code first: of two racing correct tries only one changes the row, and only that one signs in.
     const spent = await db.prepare(
       'UPDATE signin_codes SET used_at = ?, code_hash = NULL, pending_email = NULL, pending_ref = NULL WHERE id = ? AND used_at IS NULL',
     ).bind(now, row.id).run();
     if (spent.meta.changes !== 1) return out(400, WRONG);
+    // Signed in: every other live code of the address retires, and the housekeeping runs here (never on a guess).
+    await db.prepare('UPDATE signin_codes SET code_hash = NULL, pending_email = NULL, pending_ref = NULL WHERE email_hash = ? AND used_at IS NULL')
+      .bind(hash).run();
+    await prune(db, now);
     if (row.pending_email) {
       await insertJoin(db, { hash, email: row.pending_email, code: await refCode(env.WAITLIST_SECRET, lower), ref: row.pending_ref });
     }
