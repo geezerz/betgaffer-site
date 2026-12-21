@@ -250,6 +250,8 @@ describe('variants of the board', () => {
       const hub = await read(ws, 'streaks/index.html');
       assert.match(hub, /<details class="sk-mkts"><summary class="bg-btn bg-btn--ghost">All 7 markets<\/summary>/);
       assert.equal((hub.match(/<details/g) ?? []).length, 1);
+      assert.match(hub, /<nav class="sk-sheet" aria-label="All markets"><ul>/, 'an anchored panel of links, not a dialog');
+      assert.doesNotMatch(hub, /role="dialog"/);
     }],
     ['more than 12 markets with rows: the hub shows the 12 with the highest chance on view; the modal still links every market page', (b) => {
       for (let i = 1; i <= 12; i++) b.markets.push({ slug: `m-${i}`, label: `Market ${i}`, total: 1, rows: [{ ...structuredClone(b.markets[0].rows[0]), prob: 98 - i }] });
@@ -403,6 +405,24 @@ describe('streaks.js on the real pages', () => {
   };
   const ok = (rows) => async () => ({ ok: true, json: async () => ({ rows }) });
   const koCount = (doc) => doc.querySelectorAll('[data-ko]').length;
+
+  test('the All markets panel opens below its button, or above it when the viewport has more room there', async () => {
+    const { placePanel } = await import(pathToFileURL(join(ws.out, 'assets/js/streaks.js')).href);
+    const panel = (open, top, bottom, h) => {
+      const attrs = new Set(['data-up']);
+      return { open, attrs, querySelector: () => ({ offsetHeight: h }), getBoundingClientRect: () => ({ top, bottom }),
+        setAttribute: (k) => attrs.add(k), removeAttribute: (k) => attrs.delete(k) };
+    };
+    for (const [what, p, up] of [
+      ['room below', panel(true, 100, 140, 300), false],
+      ['no room below, more above', panel(true, 600, 640, 300), true],
+      ['no room either side, more below', panel(true, 200, 240, 900), false],
+      ['closed', panel(false, 600, 640, 300), false],
+    ]) {
+      placePanel(p, 800);
+      assert.equal(p.attrs.has('data-up'), up, what);
+    }
+  });
 
   test('rows whose kickoff has passed are removed on load, the rest stay, and without the cookie nothing is fetched', async () => {
     const { doc, calls } = await roundTrip('streaks/over-1-5-goals/', { cookie: '', fetchFn: ok([]) });

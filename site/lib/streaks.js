@@ -280,9 +280,9 @@ ${AGE}`,
   // left them alphabetical); the modal links every market page.
   const best = (m) => Math.max(...m.rows.map((r) => r.prob));
   const shown = b.markets.filter((m) => m.rows.length > 0).sort((x, y) => best(y) - best(x) || x.label.localeCompare(y.label)).slice(0, HUB_BOARDS);
-  const sheet = b.markets.length > 5 // more than five choices go in a modal, never inline
-    ? `<details class="sk-mkts"><summary class="bg-btn bg-btn--ghost">${escHtml(`All ${b.markets.length} markets`)}</summary><div class="sk-sheet" role="dialog" aria-label="Markets"><ul>${
-      b.markets.map((m) => `<li><a href="/streaks/${escAttr(m.slug)}/">${escHtml(m.label)}<span class="mono">${m.total}</span></a></li>`).join('')}</ul></div></details>`
+  const sheet = b.markets.length > 5 // more than five choices go in a panel, never inline
+    ? `<details class="sk-mkts"><summary class="bg-btn bg-btn--ghost">${escHtml(`All ${b.markets.length} markets`)}</summary><nav class="sk-sheet" aria-label="All markets"><ul>${
+      b.markets.map((m) => `<li><a href="/streaks/${escAttr(m.slug)}/">${escHtml(m.label)}<span class="mono">${m.total}</span></a></li>`).join('')}</ul></nav></details>`
     : '';
   const days = live.map((s) => `<a href="/streaks/${escAttr(s.series)}/${escAttr(s.day)}/"><b>${escHtml(`${SERIES[s.series].label} · ${dayShort(s.date)}`)}</b><span>${escHtml(`${teams(s.total)}, ${SERIES[s.series].blurb}`)}</span></a>`).join('\n');
   const sections = shown.map((m, i) => `<div class="sk-bar"><h2>${escHtml(m.label)}</h2>${i === 0 ? sheet : ''}</div>
