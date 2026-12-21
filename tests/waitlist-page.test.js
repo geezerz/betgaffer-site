@@ -44,7 +44,8 @@ const QUESTIONS = [
   ['What if I cancel?', 'You have 90 days after your last paid period ends to subscribe again and keep everything. After that, the place passes to the next member in line.'],
 ];
 const META_DESCRIPTION = '500 founding places. 30% off subscription payments while you stay subscribed, 25% more plan Credits, early access to new features and priority support.';
-const THANKS = "You're on the founding waitlist. We'll email your invite when it's ready — if you're among the first 500, you'll have 30 days from that email to claim your place.";
+// Join with a code (operator 12-21): the no-JS thanks page sends the visitor to /signin/ for the emailed code.
+const THANKS = 'Check your email for a 6-digit code. To finish joining, enter the same email and the code on the sign-in page. It works for ten minutes.';
 
 const RESULT_KINDS = ['thanks', 'invalid', 'slow-down', 'unavailable'];
 
@@ -499,9 +500,11 @@ describe('/waitlist/ and the founding card in the built site', () => {
     }
   });
 
-  test('the thanks page and THANKS_MESSAGE carry the spec §3 thanks copy', async () => {
+  test('the thanks page and THANKS_MESSAGE carry the code-step copy and link to /signin/', async () => {
     assert.equal(THANKS_MESSAGE, THANKS);
-    assert.ok(visibleText(await read('waitlist/thanks/index.html')).includes(THANKS));
+    const html = await read('waitlist/thanks/index.html');
+    assert.ok(visibleText(html).includes(THANKS));
+    assert.match(html, /<a href="\/signin\/">Go to the sign-in page<\/a>/);
   });
 
   test('/waitlist/invalid/: the retry form has no places line, keeps waitlist.js (progressive submit) and never fetches the counter', async () => {

@@ -82,6 +82,9 @@ export class FakeD1 {
   }
 
   count() { return this.db.prepare('SELECT COUNT(*) AS n FROM joins').get().n; }
+  codeCount() { return this.db.prepare('SELECT COUNT(*) AS n FROM signin_codes').get().n; }
+  /** The newest code row for an address (a join request waits here until its code is entered), or null. */
+  pending(email) { return this.db.prepare('SELECT * FROM signin_codes WHERE email_hash = ? ORDER BY id DESC').get(sha(email.trim().toLowerCase())) ?? null; }
   row(email) { return this.db.prepare('SELECT * FROM joins WHERE email_hash = ?').get(sha(email.trim().toLowerCase())) ?? null; }
   has(email) { return this.row(email) !== null; }
   all() { return this.db.prepare('SELECT * FROM joins ORDER BY id').all(); }
@@ -160,7 +163,8 @@ export async function run(handler, request, e, { clock = fakeTiming(), waitUntil
   const context = {
     request, env: e, params: {}, data: {}, next() { throw new Error('no next'); },
     __waitlistTiming: clock.timing,
-    ...ctx, // test seams, e.g. __mail
+    __mail: async () => {}, // never a real send from a test
+    ...ctx, // test seams, e.g. a capturing __mail
   };
   if (waitUntil) context.waitUntil = (p) => { pending.push(p); };
   const res = await handler(context);

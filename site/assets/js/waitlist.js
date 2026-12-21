@@ -14,9 +14,9 @@ const ENDPOINT = '/api/waitlist';
 const MAX_MESSAGE = 300;
 
 const FALLBACK = Object.freeze({
-  // = THANKS_MESSAGE in site/lib/waitlist-form.js and MESSAGES.ok in functions/api/waitlist.js
-  // (this module is served alone and cannot import it; tests/waitlist.test.js asserts equality).
-  ok: "You're on the founding waitlist. We'll email your invite when it's ready — if you're among the first 500, you'll have 30 days from that email to claim your place.",
+  // = SENT in functions/api/signin/request.js (this module is served alone and cannot import it;
+  // tests/waitlist.test.js asserts equality): a join and a sign-in both answer with the code-sent line.
+  ok: 'Check your email for a 6-digit code. It works for ten minutes. Asked more than once? Use the newest code.',
   invalid: 'Please check your email address and the 18+ box, then try again.',
   slow: 'Too many attempts — try again in an hour.',
   down: 'The waitlist is temporarily unavailable.',

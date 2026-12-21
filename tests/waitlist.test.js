@@ -18,7 +18,8 @@ import { verify } from '../functions/_lib/gate.js';
 import { importSql } from '../tools/kv-to-d1.mjs';
 import { writeSecret } from '../tools/new-secret.mjs';
 import { refCode } from '../functions/_lib/waitlist-core.js';
-import { onRequestPost, onRequestGet } from '../functions/api/waitlist.js';
+import { onRequestPost, onRequestGet, insertJoin } from '../functions/api/waitlist.js';
+import { SENT } from '../functions/api/signin/request.js';
 import {
   waitlistForm, waitlistResultPage, waitlistResultMeta, WAITLIST_RESULT_KINDS, CONSENT_TEXT, WAITLIST_CAP, THANKS_MESSAGE,
 } from '../site/lib/waitlist-form.js';
@@ -38,7 +39,7 @@ const IP = '203.0.113.77';
 const FLOOR_MS = 1000;
 const HOST = 'betgaffer.com';
 // The spec §3 thanks copy: one message for a new and an existing address (enumeration-safe).
-const SUCCESS = { ok: true, message: THANKS_MESSAGE };
+const SUCCESS = { ok: true, message: SENT };
 const MSG = {
   adult: 'Please confirm you are 18 or over.',
   email: 'Please enter a valid email address.',
@@ -60,7 +61,7 @@ afterEach(() => {
 });
 
 function env(d1 = new FakeD1(), extra = {}) {
-  return { DB: d1, WAITLIST_SECRET: SECRET, WAITLIST_HOST: HOST, ...extra };
+  return { DB: d1, WAITLIST_SECRET: SECRET, WAITLIST_HOST: HOST, RESEND_API_KEY: 're_test', MAIL_FROM: 'BetGaffer <signin@betgaffer.com>', ...extra };
 }
 
 
@@ -102,39 +103,17 @@ async function assertJson(res, status, message) {
   return j;
 }
 
-// ─── POST: success and storage ──────────────────────────────────────────────────────────────────
+// ─── POST: joining is the code request (operator 12-21, "Join with a code") ─────────────────────
 
-test('a new address is stored as one row: hashed key, address as typed, sign-up order, a derived ref_code', async () => {
+test('a join waits as a pending code: hashed key, address as typed (trimmed), nobody on the list yet, no cookie', async () => {
   const d1 = new FakeD1();
-  const before = Date.now();
-  const res = await post(env(d1));
-  const j = await assertJson(res, 200, SUCCESS.message);
-  assert.deepEqual(j, SUCCESS);
-
-  const rows = d1.all();
-  assert.equal(rows.length, 1);
-  assert.equal(d1.writes(), 1, 'exactly one write per new sign-up');
-  const r = rows[0];
-  assert.deepEqual([r.id, r.email_hash, r.email, r.referred_by, r.referrals], [1, sha('ada@example.com'), 'ada@example.com', null, 0]);
-  assert.equal(r.ref_code, (await linkOf('ada@example.com')).split('/join/')[1]);
-  assert.match(r.ref_code, /^[0-9a-f]{10}$/);
-  assert.match(r.ts, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/);
-  assert.ok(Date.parse(r.ts) >= before - 1000 && Date.parse(r.ts) <= Date.now() + 1000);
-});
-
-test('the key is the sha256 of the fully lower-cased address; the address is stored as typed (trimmed)', async () => {
-  const d1 = new FakeD1();
-  await post(env(d1), { fields: { email: '  Ada.Obi@Example.COM  ' } });
-  assert.equal(d1.row('ada.obi@example.com').email, 'Ada.Obi@Example.COM');
-
-  // A@x.com then a@x.com: one row, and the second is treated as existing (no write)
-  const d12 = new FakeD1();
-  await post(env(d12), { fields: { email: 'A@x.com' } });
-  const writes = d12.writes();
-  await post(env(d12), { fields: { email: 'a@x.com' } });
-  assert.equal(d12.writes(), writes);
-  assert.equal(d12.count(), 1);
-  assert.equal(d12.row('a@x.com').email, 'A@x.com');
+  const res = await post(env(d1), { fields: { email: '  Ada.Obi@Example.COM  ' } });
+  assert.deepEqual(await assertJson(res, 200, SUCCESS.message), SUCCESS);
+  assert.equal(res.headers.getSetCookie().length, 0, 'the founders-list cookies come with the verified code, never before');
+  assert.equal(d1.count(), 0, 'not on the list until the code is entered');
+  const c = d1.pending('ada.obi@example.com');
+  assert.deepEqual([c.email_hash, c.pending_email, c.used_at], [sha('ada.obi@example.com'), 'Ada.Obi@Example.COM', null]);
+  assert.match(c.code_hash, /^[0-9a-f]{64}$/);
 });
 
 test('JSON bodies are accepted as well as form posts', async () => {
@@ -144,79 +123,34 @@ test('JSON bodies are accepted as well as form posts', async () => {
     headers: { 'Content-Type': 'application/json' },
   });
   await assertJson(res, 200, SUCCESS.message);
-  assert.ok(d1.has('json@example.com'));
+  assert.ok(d1.pending('json@example.com'));
 });
 
 // ─── test 10: enumeration ───────────────────────────────────────────────────────────────────────
 
-test('ENUMERATION: a new and an existing address get identical status, headers and body (JSON)', async () => {
+test('ENUMERATION: a member and a new address get identical status, headers and body (JSON and no-JS 303)', async () => {
   const d1 = new FakeD1();
-  const first = await snap(await post(env(d1)));
-  const putsAfterFirst = d1.writes();
-  const second = await snap(await post(env(d1)));
-  assert.deepEqual(second, first);
-  assert.equal(first.status, 200);
-  assert.deepEqual(JSON.parse(first.body), SUCCESS, 'no link, no position, no count: nothing tells a new address from an existing one');
-  const cookies = first.headers.filter(([k]) => k === 'set-cookie').map(([, v]) => v);
-  assert.equal(cookies.length, 2);
-  const [fl, flh] = [cookies.find((c) => c.startsWith('bg_fl=')), cookies.find((c) => c.startsWith('bg_fl_h='))];
-  assert.match(fl, /^bg_fl=\d+\.[0-9a-f]{64}; HttpOnly; Secure; SameSite=Lax; Path=\/; Max-Age=15552000$/);
-  assert.match(flh, /^bg_fl_h=1; Secure; SameSite=Lax; Path=\/; Max-Age=15552000$/);
-  assert.ok(await verify(SECRET, fl.split(';')[0].slice('bg_fl='.length), Math.floor(Date.now() / 1000)), 'the gate accepts it');
-  assert.equal(d1.writes(), putsAfterFirst, 'an existing address writes nothing');
+  d1.add('member@example.com');
+  for (const js of [true, false]) {
+    const member = await snap(await post(env(d1), { js, fields: { email: 'member@example.com' }, ip: js ? '192.0.2.1' : '192.0.2.2' }));
+    const fresh = await snap(await post(env(d1), { js, fields: { email: 'fresh@example.com' }, ip: js ? '192.0.2.3' : '192.0.2.4' }));
+    assert.deepEqual(fresh, member, `js=${js}`);
+    if (js) assert.deepEqual(JSON.parse(member.body), SUCCESS, 'no link, no position, no count');
+    else assert.ok(member.headers.some(([k, v]) => k === 'location' && v === '/waitlist/thanks/'));
+  }
 });
 
-test('ENUMERATION: a new and an existing address get identical 303s on the no-JS path', async () => {
+test('a storage failure is the same floored 503 for a member and a new address (JSON and no-JS)', async () => {
   const d1 = new FakeD1();
-  const first = await snap(await post(env(d1), { js: false }));
-  const second = await snap(await post(env(d1), { js: false }));
-  assert.deepEqual(second, first);
-  assert.equal(first.status, 303);
-  assert.ok(first.headers.some(([k, v]) => k === 'location' && v === '/waitlist/thanks/'));
-});
-
-test('ENUMERATION (C1): once a KV write fails, new and existing addresses get identical 503s', async () => {
-  mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-10-07T21:30:00Z') });
-  const cache = installCache();
-  const d1 = new FakeD1();
-  await post(env(d1), { fields: { email: 'existing@example.com' }, ip: '192.0.2.10' });
-  assert.ok(d1.has('existing@example.com'));
-
-  d1.failWrite = () => true; // the daily write limit is exhausted
-  const fresh = await snap(await post(env(d1), { fields: { email: 'new1@example.com' }, ip: '192.0.2.11' }));
-  assert.equal(fresh.status, 503);
-  assert.deepEqual(JSON.parse(fresh.body), { ok: false, message: MSG.down });
-
-  const gets = d1.count('get');
-  const existing = await snap(await post(env(d1), { fields: { email: 'existing@example.com' }, ip: '192.0.2.12' }));
-  const fresh2 = await snap(await post(env(d1), { fields: { email: 'new2@example.com' }, ip: '192.0.2.13' }));
-  assert.deepEqual(existing, fresh);
-  assert.deepEqual(fresh2, fresh);
-  assert.equal(d1.count('get'), gets, 'the store-down flag is checked BEFORE the record is read');
-
-  // a limit error holds the flag until the next 00:00 UTC (2h30m away)
-  assert.equal(cache.flag().maxAge, 2.5 * 3600);
-  // no-JS: identical 303s too
-  const a = await snap(await post(env(d1), { js: false, fields: { email: 'existing@example.com' }, ip: '192.0.2.14' }));
-  const b = await snap(await post(env(d1), { js: false, fields: { email: 'new3@example.com' }, ip: '192.0.2.15' }));
-  assert.deepEqual(a, b);
-  assert.equal(a.status, 303);
-  assert.ok(a.headers.some(([k, v]) => k === 'location' && v === '/waitlist/unavailable/'));
-});
-
-test('C1: a non-limit write error holds the store-down flag for 60 s, then joins resume', async () => {
-  mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-10-07T10:00:00Z') });
-  const cache = installCache();
-  const d1 = new FakeD1();
-  d1.add('existing@example.com');
-  d1.writeError = 'D1_ERROR: 500 Internal Server Error';
+  d1.add('member@example.com');
   d1.failWrite = () => true;
-  assert.equal((await post(env(d1), { fields: { email: 'new@example.com' } })).status, 503);
-  assert.equal(cache.flag().maxAge, 60);
-  assert.equal((await post(env(d1), { fields: { email: 'existing@example.com' } })).status, 503);
-  d1.failWrite = null;
-  mock.timers.tick(61 * 1000);
-  assert.equal((await post(env(d1), { fields: { email: 'existing@example.com' } })).status, 200);
+  const a = await snap(await post(env(d1), { fields: { email: 'member@example.com' } }));
+  const b = await snap(await post(env(d1), { fields: { email: 'new@example.com' } }));
+  assert.deepEqual(a, b);
+  assert.equal(a.status, 503);
+  assert.deepEqual(JSON.parse(a.body), { ok: false, message: MSG.down });
+  const c = await post(env(d1), { js: false, fields: { email: 'new@example.com' } });
+  assert.equal(c.headers.get('Location'), '/waitlist/unavailable/');
 });
 
 test('honeypot (bg_ref): a filled field gets the normal success and stores nothing', async () => {
@@ -236,8 +170,8 @@ test('honeypot (bg_ref): a filled field gets the normal success and stores nothi
 // ─── I1: minimum response time ──────────────────────────────────────────────────────────────────
 
 test('TIMING (I1): success and 503 outcomes on the join path all take at least 1000 ms', async () => {
-  // D1 latency is modelled at 120 ms per op: an existing address costs one read, a new one two reads
-  // and a write. Without the floor the two would differ by 120 ms.
+  // D1 latency is modelled at 120 ms per op; a member and a new address now cost the same ops, and the floor
+  // hides whatever is left (a send, a prune).
   const outcomes = {};
   const timed = async (label, setup, opts) => {
     const clock = fakeTiming();
@@ -258,8 +192,7 @@ test('TIMING (I1): success and 503 outcomes on the join path all take at least 1
     assert.equal(o.end, FLOOR_MS, `${label} ends at the floor (slept ${o.slept})`);
     assert.equal(o.slept.length, 1, `${label} slept once`);
   }
-  assert.equal(outcomes.new.slept[0], FLOOR_MS - 360);
-  assert.equal(outcomes.existing.slept[0], FLOOR_MS - 120);
+  assert.equal(outcomes.new.slept[0], outcomes.existing.slept[0], 'a member and a new address take the same time even before the floor');
 
   // unconfigured 503 is floored too; an outcome already past the floor does not sleep
   const c1 = fakeTiming();
@@ -289,7 +222,7 @@ test('missing or wrong 18+ confirmation → 400, nothing stored', async () => {
     if (adult !== undefined) fields.adult = adult;
     const res = await post(env(d1), { body: new URLSearchParams(fields) });
     await assertJson(res, 400, MSG.adult);
-    assert.equal(d1.count(), 0, `adult=${JSON.stringify(adult)}`);
+    assert.equal(d1.codeCount(), 0, `adult=${JSON.stringify(adult)}`);
   }
 });
 
@@ -312,14 +245,14 @@ test('malformed, formula-leading and non-ASCII addresses → 400, nothing stored
     const d1 = new FakeD1();
     const res = await post(env(d1), { fields: { email } });
     await assertJson(res, 400, MSG.email);
-    assert.equal(d1.count(), 0, `stored ${JSON.stringify(email)}`);
+    assert.equal(d1.codeCount(), 0, `stored ${JSON.stringify(email)}`);
   }
   // premise: valid shapes, including the 254-char boundary, are accepted
   for (const email of [`${'a'.repeat(242)}@example.com`, 'ada+wl@example.com.ng', "o'brien@mail.example.org",
     'a.b_c-d@sub-1.example.io', 'x=y@example.com']) {
     const d1 = new FakeD1();
     await assertJson(await post(env(d1), { fields: { email } }), 200, SUCCESS.message);
-    assert.equal(d1.count(), 1, email);
+    assert.equal(d1.codeCount(), 1, email);
   }
 });
 
@@ -329,7 +262,7 @@ test('a JSON body with non-string fields or a non-object body → 400, nothing s
     const res = await post(env(d1), { body, headers: { 'Content-Type': 'application/json' } });
     assert.equal(res.status, 400, body);
     assertHardened(res);
-    assert.equal(d1.count(), 0);
+    assert.equal(d1.codeCount(), 0);
   }
 });
 
@@ -344,7 +277,7 @@ test('a 3 KB body → 413 whether or not Content-Length declares it; 2048 bytes 
   assertHardened(res);
   res = await post(env(d1), { body: pad(3072), headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Content-Length': '3072' } });
   assert.equal(res.status, 413);
-  assert.equal(d1.count(), 0);
+  assert.equal(d1.codeCount(), 0);
   res = await post(env(d1), { body: pad(2048), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
   await assertJson(res, 200, SUCCESS.message);
 });
@@ -361,7 +294,7 @@ test('a cross-origin POST → 403; same-origin and absent Origin are accepted', 
     const res = await post(env(d1), { headers: { Origin: origin } });
     assert.equal(res.status, 403, origin);
     assertHardened(res);
-    assert.equal(d1.count(), 0);
+    assert.equal(d1.codeCount(), 0);
   }
   await assertJson(await post(env(), { headers: { Origin: null } }), 200, SUCCESS.message);
 });
@@ -369,6 +302,7 @@ test('a cross-origin POST → 403; same-origin and absent Origin are accepted', 
 // ─── configuration and storage failures: never a fake success ───────────────────────────────────
 
 test('missing KV binding, secret (or a short secret) or host → 503 on POST and GET', async () => {
+  const MAIL = { RESEND_API_KEY: 're_test', MAIL_FROM: 'BetGaffer <signin@betgaffer.com>' };
   const cases = [
     { WAITLIST_SECRET: SECRET, WAITLIST_HOST: HOST },
     { DB: new FakeD1(), WAITLIST_HOST: HOST },
@@ -377,9 +311,9 @@ test('missing KV binding, secret (or a short secret) or host → 503 on POST and
     { DB: new FakeD1(), WAITLIST_SECRET: SECRET },
     { DB: new FakeD1(), WAITLIST_SECRET: SECRET, WAITLIST_HOST: '' },
     {},
-  ];
+  ].map((e) => ({ ...MAIL, ...e }));
   // premise: the same env with the host present works
-  await assertJson(await post({ DB: new FakeD1(), WAITLIST_SECRET: SECRET, WAITLIST_HOST: HOST }), 200, SUCCESS.message);
+  await assertJson(await post({ DB: new FakeD1(), WAITLIST_SECRET: SECRET, WAITLIST_HOST: HOST, ...MAIL }), 200, SUCCESS.message);
   for (const e of cases) {
     await assertJson(await post(e), 503, MSG.down);
     await assertJson(await get(e), 503, MSG.down);
@@ -413,7 +347,7 @@ test('HOST (I2): off the configured host (e.g. <project>.pages.dev) joins and pl
   await assertJson(await post(env(new FakeD1(), { WAITLIST_HOST: ' BetGaffer.com ' })), 200, SUCCESS.message);
 });
 
-test('RACE: two simultaneous joins for the same NEW address both succeed identically, one row, no outage flag', async () => {
+test('RACE: two simultaneous joins for the same NEW address both succeed identically; each gets a live code, nobody joins yet', async () => {
   const cache = installCache();
   const d1 = new FakeD1();
   const [a, b] = await Promise.all([
@@ -424,7 +358,8 @@ test('RACE: two simultaneous joins for the same NEW address both succeed identic
   assert.equal(sa.status, 200);
   assert.deepEqual(await snap(b), sa);
   assert.equal(cache.flag(), undefined);
-  assert.equal(d1.count(), 1);
+  assert.equal(d1.codeCount(), 2);
+  assert.equal(d1.count(), 0);
   await assertJson(await post(env(d1), { fields: { email: 'after@example.com' }, ip: '192.0.2.23' }), 200, SUCCESS.message);
 });
 
@@ -470,14 +405,14 @@ test('RATE LIMIT: the attempt after JOIN_LIMIT from one IP within the hour → 4
     assert.equal(res.status, 200, `attempt ${i}`);
   }
   await assertJson(await post(env(d1), { fields: { email: 'over@example.com' } }), 429, MSG.slow);
-  assert.ok(!d1.has('over@example.com'), 'the limited attempt stored nothing');
+  assert.ok(!d1.pending('over@example.com'), 'the limited attempt stored nothing');
   const nojs = await post(env(d1), { js: false, fields: { email: 'user22@example.com' } });
   assert.equal(nojs.status, 303);
   assert.equal(nojs.headers.get('Location'), '/waitlist/slow-down/');
 
   await assertJson(await post(env(d1), { ip: '198.51.100.9', fields: { email: 'other@example.com' } }), 200, SUCCESS.message);
 
-  assert.equal(d1.count(), JOIN_LIMIT + 1);
+  assert.equal(d1.codeCount(), JOIN_LIMIT + 1);
   for (const r of d1.all()) assert.ok(!JSON.stringify(r).includes(IP), `IP found in row ${r.id}`);
   assert.ok(cache.entries.size >= 1);
   for (const [k, e] of cache.entries) {
@@ -538,7 +473,7 @@ test('without caches.default (or with a failing cache) the backstop is skipped, 
   for (let i = 0; i < JOIN_LIMIT + 5; i += 1) {
     assert.equal((await post(env(d1), { fields: { email: `f${i}@example.com` } })).status, 200);
   }
-  assert.equal(d1.count(), 2 * (JOIN_LIMIT + 5));
+  assert.equal(d1.codeCount(), 2 * (JOIN_LIMIT + 5));
 });
 
 test('cache writes go through waitUntil when it exists, and are awaited inline when it does not', async () => {
@@ -670,18 +605,15 @@ test('the waitlist cap has one value everywhere: founding.js, config, the form, 
   assert.match(src, /^const CAP = 500;\s+\/\/ = site\/config\.js waitlist_places = founding\.js WAITLIST_PLACES/m, 'the Function names its source');
 });
 
-test('the thanks copy is ONE message: the Function\'s MESSAGES.ok, THANKS_MESSAGE and the script\'s fallback', async () => {
-  assert.equal(THANKS_MESSAGE, "You're on the founding waitlist. We'll email your invite when it's ready — if you're among "
-    + "the first 500, you'll have 30 days from that email to claim your place.");
-  // The Function's success response (it cannot import site code, so this is the only link).
+test('the code-sent line is ONE message (request.js SENT = the script fallback); the no-JS thanks page sends people to /signin/', async () => {
   const res = await post(env());
   assert.equal(res.status, 200);
-  assert.equal((await res.json()).message, THANKS_MESSAGE);
-  // The browser module's fallback when a 2xx carries no usable message.
-  assert.equal(messageFor(200, null), THANKS_MESSAGE);
-  assert.equal(messageFor(204, { message: '' }), THANKS_MESSAGE);
-  // And the no-JS thanks page.
-  assert.ok(waitlistResultPage('thanks').includes(escHtml(THANKS_MESSAGE)));
+  assert.equal((await res.json()).message, SENT);
+  assert.equal(messageFor(200, null), SENT);
+  assert.equal(messageFor(204, { message: '' }), SENT);
+  assert.equal(THANKS_MESSAGE, 'Check your email for a 6-digit code. To finish joining, enter the same email and the code on the sign-in page. It works for ten minutes.');
+  const page = waitlistResultPage('thanks');
+  assert.ok(page.includes(escHtml(THANKS_MESSAGE)) && page.includes('<a href="/signin/">Go to the sign-in page</a>'));
 });
 
 test('the Function is self-contained for workerd: no node: imports, no require', () => {
@@ -698,55 +630,6 @@ test('the Function is self-contained for workerd: no node: imports, no require',
 const codeOf = async (email) => (await linkOf(email)).split('/join/')[1];
 let joinSeq = 0;
 const join = (d1, email, { ref, ...extra } = {}, e = {}) => post(env(d1, e), { ...extra, ip: `192.0.2.${(joinSeq += 1) % 250 + 1}`, fields: { email, ...(ref ? { ref } : {}) } });
-
-test('an existing address gets the identical answer and cookies as a new one (no oracle); rejoining counts no second referral', async () => {
-  const d1 = new FakeD1();
-  await join(d1, 'host@example.com');
-  const code = await codeOf('host@example.com');
-  const first = await snap(await join(d1, 'friend@example.com', { ref: code }));
-  const again = await snap(await join(d1, 'friend@example.com', { ref: code }));
-  assert.deepEqual(again, first);
-  assert.equal(d1.row('host@example.com').referrals, 1);
-  assert.equal(d1.count(), 2);
-});
-
-test('a bad ref (malformed, unknown, or your own code) is ignored: a normal success, no referral, no referred_by', async () => {
-  const d1 = new FakeD1();
-  await join(d1, 'host@example.com');
-  for (const [i, ref] of ['nope', 'ZZZZZZZZZZ', 'ffffffffff', '../etc/passwd', await codeOf('self4@example.com')].entries()) {
-    await assertJson(await join(d1, `self${i}@example.com`, { ref }), 200, SUCCESS.message);
-    assert.equal(d1.row(`self${i}@example.com`).referred_by, null, ref);
-  }
-  assert.equal(d1.row('host@example.com').referrals, 0);
-});
-
-test('the ref also works from a JSON body; a no-JS post is unchanged (303)', async () => {
-  const d1 = new FakeD1();
-  await join(d1, 'host@example.com');
-  const res = await post(env(d1), {
-    body: JSON.stringify({ email: 'j@example.com', adult: 'yes', bg_ref: '', ref: await codeOf('host@example.com') }),
-    headers: { 'Content-Type': 'application/json' },
-  });
-  assert.equal(res.status, 200);
-  assert.equal(d1.row('host@example.com').referrals, 1);
-  const nojs = await join(d1, 'n@example.com', { js: false });
-  assert.equal(nojs.status, 303);
-  assert.equal(nojs.headers.get('Location'), '/waitlist/thanks/');
-});
-
-test('referral is atomic: a failing count update rolls the insert back; a racing duplicate counts once', async () => {
-  const d1 = new FakeD1();
-  await join(d1, 'host@example.com');
-  const code = await codeOf('host@example.com');
-  d1.failWrite = (q) => q.startsWith('UPDATE joins SET referrals');
-  assert.equal((await join(d1, 'friend@example.com', { ref: code })).status, 503);
-  assert.ok(!d1.has('friend@example.com'), 'no row without its count');
-  assert.equal(d1.row('host@example.com').referrals, 0);
-  d1.failWrite = null;
-  d1.holdLookups = 2;
-  await Promise.all([join(d1, 'twin@example.com', { ref: code }), join(d1, 'twin@example.com', { ref: code })]);
-  assert.equal(d1.row('host@example.com').referrals, 1);
-});
 
 test('the API never returns a referred address: the answer carries only ok and message (Legal AA)', async () => {
   const d1 = new FakeD1();
@@ -770,8 +653,8 @@ test('KV to D1 import: sign-up order becomes ids 1..n, ref codes match the Funct
   d1.db.exec(await importSql(records, SECRET));
   assert.deepEqual(d1.all().map((r) => [r.id, r.email]), [[1, "O'Brien@Example.com"], [2, 'second@example.com'], [3, 'third@example.com']]);
   assert.equal(d1.row("o'brien@example.com").ref_code, await codeOf("O'Brien@Example.com"));
-  await join(d1, 'new@example.com');
-  assert.equal(d1.row('new@example.com').id, 4);
+  await insertJoin(d1, { hash: sha('new@example.com'), email: 'new@example.com', code: await codeOf('new@example.com') });
+  assert.equal(d1.row('new@example.com').id, 4, 'the next verified join takes the next id');
   await assert.rejects(importSql(records, 'short'), /WAITLIST_SECRET/);
 });
 
@@ -893,7 +776,7 @@ test('waitlistForm(): id prefixes keep two forms on one page distinct; a bad pre
 test('waitlistResultPage(kind) renders each no-JS result page; unknown kinds throw', () => {
   assert.deepEqual([...WAITLIST_RESULT_KINDS], ['thanks', 'invalid', 'slow-down', 'unavailable']);
   const expect = {
-    thanks: "You're on the list",
+    thanks: 'Check your email',
     invalid: 'Please enter a valid email address',
     'slow-down': 'Too many attempts',
     unavailable: 'temporarily unavailable',

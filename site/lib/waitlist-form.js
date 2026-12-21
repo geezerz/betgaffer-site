@@ -11,7 +11,7 @@
 
 import { escHtml, escAttr } from './esc.js';
 import siteConfig from '../config.js';
-import { CLAIM_DAYS, WAITLIST_PLACES } from './founding.js';
+import { WAITLIST_PLACES } from './founding.js';
 
 /**
  * The waitlist cap: site/config.js waitlist_places = founding.js WAITLIST_PLACES. The Function's own
@@ -33,8 +33,9 @@ export const CONSENT_TEXT = "We'll use this address only to send your invite and
  * whether an address is already on the list or where it stands. The Function's MESSAGES.ok and the
  * browser module's FALLBACK.ok carry the same text (they cannot import this; tests assert equality).
  */
-export const THANKS_MESSAGE = "You're on the founding waitlist. We'll email your invite when it's ready — if you're "
-  + `among the first ${WAITLIST_PLACES}, you'll have ${CLAIM_DAYS} days from that email to claim your place.`;
+// Join with a code (operator 12-21): without JS the join stops at the emailed code, which is entered on /signin/.
+export const THANKS_MESSAGE = 'Check your email for a 6-digit code. To finish joining, enter the same email and the code '
+  + 'on the sign-in page. It works for ten minutes.';
 
 export const WAITLIST_RESULT_KINDS = Object.freeze(['thanks', 'invalid', 'slow-down', 'unavailable']);
 
@@ -86,10 +87,11 @@ ${placesLine}<div class="bg-wl__field">
 
 const RESULTS = Object.freeze({
   thanks: Object.freeze({
-    title: "You're on the list",
-    description: 'You have joined the Bet Gaffer founding waitlist.',
-    heading: "You're on the list.",
+    title: 'Check your email',
+    description: 'Your code to join the BetGaffer founders list is on its way.',
+    heading: 'Check your email.',
     lines: Object.freeze([THANKS_MESSAGE]),
+    link: Object.freeze(['/signin/', 'Go to the sign-in page']),
     form: false,
   }),
   invalid: Object.freeze({
@@ -146,10 +148,11 @@ export function waitlistResultPage(kind) {
   const r = result(kind);
   const lines = r.lines.map((l) => `<p class="t-b">${escHtml(l)}</p>`).join('\n');
   const form = r.form ? `\n${waitlistForm({ idPrefix: 'wl-retry', places: false })}` : '';
+  const link = r.link ? `\n<p class="t-b"><a href="${r.link[0]}">${escHtml(r.link[1])}</a></p>` : '';
   return `<section class="bg-wl-result" aria-labelledby="wl-result-h">
 <p class="t-lbl">Founding waitlist</p>
 <h1 class="t-d2" id="wl-result-h">${escHtml(r.heading)}</h1>
-${lines}${form}
+${lines}${link}${form}
 <p class="bg-wl-result__back"><a href="/">Back to today's predictions</a> · <a href="/features/">About Bet Gaffer</a></p>
 </section>`;
 }

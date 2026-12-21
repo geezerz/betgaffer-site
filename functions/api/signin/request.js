@@ -11,7 +11,7 @@ import {
 } from '../waitlist.js';
 
 export const SENT = 'Check your email for a 6-digit code. It works for ten minutes. Asked more than once? Use the newest code.';
-const IP_LIMIT = 20;              // requests per IP per hour (the WAF rule is the primary limit)
+const IP_LIMIT = 60;              // code requests (joins and sign-ins) per IP per hour (D561 raise_60; the WAF rule is the primary limit)
 const PER_15_MIN = 3;
 const PER_DAY = 10;
 const REF_RE = /^[0-9a-f]{10}$/;
@@ -32,13 +32,14 @@ export async function prune(db, now) {
   ]);
 }
 
-async function handle(context) {
+/** The shared step behind every join and sign-in: emails a code; the answer is { status, message }. */
+export async function requestCode(context) {
   const { request, env } = context;
   if (!configured(env) || !onHost(request, env) || !mailConfigured(env)) return out(503, MESSAGES.down);
   const read = await readFields(request);
   if (read.error) return read.error;
   const { fields } = read;
-  if (await overLimit(context, env.WAITLIST_SECRET, 'sq', IP_LIMIT)) return out(429, MESSAGES.slow);
+  if (await overLimit(context, env.WAITLIST_SECRET, 'rl', IP_LIMIT)) return out(429, MESSAGES.slow);
   if (fields.honeypot !== undefined && fields.honeypot !== '') return out(200, SENT);
   if (fields.adult !== 'yes') return out(400, MESSAGES.adult);
   const email = checkEmail(fields.email);
@@ -73,7 +74,7 @@ export async function onRequestPost(context) {
   const t0 = timing.now();
   let r;
   try {
-    r = await handle(context);
+    r = await requestCode(context);
   } catch {
     console.error('signin: unexpected error on request');
     r = out(503, MESSAGES.down);

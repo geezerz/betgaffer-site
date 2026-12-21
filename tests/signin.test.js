@@ -165,7 +165,7 @@ test('request: a failed send answers the same and logs fixed text only', async (
   assert.ok(logs.length > 0 && logs.every((l) => !/secret\.person|resend 500/.test(l)), logs.join('|'));
 });
 
-test('request: refusals — another origin 403, no 18+ 400, bad address 400, unconfigured 503, the 21st from one IP in an hour 429', async () => {
+test('request: refusals — another origin 403, no 18+ 400, bad address 400, unconfigured 503, the 61st from one IP in an hour 429', async () => {
   installCache();
   const d1 = new FakeD1();
   assert.equal((await ask(env(d1), 'a@example.com', { origin: 'https://evil.example' })).status, 403);
@@ -174,8 +174,8 @@ test('request: refusals — another origin 403, no 18+ 400, bad address 400, unc
   for (const missing of ['RESEND_API_KEY', 'MAIL_FROM', 'WAITLIST_SECRET']) assert.equal((await ask(env(d1, { [missing]: '' }), 'a@example.com')).status, 503, missing);
   installCache();
   const statuses = [];
-  for (let i = 0; i < 21; i++) statuses.push((await ask(env(d1), `p${i}@example.com`, { ip: '192.0.2.200' })).status);
-  assert.deepEqual([statuses.slice(0, 20).every((s) => s === 200), statuses[20]], [true, 429]);
+  for (let i = 0; i < 61; i++) statuses.push((await ask(env(d1), `p${i}@example.com`, { ip: '192.0.2.200' })).status);
+  assert.deepEqual([statuses.slice(0, 60).every((s) => s === 200), statuses[60]], [true, 429], '60 an hour (D561), joins and sign-ins together');
 });
 
 test('request: success is floored to 1,000 ms', async () => {
@@ -408,4 +408,17 @@ test('verify: a wrong guess costs one write (housekeeping stays off the guessing
   const before = d1.writes();
   await verify(env(d1), 'm@example.com', code === '000000' ? '000001' : '000000');
   assert.equal(d1.writes() - before, 1);
+});
+
+test('verify: a referral counts once, only for a real member\'s code; a malformed, unknown or own ref is ignored', async () => {
+  installCache();
+  const d1 = new FakeD1();
+  const host = d1.add('host@example.com');
+  for (const [who, ref] of [['a@example.com', 'xyz'], ['b@example.com', 'f'.repeat(10)], ['c@example.com', host]]) {
+    assert.equal((await verify(env(d1), who, await codeFor(env(d1), who, { ref }))).status, 200, who);
+  }
+  assert.deepEqual(['a@example.com', 'b@example.com', 'c@example.com'].map((e) => d1.row(e).referred_by), [null, null, host]);
+  assert.equal(d1.row('host@example.com').referrals, 1);
+  await verify(env(d1), 'c@example.com', await codeFor(env(d1), 'c@example.com', { ref: host }));   // signs in again
+  assert.equal(d1.row('host@example.com').referrals, 1, 'a member signing in again never counts twice');
 });
