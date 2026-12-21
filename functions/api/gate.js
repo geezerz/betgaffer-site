@@ -1,9 +1,10 @@
 // Cloudflare Pages Function: GET /api/gate?b=<board> -> {rows} for a visitor on the founders list.
 //
-// The rows past the free ones live in streaks/gated.json as AES-256-GCM ciphertext (public, like the
+// The teams ranked above the free cards live in streaks/gated.json (the build copies streaks/v2/gated.json there) as AES-256-GCM ciphertext (public, like the
 // rest of the repo); this opens it with STREAKS_KEY for a request carrying a valid bg_fl cookie, which
 // functions/api/waitlist.js sets on a join. Bindings: ASSETS (Pages), WAITLIST_SECRET and WAITLIST_HOST
 // (shared with the waitlist), STREAKS_KEY (secret: base64 of 32 random bytes).
+// Boards: { markets: { '<slug>': rows, '10-10-club': rows }, series: { '<slug>/<series>': rows } }, each row a v2 row, in board order.
 // Every answer is private, no-store, noindex; the pages treat any failure as "stay locked".
 // Privacy: nothing about the visitor or the key is logged.
 

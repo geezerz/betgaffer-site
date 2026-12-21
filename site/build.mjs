@@ -30,7 +30,7 @@ import {
 } from './lib/layout.js';
 import { readBlog, receiptFooter, receipts, renderBlog } from './lib/blog.js';
 import { renderRecord } from './lib/record.js';
-import { GATED_LD, readStreaks, renderStreaks } from './lib/streaks.js';
+import { readStreaks, renderStreaks } from './lib/streaks.js';
 import { ring } from './lib/ring.js';
 import { fmtInt, plural } from './lib/num.js';
 import { addDays, fmtDayLong, lagosToday } from './lib/time.js';
@@ -49,11 +49,12 @@ export const CSS_ORDER = Object.freeze(['base.css', 'fixtures.css', 'predictions
 /** Linked from <noscript> by layout.js (NOJS_CSS); copied as its own file, never concatenated. */
 const NOJS_CSS_FILE = 'nojs.css';
 /** site/lib modules that run in the browser too, copied to /assets/js/lib/ (archive loader, toolbar, floating ring, founding card). */
-export const ISOMORPHIC_LIB = Object.freeze(['esc.js', 'time.js', 'num.js', 'hash.js', 'ring.js', 'fixtures.js', 'search.js', 'balloon-model.js', 'founding.js', 'streak-row.js']);
+export const ISOMORPHIC_LIB = Object.freeze(['esc.js', 'time.js', 'num.js', 'hash.js', 'ring.js', 'fixtures.js', 'search.js', 'balloon-model.js', 'founding.js', 'streak-card.js']);
 /** Same-site browser entry modules. */
 const SCRIPT = Object.freeze({
   stale: '/assets/js/stale.js', day: '/assets/js/day.js', waitlist: '/assets/js/waitlist.js', predictions: '/assets/js/predictions.js',
   balloon: '/assets/js/balloon.js', streaks: '/assets/js/streaks.js',
+  menu: '/assets/js/app-bg-menu.js', dropdown: '/assets/js/app-bg-dropdown.js', datepicker: '/assets/js/app-bg-datepicker.js',
 });
 /** The predictions toolbar loads where a day card has its toolbar slot (a zero-fixture day has none). */
 const hasDayTools = (body) => /\bdata-day-tools[\s>]/.test(body);
@@ -63,9 +64,9 @@ const hasDayTools = (body) => /\bdata-day-tools[\s>]/.test(body);
  *  exception for exactly that content, never 'unsafe-inline'. */
 export const JSON_LD_CSP_HASH = `'sha256-${createHash('sha256').update(JSON_LD_CONTENT, 'utf8').digest('base64')}'`;
 
-/** The CSP hash-source for GATED_LD, the JSON-LD on the gated streak pages. It joins script-src only in a build that
- *  has streak pages: one more exact-content hash, never a looser policy. */
-export const GATED_LD_CSP_HASH = `'sha256-${createHash('sha256').update(ldText(GATED_LD), 'utf8').digest('base64')}'`;
+/** The CSP hash-source for one JSON-LD object. The streak pages' JSON-LD (the paywall data, the hub's ItemList) joins script-src only
+ *  in a build that has streak pages: exact-content hashes, never a looser policy. */
+const ldHash = (o) => `'sha256-${createHash('sha256').update(ldText(o), 'utf8').digest('base64')}'`;
 
 /** dist/_headers (Cloudflare Pages), exactly as the plan states it. The pages.dev host (production alias and
  *  every branch preview) is a duplicate of betgaffer.com: kept out of search (blog plan 2026-11-12 §3.7). */
@@ -86,6 +87,11 @@ export const HEADERS = `/*
 https://:project.pages.dev/*
   X-Robots-Tag: noindex
 `;
+
+/** HEADERS plus the streak pages' JSON-LD hashes and the immutable cache of their content-named images. */
+const streakHeaders = (lds) => HEADERS
+  .replace(JSON_LD_CSP_HASH, [JSON_LD_CSP_HASH, ...new Set(lds.map(ldHash))].join(' '))
+  .replace('https://:project.pages.dev/*', '/assets/streaks/*\n  Cache-Control: public, max-age=31536000, immutable\nhttps://:project.pages.dev/*');
 
 /**
  * The floating ring's figures for <main> (spec §6, §15): the shown day's accuracy as data-ring-*,
@@ -490,7 +496,7 @@ async function buildLocked({ rootAbs, outAbs, config, now = Date.now(), warn, be
   const blog = renderBlog(await readBlog(blogDir), { today: lagosDay, origin: config.origin, rc });
   // The streak pages exist only with streaks/board.json (like the blog with its pieces).
   const streakData = await readStreaks(rootAbs);
-  const streaks = streakData && renderStreaks(streakData, { origin: config.origin, scripts: { waitlist: SCRIPT.waitlist, streaks: SCRIPT.streaks } });
+  const streaks = streakData && renderStreaks(streakData, { origin: config.origin, scripts: SCRIPT });
 
   // 4–5. Render every page in memory first: a renderer that throws stops the build before disk.
   const pages = new Map();
@@ -604,6 +610,7 @@ async function buildLocked({ rootAbs, outAbs, config, now = Date.now(), warn, be
     }
   }
   copies.push(...(streaks?.copies ?? []));
+  if (streaks) copies.push([join(SITE, 'assets', 'css', 'streaks-app.css'), 'assets/css/streaks-app.css']);
   const assets = join(SITE, 'assets');
   for (const sub of ['fonts', 'img', 'js']) {
     for (const f of await filesIn(join(assets, sub))) copies.push([join(assets, sub, f), `assets/${sub}/${f}`]);
@@ -660,7 +667,7 @@ async function buildLocked({ rootAbs, outAbs, config, now = Date.now(), warn, be
     await write('sitemap.xml', sitemap);
     await write('robots.txt', robots);
     await write('llms.txt', llms);
-    await write('_headers', streaks ? HEADERS.replace(JSON_LD_CSP_HASH, `${JSON_LD_CSP_HASH} ${GATED_LD_CSP_HASH}`) : HEADERS);
+    await write('_headers', streaks ? streakHeaders(streaks.lds) : HEADERS);
     if (streaks?.redirects) await write('_redirects', streaks.redirects);
     await write(MARKER, MARKER_TEXT);
     for (const [from, rel] of copies) {

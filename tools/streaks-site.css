@@ -1,0 +1,14 @@
+/* The site's own additions on /streaks pages. Appended to streaks-app.css by tools/port-app-css.mjs. */
+.bg-sprite{position:absolute}
+/* The ranking-movement chip (D-c): the app's markup, agreed with the app's build of the same chip */
+.sk-move{display:inline-flex;align-items:center;margin-left:8px;padding:1px 7px;border-radius:var(--r-pill);background:var(--surface-3);color:var(--muted);font:700 11px/1.5 var(--font-mono);white-space:nowrap}
+.sk-move[data-move="up"],.sk-move[data-move="new"]{color:var(--accent)}
+.sk-move[data-move="down"]{color:var(--lost)}
+.bg-ph__row .sk-move{margin-left:0}
+/* The members-only frame carries the founders form instead of the app's sign-in buttons */
+.sk-hook{margin:0 0 12px;font:600 15px/1.4 var(--font-mono);color:var(--ink)}
+.bg-unlock .bg-wl{width:min(100%,420px);margin:0 auto;text-align:left}
+.bg-unlock [data-figure="offer"],.sk-lock__alt{margin:0 0 12px;color:var(--ink-2);max-width:60ch}
+.sk-lock__alt{font-size:14px}
+.sk-open{font-size:14px;color:var(--ink-2);background:var(--surface-2);border-radius:var(--r-2);padding:10px 12px;margin:14px 0 0}
+.sk-age{font:500 13px/1.5 var(--font-mono);color:var(--muted);border-top:1px solid var(--line);margin:28px 0 0;padding:14px 0 0}

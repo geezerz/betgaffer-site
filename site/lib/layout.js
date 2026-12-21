@@ -257,11 +257,15 @@ ${blogCol}<div class="bg-foot__col">
  * @param {object[]} [o.jsonLd]   extra per-page JSON-LD objects, after the site's own
  * @param {boolean} [o.blog]      the footer's Blog column (only when the blog exists)
  * @param {boolean} [o.streaks]   the topbar's Streaks link (only when the streak pages exist)
+ * @param {string[]} [o.styles]   extra same-origin stylesheets, linked after site.css (only the /streaks pages carry one)
+ * @param {object} [o.bodyAttrs]  { name: value } attributes on <body> (the /streaks pages: data-view)
+ * @param {string} [o.bodyStart]  trusted HTML right after <body> (the /streaks pages: the icon sprite)
  */
 export function page({
   path, title, description, body, scripts = [], noindex = false, mainData = {},
   config, year, canonicalPath, banner: withBanner = true, ogImage, ogImageAlt, ogImageWidth, ogImageHeight,
   ogType = 'website', fullTitle: fullTitleOverride, robots, jsonLd: extraLd = [], blog = false, streaks = false, receiptLine = '',
+  styles = [], bodyAttrs = {}, bodyStart = '',
 } = {}) {
   if (config === null || typeof config !== 'object' || Array.isArray(config)) {
     throw new TypeError('page: config is required (pass the site config object explicitly)');
@@ -334,14 +338,14 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hr
 <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
 ${withBanner ? `<script src="${escAttr(EARLY_SCRIPT)}"></script>\n` : ''}<link rel="stylesheet" href="/assets/css/site.css">
-<noscript><link rel="stylesheet" href="${escAttr(NOJS_CSS)}"></noscript>
+${styles.map((s) => `<link rel="stylesheet" href="${escAttr(s)}">\n`).join('')}<noscript><link rel="stylesheet" href="${escAttr(NOJS_CSS)}"></noscript>
 <meta property="og:type" content="${escAttr(ogType)}">
 <meta property="og:site_name" content="BetGaffer">
 <meta property="og:title" content="${escAttr(fullTitle)}">
 <meta property="og:description" content="${escAttr(description)}">
 ${noindex ? '' : `<meta property="og:url" content="${escAttr(url)}">\n`}${ogImageTags}${twitterTags}${jsonLd}${scriptTags ? `${scriptTags}\n` : ''}</head>
-<body>
-${header(path, blog, streaks)}
+<body${Object.entries(bodyAttrs).map(([k, v]) => ` ${k}="${escAttr(v)}"`).join('')}>
+${bodyStart ? `${bodyStart}\n` : ''}${header(path, blog, streaks)}
 ${withBanner ? `${foundingCard(variantFor(path))}\n` : ''}<main id="main" class="bg-wrap bg-page" tabindex="-1"${dataAttrs(mainData)}>
 <div class="stale" role="status" hidden></div>
 ${body}

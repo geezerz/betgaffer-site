@@ -1,99 +1,142 @@
-// The /streaks pages: streaks/board.json (the public part of the day's boards, written into the repo
-// by the publisher) -> validated -> hub, market pages, dated 10/10 club day pages, sitemap lastmod,
-// llms.txt section, _redirects. BUILD ONLY. Like the blog, the section exists only when its data does:
-// no board.json, no pages. A bad file throws and fails the build, exactly as a bad day file does.
+// The /streaks pages (the app's streak pages, 1:1, minus the fixture link and the add-to-ticket actions).
+// BUILD ONLY. Reads <root>/streaks/v2/ (written into the repo by the publisher), validates every file, and renders the hub,
+// the club, the 11 curated market pages with their 5 splits, and 14 finished days each. Like the blog, the section exists only
+// when its data does: no v2/board.json, no pages. A bad file throws and fails the build.
 //
-// The rows past the free ones are never in this HTML: streaks/gated.json is AES-GCM ciphertext that
-// the build copies unchanged, and functions/api/gate.js opens it for a visitor on the founders list.
+// The teams ranked above the free rows are never in this HTML: v2/gated.json is AES-GCM ciphertext that the build copies
+// unchanged, and functions/api/gate.js opens it for a visitor on the founders list.
 
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { escAttr, escHtml } from './esc.js';
-import { DISCOUNT_PCT, PLAN_CREDITS_PCT, TOTAL_PLACES } from './founding.js';
-import { fmtLong } from './blog.js';
+import { DISCOUNT_PCT, PLAN_CREDITS_PCT } from './founding.js';
 import { OG_DEFAULT } from './layout.js';
-import { fmtInt, plural } from './num.js';
-import { addDays, fmtDayLong, isDate, isIsoZ, lagosParts } from './time.js';
-import { checkRow, initials, NO_CHANCE, SLUG_RE, whenText } from './streak-row.js';
+import { SPRITE } from './streaks-sprite.js';
+import { addDays, isDate, isIsoZ } from './time.js';
+import { cardHtml, checkRow, SLUG_RE } from './streak-card.js';
 import { waitlistForm } from './waitlist-form.js';
 
-/** The JSON-LD marking the gated part of a page (paywalled-content structured data). One fixed object,
- *  so build.mjs pins one CSP hash for it. */
+/** The paywall data on a page with a lock frame. One fixed object, so build.mjs pins one CSP hash for it. */
 export const GATED_LD = Object.freeze({
   '@context': 'https://schema.org',
   '@type': 'WebPage',
   isAccessibleForFree: false,
-  hasPart: Object.freeze({ '@type': 'WebPageElement', isAccessibleForFree: false, cssSelector: '.sk-gated' }),
+  hasPart: Object.freeze({ '@type': 'WebPageElement', isAccessibleForFree: false, cssSelector: '.bg-unlock' }),
 });
 
-/** The known series: an unknown one in board.json fails the build, because its copy would be missing. */
-const SERIES = Object.freeze({
-  '10-10-club': {
-    label: '10/10 club',
-    blurb: '10 of their last 10',
-    lede: (dow) => `Every team below came in for its market in all of its last 10 graded matches. Here is our chance for ${dow}.`,
-  },
-});
-const DOW_LONG = { Sun: 'Sunday', Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday' };
-const CREST_FILE_RE = /^(\d{1,9}\.[0-9a-f]{8})\.webp$/;
+export const CLUB = '10-10-club';
+export const SERIES = Object.freeze(['last-10', 'last-5', 'last-10-home', 'last-10-away', 'last-5-home', 'last-5-away']);
+export const KEEP_DAYS = 14; // how many days back the app keeps finished boards
+const FAMILIES = Object.freeze({ result: 'Match result', goals: 'Goals', btts: 'Both teams to score', corners: 'Corners', cards: 'Cards', asian_handicap: 'Asian handicap', ht_ft: 'Half-time / full-time', other: 'More markets' });
+const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const IMG_FILE_RE = /^(\d{1,9}|[a-z0-9-]{1,60})\.[0-9a-f]{8}\.webp$/;
 const B64_RE = /^[A-Za-z0-9+/]+={0,2}$/;
-const HUB_BOARDS = 12; // boards on the hub
-const HISTORY_DAYS = 14; // a finished day page stays this long, so a caption link never 404s
+const OFFER = `${DISCOUNT_PCT}% off subscription payments while they stay subscribed, plus ${PLAN_CREDITS_PCT}% more plan Credits`;
 const AGE = '<p class="sk-age">18+ · We are not a bookmaker. We take no bets.</p>';
-const LOCK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-const dayName = (date) => DOW_LONG[fmtDayLong(date).slice(0, 3)];
-const dayTitle = (date) => `${dayName(date)} ${fmtLong(date).split(' ').slice(0, 2).join(' ')}`;
-const dayShort = (date) => fmtDayLong(date).split(' ').slice(0, 3).join(' ');
-const teams = (n) => plural(n, 'team', 'teams');
+const d3 = (date) => { const [y, m, d] = date.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); };
+const fmtDay = (date) => `${DOW[d3(date).getUTCDay()]} ${d3(date).getUTCDate()} ${MON[d3(date).getUTCMonth()].slice(0, 3)}`; // Mon 21 Dec
+const fmtDmy = (date) => `${d3(date).getUTCDate()} ${MON[d3(date).getUTCMonth()]} ${d3(date).getUTCFullYear()}`; // 21 December 2026
+const fmtDowDmy = (date) => `${DOW[d3(date).getUTCDay()]} ${fmtDmy(date)}`;
+const daysBetween = (a, b) => Math.round((d3(b) - d3(a)) / 86400000);
 
 // ------------------------------------------------------------------ reading and validating
 
-function validateBoard(o) {
-  const fail = (m) => { throw new Error(`streaks/board.json: ${m}`); };
-  if (!isObj(o) || o.v !== 1) fail('v must be 1');
-  for (const k of ['generated_at', 'saved_at']) if (!isIsoZ(o[k])) fail(`${k} must be a YYYY-MM-DDTHH:MM:SSZ instant`);
-  const list = (v, at) => (Array.isArray(v) ? v : fail(`${at} must be an array`));
-  const slug = (v, at) => { if (typeof v !== 'string' || !SLUG_RE.test(v)) fail(`${at} must match ${SLUG_RE}`); };
-  const seen = new Set();
-  const once = (id) => { if (seen.has(id)) fail(`${id} appears twice`); seen.add(id); };
-  const board = (b, at, { key, slugKeys }) => {
-    if (!isObj(b)) fail(`${at} must be an object`);
-    for (const k of slugKeys) slug(b[k], `${at}.${k}`);
-    once(key(b));
-    list(b.rows, `${at}.rows`).forEach((r, i) => { try { checkRow(r, `${at}.rows[${i}]`); } catch (e) { fail(e.message); } });
-    if (!Number.isInteger(b.total) || b.total < b.rows.length || b.total > 1000) fail(`${at}.total must be an integer from rows.length to 1000`);
-  };
-  list(o.markets, 'markets').forEach((m, i) => {
-    board(m, `markets[${i}]`, { key: (b) => `market ${b.slug}`, slugKeys: ['slug'] });
-    if (typeof m.label !== 'string' || m.label.trim() === '' || m.label.length > 80) fail(`markets[${i}].label must be a non-empty string`);
-  });
-  list(o.series, 'series').forEach((s, i) => {
-    board(s, `series[${i}]`, { key: (b) => `series ${b.series}/${b.day}`, slugKeys: ['series', 'day'] });
-    if (!Object.hasOwn(SERIES, s.series)) fail(`series[${i}].series ${JSON.stringify(s.series)} is not a known series`);
-    if (!isDate(s.date)) fail(`series[${i}].date must be a real YYYY-MM-DD date`);
-    // the board's last kickoff, gated rows included: free rows alone would finish a day whose locked rows are still to play
-    if (!isIsoZ(s.last_ko) || s.rows.some((r) => r.ko > s.last_ko)) fail(`series[${i}].last_ko must be an instant no earlier than any row's ko`);
-  });
-  list(o.history, 'history').forEach((h, i) => {
-    if (!isObj(h)) fail(`history[${i}] must be an object`);
-    slug(h.series, `history[${i}].series`);
-    slug(h.day, `history[${i}].day`);
-    if (!Object.hasOwn(SERIES, h.series)) fail(`history[${i}].series ${JSON.stringify(h.series)} is not a known series`);
-    if (!isDate(h.date)) fail(`history[${i}].date must be a real YYYY-MM-DD date`);
-  });
-  for (const m of o.markets) if (Object.hasOwn(SERIES, m.slug)) fail(`market slug ${m.slug} is also a series`);
-  // Optional (the feed adds them; an older board has none): the app's dated GEO sentence, and whether today's board was saved.
-  for (const [at, x] of [['board', o], ...o.markets.map((m, i) => [`markets[${i}]`, m]), ...o.series.map((s, i) => [`series[${i}]`, s])]) {
-    if (x.geo != null && (typeof x.geo !== 'string' || x.geo.trim() === '' || x.geo.length > 400)) fail(`${at}.geo must be a sentence of at most 400 characters, or null`);
+/** The words under the lock frame's heading: how many of the hidden teams sit at the top. `n` is the board's window; the club always speaks of teams. */
+export function hookLine({ by_hits: byHits }, n, scope) {
+  const [top, k] = byHits[0];
+  const who = (c) => (scope === 'match' ? `${c} ${c === 1 ? "team's" : "teams'"} matches` : `${c} ${c === 1 ? 'team' : 'teams'}`);
+  if (top < n) return `${who(k)} on ${top}+ of ${n}.`;
+  const near = byHits.filter(([h]) => h >= n - 1).reduce((t, [, c]) => t + c, 0);
+  return near > k ? `${who(k)} on ${n} of ${n}, ${who(near)} on ${n - 1}+ of ${n}.` : `${who(k)} on ${n} of ${n}.`;
+}
+
+/** The two lines every board and day file carries: when it was saved (HH:MM Lagos, or '' for none) and the app's GEO sentence. */
+function checkStamp(o, fail) {
+  if (typeof o.updated !== 'string' || !/^(?:\d\d:\d\d)?$/.test(o.updated)) fail('updated must be HH:MM or empty');
+  if (o.geo !== null && (typeof o.geo !== 'string' || o.geo.trim() === '' || o.geo.length > 500)) fail('geo must be a sentence of at most 500 characters, or null');
+}
+
+function checkLive(b, at, { club = false } = {}) {
+  const fail = (m) => { throw new Error(`${at}: ${m}`); };
+  if (!isObj(b)) fail('must be an object');
+  checkStamp(b, fail);
+  if (!Number.isInteger(b.total) || b.total < 0 || b.total > 1000) fail('total must be an integer 0-1000');
+  for (const k of ['dropped', 'joined']) if (b[k] !== null && b[k] !== undefined && !(Number.isInteger(b[k]) && b[k] >= 0 && b[k] <= 1000)) fail(`${k} must be a non-negative integer or null`);
+  if (!Array.isArray(b.rows) || b.rows.length > b.total) fail('rows must be a list no longer than total');
+  b.rows.forEach((r, i) => { try { checkRow(r, `rows[${i}]`); } catch (e) { fail(e.message); } if (club && !r.market) fail(`rows[${i}].market is required on the club`); });
+  const hidden = b.total - b.rows.length;
+  if (hidden === 0 ? b.locked !== null : !(isObj(b.locked) && b.locked.count === hidden)) fail('locked must be null when nothing is hidden, else {count: total - rows}');
+  if (hidden > 0) {
+    const sum = Array.isArray(b.locked.by_hits) && b.locked.by_hits.every((e) => Array.isArray(e) && e.length === 2 && Number.isInteger(e[0]) && Number.isInteger(e[1]) && e[1] > 0)
+      && b.locked.by_hits.every((e, i, a) => i === 0 || a[i - 1][0] > e[0]) ? b.locked.by_hits.reduce((s, e) => s + e[1], 0) : -1;
+    if (sum !== hidden) fail('locked.by_hits must be [hits, count] pairs, highest first, adding up to count');
   }
-  for (const [i, m] of o.markets.entries()) if (m.saved !== undefined && typeof m.saved !== 'boolean') fail(`markets[${i}].saved must be a boolean`);
+  return b;
+}
+
+function checkMarketMeta(m, at) {
+  const fail = (x) => { throw new Error(`${at}: ${x}`); };
+  if (!isObj(m) || typeof m.slug !== 'string' || !SLUG_RE.test(m.slug)) fail('slug must match the slug pattern');
+  if (typeof m.name !== 'string' || m.name.trim() === '' || m.name.length > 80) fail('name must be a non-empty string');
+  if (typeof m.family !== 'string' || !SLUG_RE.test(m.family)) fail('family must be a slug');
+  if (!['team', 'match'].includes(m.scope)) fail('scope must be team or match');
+}
+
+function checkBoard(o) {
+  const fail = (m) => { throw new Error(`streaks/v2/board.json: ${m}`); };
+  if (!isObj(o) || o.v !== 2) fail('v must be 2');
+  if (!isIsoZ(o.generated_at)) fail('generated_at must be a YYYY-MM-DDTHH:MM:SSZ instant');
+  if (!isDate(o.day)) fail('day must be a real YYYY-MM-DD date');
+  checkStamp(o, fail);
+  if (!Array.isArray(o.markets) || o.markets.length === 0) fail('markets must be a non-empty list');
+  const seen = new Set();
+  o.markets.forEach((m, i) => {
+    checkMarketMeta(m, `markets[${i}]`);
+    for (const k of ['teams', 'best', 'min', 'n']) if (!Number.isInteger(m[k]) || m[k] < 0 || m[k] > 1000) fail(`markets[${i}].${k} must be an integer 0-1000`);
+    if (!Array.isArray(m.top) || m.top.length > 3 || m.top.some((t) => !Array.isArray(t) || t.length !== 2 || t.some((s) => typeof s !== 'string' || s.trim() === '' || s.length > 80))) fail(`markets[${i}].top must be at most 3 [team, code] pairs`);
+    if (seen.has(m.slug) || m.slug === CLUB) fail(`market slug ${m.slug} is duplicated or is the club`);
+    seen.add(m.slug);
+  });
+  if (!Array.isArray(o.retired) || o.retired.some((s) => typeof s !== 'string' || !SLUG_RE.test(s) || seen.has(s) || s === CLUB)) fail('retired must be a list of slugs that are not curated markets');
+  if (!Array.isArray(o.history) || o.history.some((h) => !isObj(h) || !SLUG_RE.test(h.slug) || !isDate(h.date) || !(daysBetween(h.date, o.day) > KEEP_DAYS))) fail(`history must be {slug, date} entries more than ${KEEP_DAYS} days back`);
+  checkLive(o.club, 'streaks/v2/board.json club', { club: true });
   return o;
 }
 
-function validateGated(raw) {
-  const fail = (m) => { throw new Error(`streaks/gated.json: ${m}`); };
+function checkMarketFile(o, slug, board) {
+  const at = `streaks/v2/m/${slug}.json`;
+  const fail = (m) => { throw new Error(`${at}: ${m}`); };
+  if (!isObj(o) || o.v !== 2 || o.slug !== slug) fail('v must be 2 and slug must match the file name');
+  checkMarketMeta(o, at);
+  if (typeof o.own !== 'boolean') fail('own must be a boolean');
+  if (o.day !== board.day) fail('day must equal board.json day');
+  if (!isObj(o.states) || Object.entries(o.states).some(([d, s]) => !isDate(d) || !['dot', 'hollow'].includes(s))) fail('states must map dates to dot or hollow');
+  if (!isObj(o.series) || Object.keys(o.series).sort().join() !== [...SERIES].sort().join()) fail(`series must have exactly ${SERIES.join(', ')}`);
+  for (const s of SERIES) if (o.series[s] !== null) checkLive(o.series[s], `${at} series.${s}`);
+  return o;
+}
+
+function checkDayFile(o, slug, date, board) {
+  const at = `streaks/v2/d/${date}/${slug}.json`;
+  const fail = (m) => { throw new Error(`${at}: ${m}`); };
+  if (!isObj(o) || o.v !== 2 || o.slug !== slug || o.day !== date) fail('v must be 2, slug and day must match the path');
+  checkMarketMeta(o, at);
+  const back = daysBetween(date, board.day);
+  if (back < 1 || back > KEEP_DAYS) fail(`day must be 1-${KEEP_DAYS} days before board.json day`);
+  checkStamp(o, fail);
+  if (!Number.isInteger(o.total) || o.total < 1 || o.total > 1000) fail('total must be an integer 1-1000');
+  if (o.came_in !== null && !(Number.isInteger(o.came_in) && o.came_in >= 0 && o.came_in <= o.total)) fail('came_in must be an integer up to total, or null');
+  for (const k of ['dropped', 'joined']) if (o[k] !== null && o[k] !== undefined && !(Number.isInteger(o[k]) && o[k] >= 0)) fail(`${k} must be a non-negative integer or null`);
+  if (!Array.isArray(o.rows) || o.rows.length !== o.total) fail('rows must hold every row of the board');
+  o.rows.forEach((r, i) => { try { checkRow(r, `rows[${i}]`); } catch (e) { fail(e.message); } });
+  return o;
+}
+
+function checkGated(raw) {
+  const fail = (m) => { throw new Error(`streaks/v2/gated.json: ${m}`); };
   let g;
   try { g = JSON.parse(raw); } catch (e) { fail(e.message); }
   if (!isObj(g) || g.v !== 1) fail('v must be 1');
@@ -105,221 +148,341 @@ function validateGated(raw) {
 const readDir = async (dir) => {
   try { return await readdir(dir); } catch (e) { if (e.code === 'ENOENT') return []; throw e; }
 };
+const readJson = async (file) => {
+  let raw;
+  try { raw = await readFile(file, 'utf8'); } catch (e) { if (e.code === 'ENOENT') return undefined; throw e; }
+  try { return JSON.parse(raw); } catch (e) { throw new Error(`${file}: ${e.message}`); }
+};
 
 /**
- * Read <root>/streaks. null when there is no board.json (no streak pages at all). Otherwise
- * { board, crests: Set of "<id>.<hash>", copies: [[from, rel-in-dist]], gated: whether gated.json ships }.
+ * Read <root>/streaks/v2. null when there is no board.json (no streak pages at all). Otherwise
+ * { board, markets: Map slug -> file, days: [file], images: Set of "<kind>/<id>.<hash>", copies: [[from, rel-in-dist]], gated }.
  */
 export async function readStreaks(root) {
-  const dir = join(root, 'streaks');
-  let raw;
-  try { raw = await readFile(join(dir, 'board.json'), 'utf8'); } catch (e) { if (e.code === 'ENOENT') return null; throw e; }
-  let board;
-  try { board = JSON.parse(raw); } catch (e) { throw new Error(`streaks/board.json: ${e.message}`); }
-  validateBoard(board);
-  const files = (await readDir(join(dir, 'crests'))).filter((f) => CREST_FILE_RE.test(f));
-  const copies = files.map((f) => [join(dir, 'crests', f), `assets/crests/${f}`]);
+  const dir = join(root, 'streaks', 'v2');
+  const board = await readJson(join(dir, 'board.json'));
+  if (board === undefined) return null;
+  checkBoard(board);
+  const markets = new Map();
+  for (const m of board.markets) {
+    const f = await readJson(join(dir, 'm', `${m.slug}.json`));
+    if (f === undefined) throw new Error(`streaks/v2/m/${m.slug}.json is missing (every curated market has one)`);
+    markets.set(m.slug, checkMarketFile(f, m.slug, board));
+  }
+  const days = [];
+  for (const date of (await readDir(join(dir, 'd'))).filter(isDate).sort()) {
+    for (const file of (await readDir(join(dir, 'd', date))).sort()) {
+      const slug = file.replace(/\.json$/, '');
+      if (!file.endsWith('.json') || !markets.has(slug)) throw new Error(`streaks/v2/d/${date}/${file}: not a curated market's file`);
+      days.push(checkDayFile(await readJson(join(dir, 'd', date, file)), slug, date, board));
+    }
+  }
+  const images = new Set();
+  const copies = [];
+  for (const kind of ['team', 'league', 'flag']) {
+    for (const f of (await readDir(join(dir, 'img', kind))).filter((x) => IMG_FILE_RE.test(x))) {
+      images.add(`${kind}/${f.slice(0, -5)}`);
+      copies.push([join(dir, 'img', kind, f), `assets/streaks/${kind}/${f}`]);
+    }
+  }
+  let gated = false;
   try {
-    validateGated(await readFile(join(dir, 'gated.json'), 'utf8'));
-    copies.push([join(dir, 'gated.json'), 'streaks/gated.json']);
+    checkGated(await readFile(join(dir, 'gated.json'), 'utf8'));
+    copies.push([join(dir, 'gated.json'), 'streaks/gated.json']); // the path functions/api/gate.js reads
+    gated = true;
   } catch (e) { if (e.code !== 'ENOENT') throw e; }
-  return { board, crests: new Set(files.map((f) => CREST_FILE_RE.exec(f)[1])), copies, gated: copies.some(([, to]) => to === 'streaks/gated.json') };
+  const data = { board, markets, days, images, copies, gated };
+  const seen = [board.club, ...[...markets.values()].flatMap((m) => Object.values(m.series)), ...days];
+  for (const r of seen.flatMap((b) => b?.rows ?? [])) {
+    for (const k of ['league_logo', 'flag', 'home_crest', 'away_crest']) if (r.f[k] !== null && !images.has(r.f[k])) throw new Error(`streaks/v2: image ${r.f[k]} is named by a row but has no file`);
+  }
+  return data;
 }
 
 // ------------------------------------------------------------------ rendering
 
-function rowHtml(r, crests, withMarket) {
-  const crest = r.crest !== null && crests.has(r.crest)
-    ? `<img class="sk__crest" src="/assets/crests/${escAttr(r.crest)}.webp" alt="" width="36" height="36" loading="lazy">`
-    : `<span class="sk__init" aria-hidden="true">${escHtml(initials(r.team))}</span>`;
-  const dots = [...r.last].map((c) => (c === 'W' ? '<i></i>' : '<i class="l"></i>')).join('');
-  return `<li class="sk" data-ko="${escAttr(r.ko)}">${crest}
-<span class="sk__team">${escHtml(r.team)}</span>
-${r.prob === null ? `<span class="sk__chance sk__chance--none">${escHtml(NO_CHANCE)}</span>` : `<span class="sk__chance" data-figure="streak-prob"><b>${r.prob}%</b> <span>our chance</span></span>`}
-<span class="sk__next">${withMarket ? `${escHtml(r.market)} · ` : ''}Next: ${escHtml(r.home)} v ${escHtml(r.away)} · <time datetime="${escAttr(r.ko)}">${escHtml(whenText(r.ko))}</time> Lagos</span>
-<span class="sk__rec"><span class="sk__dots" role="img" aria-label="Last ${r.n} graded: ${r.hits} of ${r.n}">${dots}</span><span class="sk__frac">${r.hits}/${r.n}</span>${r.run > 0 ? `<span class="sk__run">${r.run} in a row</span>` : ''}</span></li>`;
+const icon = (id, cls = 'ic') => `<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
+
+/** bg.streaks.boards: the Boards pills. */
+const boardsHtml = ({ club = false, hub = false }) => `<div class="bg-status" role="group" aria-label="Boards"><a class="bg-tool" href="/streaks/" aria-pressed="${!club && hub}">All markets</a><a class="bg-tool" href="/streaks/10-10-club/" aria-pressed="${club}">10/10 club</a></div>`;
+const toolbar = (inner) => `<div class="bg-toolbar sk-filters mt-16">${inner}</div>`;
+const pageBody = (inner) => `<div class="sk-main">
+${inner}
+</div>
+${AGE}`;
+
+/** The app's breadcrumb: the Back chip and the trail, Home first. */
+function crumbs(trail) {
+  const all = [['Home', '/'], ...trail];
+  const up = all.slice(0, -1).map((c) => c[1]).filter((p) => p !== null).at(-1);
+  const nav = all.map(([label, path], i) => (i === all.length - 1 ? `<span aria-current="page">${escHtml(label)}</span>` : `<a href="${escAttr(path)}">${escHtml(label)}</a><span aria-hidden="true">›</span>`)).join('');
+  return `<div class="fd-backbar"><a class="bg-back" href="${escAttr(up)}"><span aria-hidden="true">&lsaquo;</span> Back</a></div><nav class="fd-crumb" aria-label="Breadcrumb">${nav}</nav>`;
 }
 
-// No whitespace inside, so a list with no rows is :empty (streaks.css hides it) and streaks.js can append to it.
-const listHtml = (rows, crests, withMarket) => `<ul class="sk-list" role="list" data-rows>${rows.map((r) => rowHtml(r, crests, withMarket)).join('')}</ul>`;
-
-const OFFER = `${DISCOUNT_PCT}% off subscription payments while they stay subscribed, plus ${PLAN_CREDITS_PCT}% more plan Credits`;
-
-function ctaHtml(id, formPrefix = 'sk') {
-  return `<section class="sk-cta" aria-labelledby="cta-${id}">
-<p class="t-lbl">Founding members · ${fmtInt(TOTAL_PLACES)} places</p>
-<h2 id="cta-${id}">Be one of our first ${fmtInt(TOTAL_PLACES)} members</h2>
-<p data-figure="offer">Founding members get ${OFFER}, early access to new features and priority support.</p>
-${waitlistForm({ idPrefix: formPrefix, places: false })}
-</section>`;
+/** bg.pick_foot + bg.dropdown around the league list (the League picker). */
+function leaguePicker(leagues) {
+  const body = `<label class="bg-pick__search">${icon('i-search')}<input type="search" autocomplete="off" spellcheck="false" placeholder="Search ${leagues.length} leagues" aria-label="Search leagues" data-picker-search></label>
+<div class="bg-pick__list" role="group" aria-label="Leagues">${leagues.map(([id, name, n]) => `<label class="bg-pick__opt"><input type="checkbox" checked data-league="${id}"><span class="bg-pick__name">${escHtml(name)}</span><span class="sk-pc">${n}</span></label>`).join('')}</div>
+<div class="bg-pick__foot v5-scfoot"><div class="bg-pick__actions"><button type="button" class="bg-btn bg-btn--quiet" data-scope-none>Clear all</button><button type="button" class="bg-btn bg-btn--quiet" data-scope-all>Select all</button></div><button type="button" class="bg-btn bg-btn--primary" data-dd-close>Apply Filter</button></div>`;
+  return `<div class="bg-dd" data-dd data-dd-float data-dd-sheet>
+  <button class="bg-tool" type="button" data-dd-trigger data-picker="leagues" aria-expanded="false" aria-controls="bg-pick-leagues">${icon('i-globe', 'ic ic--s')} <span data-dd-label>Leagues</span> <span class="bg-tool__count" data-picker-count hidden></span></button>
+  <div class="bg-dd__panel" id="bg-pick-leagues" role="group" aria-labelledby="bg-pick-leagues-t" data-dd-panel data-picker-panel="leagues" hidden>
+    <div class="bg-dd__head"><h2 class="bg-menu__title" id="bg-pick-leagues-t">Leagues</h2><span class="bg-pick__sub" data-picker-sub></span><button class="bg-menu__close bg-dd__x" type="button" data-dd-close aria-label="Close">${icon('i-x', 'ic ic--s')}</button></div>
+    <div class="bg-pick__body" data-dd-body data-picker-body>${body}</div>
+  </div>
+</div>`;
 }
 
-function lockHtml(id, headline, gated) {
-  // Without gated.json no join opens the board (DROP 1: the unlock ships with the D1 waitlist), so the card promises nothing it can't do.
-  const open = gated
-    ? `<h2 id="lk-${id}">Join the founders list to see the full board</h2>
-<p data-figure="offer">The board opens straight away on this device. Founding members also get ${OFFER}.</p>
-${waitlistForm({ idPrefix: 'sk', places: false })}
-<p class="sk-lock__alt">Already on the list? Enter the same email and the board opens.</p>`
-    : `<h2 id="lk-${id}">Join the founders list</h2>
-<p data-figure="offer">Founding members get ${OFFER}.</p>
-${waitlistForm({ idPrefix: 'sk', places: false })}`;
-  return `<section class="sk-lock sk-gated" data-lock aria-labelledby="lk-${id}">
-<p class="sk-lock__n">${LOCK_ICON}${escHtml(headline)}</p>
-${open}
-</section>`;
+/** bg.date_row: 7 day pills, the paging arrows and "Pick a date"; the states are static (data-states-url is empty). */
+function dateRow({ today, day, states, root }) {
+  const stateOf = (iso) => (states[iso] === undefined ? null : { m: states[iso], a: states[iso] === 'hollow' ? 'Today’s board' : 'A finished board' });
+  const near = Object.fromEntries(Object.keys(states).sort().filter((k) => Math.abs(daysBetween(day, k)) <= 8).map((k) => [k, { ...stateOf(k), t: null }]));
+  const home = day >= addDays(today, -5) && day <= addDays(today, 1);
+  const from = home ? addDays(today, -5) : addDays(day, -3);
+  const pills = Array.from({ length: 7 }, (_, i) => {
+    const iso = addDays(from, i);
+    const st = stateOf(iso) ?? { m: 'unknown', a: '' };
+    const c = d3(iso);
+    const lbl = `${DOW[c.getUTCDay()]} ${c.getUTCDate()} ${MON[c.getUTCMonth()]}${st.a !== '' ? `, ${st.a}` : ''}`;
+    const fig = st.m !== 'unknown' && iso <= today ? '–' : '';
+    return `<a class="bg-day" href="${escAttr(`${root}${iso === today ? '' : `${iso}/`}`)}" data-date="${iso}" data-days="${st.m}"${iso === today ? ' data-today=""' : ''}${iso === day ? ' aria-current="date"' : ''} aria-label="${escAttr(lbl)}" title="${escAttr(st.a)}"><span class="bg-day__dow">${DOW[c.getUTCDay()]}</span><span class="bg-day__dm"><span class="bg-day__num">${c.getUTCDate()}</span><span class="bg-day__mon">${MON[c.getUTCMonth()].slice(0, 3)} ’${String(c.getUTCFullYear()).slice(2)}</span></span><span class="bg-day__st"><span class="bg-day__state"></span><span class="bg-day__pct">${fig}</span></span></a>`;
+  }).join('\n      ');
+  return `  <div class="bg-dates mt-16" data-datepicker data-path="${escAttr(root)}" data-base=""
+       data-today="${today}" data-selected="${day}" data-floor="${addDays(today, -KEEP_DAYS)}" data-ceiling="${today}"
+       data-panel="#bg-calendar" data-states="${escAttr(JSON.stringify(near))}" data-states-url="">
+    <button class="bg-dates__nav" type="button" data-dstep="-1" aria-label="Previous day">${icon('i-left')}</button>
+    <button class="bg-dates__nav" type="button" data-step="-1" aria-label="Earlier days">${icon('i-left')}</button>
+    <div class="bg-dates__strip" data-strip${home ? (day > today ? ' data-home="next"' : ' data-home') : ''} role="group" aria-label="Choose a day">
+      ${pills}
+    </div>
+    <button class="bg-dates__nav" type="button" data-step="1" aria-label="Later days">${icon('i-right')}</button>
+    <button class="bg-dates__nav" type="button" data-dstep="1" aria-label="Next day">${icon('i-right')}</button>
+    <button class="bg-dates__month" type="button" data-openmonth data-menu="#bg-calendar" data-menu-align="end" aria-label="Pick a date">
+      ${icon('i-cal')} <span>Pick a date</span>
+    </button>
+  </div>`;
 }
 
-// h = 'h2' inside a live page's hidden finished block, so a page never carries two <h1>.
-const finishedHtml = (series, date, formPrefix, h = 'h1') => `<div class="sk-done"><p class="t-lbl">${escHtml(`${SERIES[series].label} · ${dayTitle(date)}`)}</p><${h} class="t-d1">This board has finished</${h}>
-<p class="sk-lede">${escHtml(`Every match on ${dayName(date)}'s board has kicked off. Today's board is up now.`)}</p>
-<p class="sk-done__act"><a class="bg-btn bg-btn--primary" href="/streaks/">See today's board</a></p></div>
-${ctaHtml(`${series}-${date}`, formPrefix)}`;
+/** bg.date_panel with the streak boards' own key. */
+const datePanel = () => `<div class="bg-menu bg-menu--cal" id="bg-calendar" popover role="dialog" data-menu-focus="self" aria-labelledby="bg-cal-title">
+  <div class="bg-menu__head bg-menu__head--row">
+    <h2 class="bg-menu__title" id="bg-cal-title">Pick a date</h2>
+    <button class="bg-menu__close" type="button" data-closepanel aria-label="Close">${icon('i-x', 'ic ic--s')}</button>
+  </div>
+  <div class="bg-cal__bar">
+    <button class="bg-dates__nav" type="button" data-month="-1" aria-label="Previous month">${icon('i-left')}</button>
+    <span class="bg-cal__spacer"></span>
+    <button class="bg-dates__nav" type="button" data-month="1" aria-label="Next month">${icon('i-right')}</button>
+  </div>
+  <div class="bg-cal__months" data-calgrid></div>
+  <div class="bg-cal__key">
+    <span><i data-days="dot"></i> A finished board, with its results</span>
+    <span><i data-days="hollow"></i> Today’s board</span>
+  </div>
+</div>`;
 
-/** The app's dated GEO sentence (answer engines quote it), when the feed sent one. */
-const geoHtml = (geo) => (geo ? `\n<p class="sk-geo">${escHtml(geo)}</p>` : '');
+/** The members-only frame (bg.unlock_panel) with the teaser's founders form in place of Sign in / Create free account. */
+function lockFrame(locked, { n, scope, gated }) {
+  const heading = `${locked.count} more ${locked.count === 1 ? 'team ranks' : 'teams rank'} above these`;
+  return `<div class="bg-unlock-stage" data-lock><div class="bg-unlock-stage">
+<div class="bg-unlock__sk" aria-hidden="true"><div></div><div></div><div></div><div></div><div></div></div>
+<section class="bg-unlock" aria-labelledby="bg-unlock-h">
+  <span class="bg-unlock__badge">${icon('i-lock', 'ic ic--xs')}Founders list</span>
+  <h2 id="bg-unlock-h">${escHtml(heading)}</h2>
+  <p class="sk-hook">${escHtml(hookLine(locked, n, scope))}</p>
+  <p data-figure="offer">Founding members get ${OFFER}.</p>
+  ${waitlistForm({ idPrefix: 'sk', places: false })}
+  ${gated ? '<p class="sk-lock__alt">Already on the list? Enter the same email and the board opens.</p>' : ''}
+</section>
+</div></div>`;
+}
 
-const explainer = (label) => `<section class="sk-about" aria-labelledby="about-h">
-<h2 id="about-h">How to read this board</h2>
-<p>${escHtml(`This board lists teams that came in for ${label} in their recent graded matches. Each row shows the team's last graded matches as dots, a filled dot for every match where it came in, and how many in a row it is on right now.`)}</p>
-<p>The percentage is our chance for the team's next match. A team leaves the board at kick-off, and a new board goes up every morning.</p>
-</section>`;
+/** The market page and the club page share this: hero lines come from `head`, the cards and the frame from the board. */
+function boardBody({ head, metaTail, b, ctx, past, empty, tool, about }) {
+  const rows = b?.rows ?? [];
+  const n = rows[0]?.pick.n ?? ctx.n;
+  const meta = b && b.updated !== '' ? `<p class="sk-meta">Updated <b>${escHtml(b.updated)} Lagos</b> · ${fmtDay(ctx.day)} · ${metaTail(n)}${b.dropped > 0 ? ` · ${b.dropped} dropped off since yesterday` : ''}${b.joined > 0 ? ` · ${b.joined} new today` : ''}</p>` : '';
+  const locked = !past && b?.locked;
+  const list = rows.length || locked ? `<ol class="bg-fixtures" role="list" aria-label="${escAttr(ctx.listLabel)}" data-rows>${rows.map((r) => cardHtml(r, { market: ctx.market, venue: ctx.venue, showMarket: ctx.showMarket, live: !past })).join('')}</ol>` : `<p class="sk-empty">${empty}</p>`;
+  return `${head(meta)}
+${b?.geo ? `<p class="sk-geo">${escHtml(b.geo)}</p>` : ''}
+${tool}
+${past && b ? `<p class="sk-done__line">${b.came_in === null ? 'This board has finished.' : `This board has finished. <b>${b.came_in} of ${b.total} streaks came in.</b>`}</p>\n` : ''}${locked ? `${lockFrame(b.locked, { n, scope: ctx.scope, gated: ctx.gated })}\n` : ''}${list}
+${about}`;
+}
 
 /**
  * Everything the build needs from the streaks data.
- * @param {{board: object, crests: Set<string>, copies: Array, gated?: boolean}} s  readStreaks() result
- * @param {{waitlist: string, streaks: string}} scripts  the two script paths (build.mjs's SCRIPT)
- * @returns {{pages: object[], indexed: string[], lastmod: string, llms: string, redirects: string, copies: Array}}
+ * @param {object} s  readStreaks() result
+ * @param {{origin: string, scripts: object}} o  scripts: the same-origin module paths build.mjs knows
+ * @returns {{pages: object[], indexed: string[], lastmod: string, llms: string, redirects: string, copies: Array, lds: object[]}}
  */
-export function renderStreaks({ board: b, crests, copies, gated = false }, { origin, scripts }) {
-  const genMs = Date.parse(b.generated_at);
-  const genDate = lagosParts(b.generated_at).date;
-  const u = lagosParts(b.saved_at);
-  const updated = `Updated <b>${u.hm} Lagos</b> · ${u.dow} ${u.day} ${u.mon}`;
-  const gatedLd = { jsonLd: [GATED_LD] };
+export function renderStreaks({ board: b, markets, days, copies, gated }, { origin, scripts }) {
   const pages = [];
   const indexed = [];
-
-  const historyIds = new Set(b.history.map((h) => `${h.series}/${h.day}`));
-  const dayMeta = (series, date) => ({
-    title: `${SERIES[series].label}: ${dayTitle(date)}`,
-    description: `The ${SERIES[series].label} board for ${dayTitle(date)}: teams on a run, with our chance for their next game.`,
-    noindex: true,
-    ogImage: OG_DEFAULT,
-  });
-  const finishedPage = (series, day, date) => pages.push({
-    path: `/streaks/${series}/${day}/`,
-    ...dayMeta(series, date),
-    body: `<p class="sk-crumbs"><a href="/streaks/">Streaks</a> / ${escHtml(SERIES[series].label)}</p>\n${finishedHtml(series, date, 'sk')}\n${AGE}`,
-    scripts: [scripts.waitlist],
-  });
-
-  // Day pages: live rows + lock, or the finished state (history, or the board's last kickoff has passed).
-  const live = [];
-  for (const s of b.series) {
-    const id = `${s.series}/${s.day}`;
-    if (historyIds.has(id) || Date.parse(s.last_ko) <= genMs) {
-      finishedPage(s.series, s.day, s.date);
-      continue;
-    }
-    live.push(s);
-    const n = s.total - s.rows.length;
-    const lede = SERIES[s.series].lede(dayName(s.date));
-    const tail = n > 0
-      ? lockHtml(id.replace('/', '-'), `${plural(n, 'more team', 'more teams')} on ${dayName(s.date)}'s ${SERIES[s.series].label}`, gated)
-      : s.rows.length > 0 ? ctaHtml(id.replace('/', '-')) : `<p class="sk-empty">Today's board goes up this morning.</p>\n${ctaHtml(id.replace('/', '-'))}`;
-    pages.push({
-      path: `/streaks/${id}/`,
-      ...dayMeta(s.series, s.date),
-      body: `<p class="sk-crumbs"><a href="/streaks/">Streaks</a> / ${escHtml(SERIES[s.series].label)}</p>
-<div data-live>
-<div class="sk-hero"><p class="t-lbl">${escHtml(SERIES[s.series].label)}</p><h1 class="t-d1">${escHtml(dayTitle(s.date))}</h1>
-<p class="sk-lede">${escHtml(lede)}</p>
-<p class="sk-meta">${updated} · ${teams(s.total)} · matches drop off at kick-off</p>${geoHtml(s.geo)}</div>
-${listHtml(s.rows, crests, true)}
-${tail}
-</div>
-<div data-finished hidden>${finishedHtml(s.series, s.date, 'skf', 'h2')}</div>
-${AGE}`,
-      scripts: [scripts.waitlist, scripts.streaks],
-      mainData: { board: id, lastKo: s.last_ko },
-      ...(n > 0 ? gatedLd : {}),
-    });
-  }
-
-  // History within the window keeps a finished page; older days redirect (only where no page exists).
-  const have = new Set(pages.map((p) => p.path));
-  const since = addDays(genDate, -HISTORY_DAYS);
-  const redirects = [];
-  for (const h of b.history) {
-    const path = `/streaks/${h.series}/${h.day}/`;
-    if (have.has(path)) continue;
-    if (h.date >= since) { finishedPage(h.series, h.day, h.date); have.add(path); } else redirects.push(`${path} /streaks/ 301`, `${path.slice(0, -1)} /streaks/ 301`);
-  }
-
-  // Market pages.
-  for (const m of b.markets) {
-    const n = m.total - m.rows.length;
-    const path = `/streaks/${m.slug}/`;
-    const tail = n > 0
-      ? lockHtml(m.slug, `${plural(n, 'more team', 'more teams')} on today's ${m.label} board`, gated)
-      : m.rows.length > 0 ? ctaHtml(m.slug) : `<p class="sk-empty">${m.saved ? 'This board has finished.' : "Today's board goes up this morning."}</p>\n${ctaHtml(m.slug)}`;
-    if (m.rows.length > 0) indexed.push(path);
-    pages.push({
-      path,
-      // The app's own title and description for the same path, so rankings carry over at cut-over (D558).
-      title: `${m.label}: teams on a run`,
-      fullTitle: `${m.label} streaks today: teams on a run | BetGaffer`,
-      description: `Teams on a run for ${m.label}: how many of their last 10 graded matches they came in, and our chance for their next game.`,
-      noindex: m.rows.length === 0,
-      body: `<p class="sk-crumbs"><a href="/streaks/">Streaks</a> / ${escHtml(m.label)}</p>
-<div class="sk-hero"><p class="t-lbl">Today's board</p><h1 class="t-d1">${escHtml(`${m.label}: teams on a run`)}</h1>
-<p class="sk-lede">${escHtml(`Teams that came in for ${m.label} in their recent graded matches, with our chance for their next game.`)}</p>
-<p class="sk-meta">${updated} · Last 10 graded matches · matches drop off at kick-off</p>${geoHtml(m.geo)}</div>
-${explainer(m.label)}
-${listHtml(m.rows, crests, false)}
-${tail}
-${AGE}`,
-      scripts: [scripts.waitlist, scripts.streaks],
-      mainData: { board: m.slug },
-      ogImage: OG_DEFAULT,
-      ...(n > 0 ? gatedLd : {}),
-    });
-  }
+  const lds = [GATED_LD];
+  const shell = { styles: ['/assets/css/streaks-app.css'], bodyAttrs: { 'data-view': 'list' }, bodyStart: SPRITE, ogImage: OG_DEFAULT };
 
   // Hub.
-  // The hub keeps the HUB_BOARDS boards with the highest chance on view (68 markets x 3 rows was too long; equal team counts
-  // left them alphabetical); the modal links every market page.
-  const best = (m) => Math.max(...m.rows.map((r) => r.prob)); // a chance-less (null) row counts as 0, so its board sorts last
-  const shown = b.markets.filter((m) => m.rows.length > 0).sort((x, y) => best(y) - best(x) || x.label.localeCompare(y.label)).slice(0, HUB_BOARDS);
-  const sheet = b.markets.length > 5 // more than five choices go in a panel, never inline
-    ? `<details class="sk-mkts"><summary class="bg-btn bg-btn--ghost">${escHtml(`All ${b.markets.length} markets`)}</summary><nav class="sk-sheet" aria-label="All markets"><ul>${
-      b.markets.map((m) => `<li><a href="/streaks/${escAttr(m.slug)}/">${escHtml(m.label)}<span class="mono">${m.total}</span></a></li>`).join('')}</ul></nav></details>`
-    : '';
-  const days = live.map((s) => `<a href="/streaks/${escAttr(s.series)}/${escAttr(s.day)}/"><b>${escHtml(`${SERIES[s.series].label} · ${dayShort(s.date)}`)}</b><span>${escHtml(`${teams(s.total)}, ${SERIES[s.series].blurb}`)}</span></a>`).join('\n');
-  const sections = shown.map((m, i) => `<div class="sk-bar"><h2>${escHtml(m.label)}</h2>${i === 0 ? sheet : ''}</div>
-${listHtml(m.rows, crests, false)}<a class="sk-more" href="/streaks/${escAttr(m.slug)}/">See the full board →</a>`).join('\n');
-  indexed.unshift('/streaks/');
+  const teams = b.markets.reduce((s, m) => s + m.teams, 0);
+  const groups = new Map();
+  for (const m of b.markets) groups.set(FAMILIES[m.family] ? m.family : 'other', [...(groups.get(FAMILIES[m.family] ? m.family : 'other') ?? []), m]);
+  const order = Object.keys(FAMILIES).filter((k) => groups.has(k));
+  const hubLd = { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Football streaks today', numberOfItems: b.markets.length,
+    itemListElement: b.markets.map((m, i) => ({ '@type': 'ListItem', position: i + 1, name: `${m.name}: ${m.teams} on a run`, url: `${origin}/streaks/${m.slug}/` })) };
+  if (teams > 0) lds.push(hubLd);
+  const fam = (k) => `<section class="sk-fam" id="${k}"><h2 class="sk-fam__h">${escHtml(FAMILIES[k])} <span>${groups.get(k).length} ${groups.get(k).length === 1 ? 'market' : 'markets'}</span></h2>
+    <ul class="sk-mgrid" role="list">${groups.get(k).map((m) => `
+      <li class="sk-mcard"><a href="/streaks/${escAttr(m.slug)}/"><span class="sk-mcard__eye">${escHtml(FAMILIES[k])}</span><b class="sk-mcard__t">${escHtml(m.name)}</b>
+        <span class="sk-mcard__n"><b>${m.teams}</b> ${m.teams === 1 ? 'team' : 'teams'} on a run today · best run <b>${m.best}</b></span>
+        <span class="sk-mcard__top">${m.top.map(([t, code]) => `<span class="sk-chip"><i aria-hidden="true">${escHtml(code)}</i>${escHtml(t)}</span>`).join('')}</span>
+        <span class="sk-mcard__go">See the board ›</span></a></li>`).join('')}</ul></section>`;
   pages.push({
     path: '/streaks/',
-    title: 'Streaks: teams on a run',
-    fullTitle: 'Football streaks today: teams on a run, by market | BetGaffer', // the app's hub title (D558 cut-over parity)
+    title: 'Football streaks today: teams on a run, by market',
+    fullTitle: 'Football streaks today: teams on a run, by market | BetGaffer',
     description: 'Every football market with teams on a run today: how many of their last 10 graded matches they came in, and our chance for their next game.',
-    noindex: shown.length === 0,
-    body: `<div class="sk-hero"><p class="t-lbl">Streaks</p>
-<h1 class="t-d1">Teams on a run, by market</h1>
-<p class="sk-lede">Teams that came in for the same market in their recent graded matches, with our chance for their next game. Matches drop off this page at kick-off.</p>
-<p class="sk-meta">${updated} · Last 10 graded matches</p>${geoHtml(b.geo)}</div>
-${days ? `<div class="sk-series">\n${days}\n</div>\n` : ''}${sections || '<p class="sk-empty">Today\'s boards go up this morning.</p>'}
-<p class="sk-note">A team is listed only when we have a probability for its next match. Ties are ranked by our chance.</p>
-${ctaHtml('streaks')}
-${AGE}`,
-    scripts: [scripts.waitlist, scripts.streaks],
-    ogImage: OG_DEFAULT,
+    noindex: teams === 0,
+    body: pageBody(`${crumbs([['Streaks', '/streaks/']])}
+  <div class="sk-hero">
+    <p class="t-lbl">Streaks</p>
+    <h1 class="sk-h1">Teams on a run, by market</h1>
+    <p class="sk-lede">Every market where teams came in for the same bet in their recent graded matches. Pick a market to see its teams and their next match.</p>
+    ${b.updated !== '' ? `<p class="sk-meta">Updated <b>${escHtml(b.updated)} Lagos</b> · ${fmtDay(b.day)} · Last 10 graded matches</p>` : ''}
+  </div>
+  ${b.geo ? `<p class="sk-geo">${escHtml(b.geo)}</p>` : ''}
+  ${toolbar(boardsHtml({ hub: true }))}
+  <nav class="sk-jump" aria-label="Market families">${order.map((k) => `<a class="bg-tool" href="#${k}">${escHtml(FAMILIES[k])}</a>`).join('')}</nav>
+  ${order.map(fam).join('\n  ')}`),
+    jsonLd: teams > 0 ? [hubLd] : [],
+    ...shell,
+  });
+  if (teams > 0) indexed.push('/streaks/');
+
+  // Club.
+  const c = b.club;
+  const clubHead = (meta) => `${crumbs([['Streaks', '/streaks/'], ['10/10 club', '/streaks/10-10-club/']])}
+  <div class="sk-hero">
+    <p class="t-lbl">Today’s board</p>
+    <h1 class="sk-h1">10/10 club: teams on a perfect run</h1>
+    <p class="sk-lede">Teams that came in for the same market in every one of their recent graded matches, with our chance for their next game.</p>
+    ${meta}
+  </div>`;
+  pages.push({
+    path: `/streaks/${CLUB}/`,
+    title: '10/10 club: teams that came in every time',
+    fullTitle: '10/10 club: teams that came in every time | BetGaffer',
+    description: `Teams that came in for the same market in all of their last ${c.rows[0]?.pick.n ?? 10} graded matches, with our chance for their next game.`,
+    noindex: true,
+    body: pageBody(boardBody({
+      head: clubHead,
+      metaTail: () => 'Across all markets · matches drop off at kick-off',
+      b: c,
+      ctx: { day: b.day, n: 10, listLabel: 'Teams on a perfect run', market: '', venue: '', showMarket: true, scope: 'team', gated },
+      past: false,
+      empty: 'Nobody is on a perfect run today. <a href="/streaks/">See the other boards</a>.',
+      tool: toolbar(boardsHtml({ club: true })),
+      about: '',
+    })),
+    scripts: [...(c.locked ? [scripts.waitlist] : []), scripts.streaks],
+    mainData: { board: CLUB },
+    ...(c.locked ? { jsonLd: [GATED_LD] } : {}),
+    ...shell,
   });
 
+  // Market pages: today's last-10 board, the 5 splits, and the finished days.
+  const dayFiles = Map.groupBy(days, (d) => d.slug);
+  for (const [slug, m] of markets) {
+    const name = m.name;
+    const todayRoot = `/streaks/${slug}/`;
+    const statesOf = m.states;
+    for (const series of SERIES) {
+      const s = m.series[series];
+      const split = series !== 'last-10';
+      const w = series.startsWith('last-5') ? 5 : 10;
+      const venue = series.endsWith('-home') ? 'at home' : series.endsWith('-away') ? 'away' : '';
+      const v = series.endsWith('-home') ? 'home' : series.endsWith('-away') ? 'away' : 'any';
+      const to = (win, vv) => `${todayRoot}${win === 10 && vv === 'any' ? '' : `last-${win}${vv === 'any' ? '' : `-${vv}`}/`}`;
+      const path = split ? `${todayRoot}${series}/` : todayRoot;
+      pages.push(marketPage({
+        path, slug, name, m, s, series, split, venue, w, v, to, root: todayRoot, today: b.day, past: false, day: b.day, gated, scripts, shell,
+        trail: [['Streaks', '/streaks/'], [name, todayRoot]],
+        title: `${name} streaks today${split ? `, last ${w} ${{ home: 'home ', away: 'away ', any: '' }[v]}matches` : ''}: teams on a run | BetGaffer`,
+        noindex: split || !s || s.total === 0,
+        board: split ? `${slug}/${series}` : slug,
+      }));
+      if (!split && s && s.total > 0) indexed.push(todayRoot);
+    }
+    for (const d of dayFiles.get(slug) ?? []) {
+      pages.push(marketPage({
+        path: `${todayRoot}${d.day}/`, slug, name, m, s: d, series: 'last-10', split: false, venue: '', w: 10, v: 'any', to: () => todayRoot, root: todayRoot, today: b.day, past: true, day: d.day, gated, scripts, shell,
+        trail: [['Streaks', '/streaks/'], [name, todayRoot], [fmtDmy(d.day), `${todayRoot}${d.day}/`]],
+        title: `${name} streaks, ${fmtDmy(d.day)}: teams on a run | BetGaffer`,
+        noindex: true,
+        board: null,
+      }));
+    }
+  }
+
+  const have = new Set(pages.map((p) => p.path));
+  const redirects = [
+    ...b.retired.flatMap((s) => [`/streaks/${s}/ /streaks/ 301`, `/streaks/${s} /streaks/ 301`]),
+    `/streaks/${CLUB}/:day /streaks/${CLUB}/ 301`, `/streaks/${CLUB}/:day/ /streaks/${CLUB}/ 301`,
+    ...b.history.flatMap((h) => (have.has(`/streaks/${h.slug}/${h.date}/`) ? [] : [`/streaks/${h.slug}/${h.date}/ /streaks/ 301`, `/streaks/${h.slug}/${h.date} /streaks/ 301`])),
+  ];
   const llms = `## Streaks\n\n- [Streaks](${origin}/streaks/): teams on a run for the same market in their recent graded matches\n`
-    + b.markets.map((m) => `- [${m.label}](${origin}/streaks/${m.slug}/): teams that came in for this market in their recent graded matches\n`).join('')
+    + b.markets.map((m) => `- [${m.name}](${origin}/streaks/${m.slug}/): teams that came in for this market in their recent graded matches\n`).join('')
     + '\n';
-  return { pages, indexed, lastmod: b.saved_at, llms, redirects: redirects.length ? `${redirects.join('\n')}\n` : '', copies };
+  return { pages, indexed, lastmod: b.generated_at, llms, redirects: `${redirects.join('\n')}\n`, copies, lds };
+}
+
+/** One /streaks/<slug>/…/ page: today's board, a split, or a finished day (the app's market page). */
+function marketPage({ path, slug, name, m, s, series, split, venue, w, v, to, root, today, past, day, gated, scripts, shell, trail, title, noindex, board }) {
+  const rows = s?.rows ?? [];
+  const lg = new Map();
+  for (const r of rows) lg.set(r.f.league_id, [r.f.league_id, r.f.league, (lg.get(r.f.league_id)?.[2] ?? 0) + 1]);
+  const leagues = [...lg.values()].sort((x, y) => y[2] - x[2] || x[1].localeCompare(y[1]));
+  const seg = (label, href, on) => `<a href="${escAttr(href)}" aria-pressed="${on}">${escHtml(label)}</a>`;
+  const tool = `<div class="sk-nav">
+    <div class="bg-toolbar sk-filters mt-16">
+      ${boardsHtml({})}
+      ${leagues.length > 1 ? leaguePicker(leagues) : ''}
+      ${past ? '' : `<div class="bg-seg bg-seg--picks sk-seg" role="group" aria-label="Record">${seg('Last 10', to(10, v), w === 10)}${seg('Last 5', to(5, v), w === 5)}</div>
+      <div class="bg-seg bg-seg--picks sk-seg" role="group" aria-label="Venue">${seg('Any', to(w, 'any'), v === 'any')}${seg('Home', to(w, 'home'), v === 'home')}${seg('Away', to(w, 'away'), v === 'away')}</div>`}
+    </div>
+    <div class="bg-nav sk-daynav">
+${dateRow({ today, day, states: m.states, root })}
+    </div>
+  </div>`;
+  const body = boardBody({
+    metaTail: (n) => `Last ${n} graded matches${venue === '' ? '' : ` ${venue}`}${past ? '' : ' · matches drop off at kick-off'}`,
+    head: (meta) => `${crumbs(trail)}
+  <div class="sk-hero">
+    <p class="t-lbl">${past ? fmtDowDmy(day) : 'Today’s board'}</p>
+    <h1 class="sk-h1">${escHtml(name)}: teams on a run</h1>
+    <p class="sk-lede">Teams that came in for ${escHtml(name)} in their recent graded matches${m.own ? ', with their record.' : ', with our chance for their next game.'}</p>
+    ${meta}
+  </div>`,
+    b: s,
+    ctx: { day, n: w, listLabel: 'Teams on a run', market: name, venue, showMarket: false, scope: m.scope, gated },
+    past,
+    empty: `${split ? 'No team is on a run here today.' : s === null ? 'Today’s board goes up this morning.' : 'This board has finished.'} <a href="/streaks/">See the other boards</a>.`,
+    tool,
+    about: `<section class="sk-about"><h2>How to read this board</h2>
+    <p>Each card is the team’s next match. The flame line shows its last graded matches for ${escHtml(name)}, a filled dot for every match where it came in, and how many in a row it is on right now.</p>
+    <p>${m.own ? 'These cards show the team’s record only, not a prediction.' : 'The percentage is our chance for that match.'} A team leaves the board at kick-off, and a new board goes up every morning.</p></section>
+  ${datePanel()}`,
+  });
+  return {
+    path,
+    title: title.replace(/ \| BetGaffer$/, ''),
+    fullTitle: title,
+    description: `Teams on a run for ${name}: how many of their last 10 graded matches they came in${m.own ? ', with their record only.' : ', and our chance for their next game.'}`,
+    noindex,
+    body: pageBody(body),
+    scripts: [...(s?.locked ? [scripts.waitlist] : []), scripts.menu, scripts.dropdown, scripts.datepicker, scripts.streaks],
+    ...(board ? { mainData: { board, market: name, venue } } : {}),
+    ...(s?.locked && !past ? { jsonLd: [GATED_LD] } : {}),
+    ...shell,
+  };
 }
