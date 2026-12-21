@@ -125,8 +125,6 @@ refuses `show_prices: true` while `tiers` is empty.
 - [ ] Settings → **Variables and Secrets** → **Production** → **Add**:
   - [ ] `WAITLIST_HOST` = `betgaffer.com` (plain text). Any other host, including
         `<project>.pages.dev`, gets 503 from the waitlist — those hosts bypass the WAF rule.
-  - [ ] Optional: `REFERRAL_CAP` (default 20) and `SHOW_POSITION` (`1` shows the queue position on the thanks
-        screen; default off until the operator decides D31).
   - [ ] `WAITLIST_SECRET` = 32 or more random characters, type **Secret** (encrypted). Generate it into a file
         outside every repo, never on screen, and paste it from that file:
 
@@ -147,7 +145,10 @@ node tools/new-secret.mjs --key C:/Users/<you>/Desktop/betgaffer-secrets/streaks
 
 **Reading the referral counts** (operator, D1 console or `wrangler d1 execute betgaffer-waitlist --remote --command "..."`):
 `SELECT j.id, j.email, j.referrals, r.email AS referred_by FROM joins j LEFT JOIN joins r ON r.ref_code = j.referred_by ORDER BY j.referrals DESC, j.id`.
-Members see only their own count, at `/join/<code>/count` (120 an hour per IP; count only), on a return visit to `/waitlist/`.
+Invite order (rank) is read here at invite time: `MIN(referrals, 20) DESC, id ASC`. No page shows a place, a link or a count
+(6c Security 12-21: with no email check, any of them would tell a stranger whether an address is on the list; D681).
+A successful join, new or existing, answers the same and sets `bg_fl` (HttpOnly) and `bg_fl_h`, 180 days: the device is
+recognised (streak boards open via `/api/gate`, forms show "You're on the founders list"); the privacy page names both.
 
 Without the `DB` binding, the secret (or a secret under 32 characters) or `WAITLIST_HOST`, the waitlist
 answers "temporarily unavailable" (503). It never pretends to succeed.
@@ -167,7 +168,7 @@ readable without JavaScript.
     timeout are 10 seconds).
 
   This is the primary limit. The Function's own limit (60 attempts per hour per IP, D561, kept in
-  Cloudflare's cache; also 300 places reads, 120 `/join/` opens and 120 `/join/<code>/count` reads an hour) is only a per-data-centre backstop. Without
+  Cloudflare's cache; also 300 places reads, 120 `/join/` opens an hour) is only a per-data-centre backstop. Without
   `WAITLIST_SECRET` the `/join/` route answers 503.
 - [ ] **Under Attack Mode: OFF** (zone Overview → Quick Actions; off by default). The old Security
       Level values such as "Essentially Off" no longer exist; Security Level now only toggles Under

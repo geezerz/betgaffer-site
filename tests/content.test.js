@@ -1,6 +1,7 @@
 // Task 5: features page, legal documents (privacy, terms, refunds) and the banned-phrase module.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import siteConfig from '../site/config.js';
 import { BANNED, ALLOW, findBanned } from '../site/lib/claims.js';
 import * as features from '../site/content/features.js';
@@ -319,7 +320,7 @@ test('privacy: NDPA 2023 content, the Cloudflare transfer, retention, rights, br
     'Nigeria Data Protection Act 2023',
     'Nigeria Data Protection Commission',
     'your email address and the time you submitted it',
-    'This site sets no cookies',
+    'We set two cookies, and only when you join the founders list',
     'Cloudflare Web Analytics',
     'cookieless',
     'Cloudflare, Inc.',
@@ -363,14 +364,19 @@ test('privacy: review I1-I4, I6-I8 wording is exact', () => {
     'Data protection law in the United States may protect your address less than Nigerian law does.',
     // I4
     'counts sign-up attempts from each IP address (for IPv6, each /56 network) using a keyed one-way hash of that address, held only in Cloudflare\'s short-term cache for up to an hour, never stored with your email address.',
-    // I6
-    'This site sets no cookies.',
+    // I6, superseded 12-21 by the founders-list cookies (Legal cleared the exact text)
+    "They're strictly necessary for what you asked for, so we don't ask first. We set no analytics or advertising cookies.",
     "If Cloudflare's security check challenges your connection, Cloudflare may set one strictly necessary cookie (cf_clearance) to remember that you passed.",
     // I7
     'until 12 months after full launch, and never more than 24 months after you joined, unless you withdraw your consent sooner.',
     // I8
     'We use it only to create your account and sign you in. We do not share it, and we delete it when you close your account.',
   ]) assert.ok(t.includes(s), `privacy says: ${s}`);
+  // The page names exactly the cookies the Functions set (functions/_lib/gate.js), and no others.
+  const setByCode = [...readFileSync(new URL('../functions/_lib/gate.js', import.meta.url), 'utf8').matchAll(/`(bg_[a-z_]+)=/g)].map((m) => m[1]).sort();
+  assert.deepEqual(setByCode, ['bg_fl', 'bg_fl_h']);
+  assert.deepEqual([...new Set([...t.matchAll(/\bbg_[a-z_]+\b/g)].map((m) => m[0]))].sort(), setByCode);
+  assert.doesNotMatch(t, /sets no cookies/);
   // I3: no statement about a DPO in the Now column; the contact sentence stays.
   assert.doesNotMatch(t, /We have not appointed a data protection officer/);
   assert.ok(t.includes('For anything in this policy, email privacy@example.com'));

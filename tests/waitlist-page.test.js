@@ -15,7 +15,7 @@ import { build } from '../site/build.mjs';
 import * as waitlist from '../site/content/waitlist.js';
 import * as F from '../site/lib/founding.js';
 import { THANKS_MESSAGE, waitlistForm } from '../site/lib/waitlist-form.js';
-import { init as waitlistInit, placesText } from '../site/assets/js/waitlist.js';
+import { init as waitlistInit, placesText, ON_LIST } from '../site/assets/js/waitlist.js';
 import {
   parse, find, findAll, textOf, visibleText, claimViolations, percentagesOutsideOffers, cspViolations,
 } from './html-scan.js';
@@ -517,6 +517,32 @@ describe('/waitlist/ and the founding card in the built site', () => {
     // Premise: on /waitlist/ (which has the counter) the same init does load once.
     await waitlistInit({ doc: fakeDocument(page), load: async () => { loads++; return null; } });
     assert.equal(loads, 1);
+  });
+
+  test('a device on the founders list (bg_fl_h=1) is never asked again: every form becomes the on-the-list note; a join switches them all', async () => {
+    const run = async (cookie) => {
+      const d = fakeDocument(page);
+      d.cookie = cookie;
+      const handlers = [];
+      d.addEventListener = (t, fn) => handlers.push([t, fn]);
+      await waitlistInit({ doc: d, load: async () => null });
+      return { d, handlers, forms: [...d.querySelectorAll('form[data-waitlist]')], notes: () => [...d.querySelectorAll('[data-waitlist-onlist]')] };
+    };
+    for (const c of ['bg_fl_h=1', 'a=1; bg_fl_h=1; b=2']) {
+      const { forms, notes } = await run(c);
+      assert.ok(forms.length > 0 && forms.every((f) => f.hidden), c);
+      assert.equal(notes().length, forms.length, c);
+      assert.equal(notes()[0].textContent, ON_LIST.title + ON_LIST.body, c);
+    }
+    for (const c of ['', 'bg_fl_h=0', 'xbg_fl_h=1', 'bg_fl_h=1x']) {
+      const { forms, notes } = await run(c);
+      assert.ok(forms.every((f) => !f.hidden), c);
+      assert.equal(notes().length, 0, c);
+    }
+    const { forms, notes, handlers } = await run('');
+    handlers.find(([t]) => t === 'bg:joined')[1]({ detail: { form: forms[0] } });
+    assert.ok(forms.every((f) => f.hidden));
+    assert.equal(notes().length, forms.length, 'every form on the page switches, once');
   });
 
   test('/features/ has no form and does not load waitlist.js', async () => {

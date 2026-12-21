@@ -3,7 +3,7 @@
 // Accurate TODAY. Every promise here names a mechanism that exists: the waitlist stores {email, ts}
 // only (Task 7); the rate-limit key is an HMAC of the IP held in the Cache API for at most one hour;
 // analytics are Cloudflare Web Analytics (cookieless) and Bot Fight Mode is off (docs/DEPLOY.md), so
-// the site sets no cookies; data-subject requests are handled by hand by the operator (DEPLOY.md
+// the only cookies are bg_fl/bg_fl_h, set by a join (functions/_lib/gate.js); data-subject requests are handled by hand by the operator (DEPLOY.md
 // runbook). No DPO, no SCCs, no self-service tool is claimed, because none exists.
 // Teaser v2 (spec §9, §13): the waitlist purpose is the founding invite, its claim window and matching
 // the address to the account opened with it (the waitlist consent line says the same); at launch a phone
@@ -60,7 +60,8 @@ function sections(op) {
     {
       id: 'cookies-and-analytics',
       title: 'Cookies and analytics',
-      now: `<p><strong>This site sets no cookies.</strong> If Cloudflare's security check challenges your connection, Cloudflare may set one strictly necessary cookie (cf_clearance) to remember that you passed.</p>
+      now: `<p>We set two cookies, and only when you join the founders list (or enter the address you joined with): <strong>bg_fl</strong> and <strong>bg_fl_h</strong>. They remember on this device that you're on the list, so the full streak boards open and we stop asking you to join. bg_fl holds only an expiry date and a signature, never your email address; bg_fl_h holds only the value 1. Both last 180 days. They're strictly necessary for what you asked for, so we don't ask first. We set no analytics or advertising cookies.</p>
+<p>If Cloudflare's security check challenges your connection, Cloudflare may set one strictly necessary cookie (cf_clearance) to remember that you passed.</p>
 <p>We use Cloudflare Web Analytics, which is cookieless: it counts page views in aggregate without identifying individual visitors and without following you across other sites.</p>`,
       launch: `<p>Signing in needs cookies that keep you signed in and protect your account. These are strictly necessary for a service you have asked for.</p>
 <p>We will not set analytics or marketing cookies that are not strictly necessary without asking you first, and we will describe any we use here before they are set.</p>`,

@@ -15,7 +15,7 @@ import { join as pathJoin } from 'node:path';
 import { createHash } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { onRequestGet as onRequestR } from '../functions/join/[code].js';
-import { onRequestGet as onRequestCount } from '../functions/join/[code]/count.js';
+import { verify } from '../functions/_lib/gate.js';
 import { importSql } from '../tools/kv-to-d1.mjs';
 import { writeSecret } from '../tools/new-secret.mjs';
 import { refCode } from '../functions/_lib/waitlist-core.js';
@@ -24,7 +24,7 @@ import {
   waitlistForm, waitlistResultPage, waitlistResultMeta, WAITLIST_RESULT_KINDS, CONSENT_TEXT, WAITLIST_CAP, THANKS_MESSAGE,
 } from '../site/lib/waitlist-form.js';
 import {
-  placesText, messageFor, placesUpdater, THANKS, friendsLine, positionTitle, shareUrl, refFromHash, saneLink, thanksView,
+  placesText, messageFor, placesUpdater, THANKS, ON_LIST, isJoined, positionTitle, shareUrl, refFromHash, saneLink, thanksView,
 } from '../site/assets/js/waitlist.js';
 import { WAITLIST_PLACES } from '../site/lib/founding.js';
 import { escHtml } from '../site/lib/esc.js';
@@ -263,7 +263,7 @@ test('a new address is stored as one row: hashed key, address as typed, sign-up 
   const before = Date.now();
   const res = await post(env(d1));
   const j = await assertJson(res, 200, SUCCESS.message);
-  assert.deepEqual(j, { ...SUCCESS, link: await linkOf('ada@example.com') });
+  assert.deepEqual(j, SUCCESS);
 
   const rows = d1.all();
   assert.equal(rows.length, 1);
@@ -310,7 +310,13 @@ test('ENUMERATION: a new and an existing address get identical status, headers a
   const second = await snap(await post(env(d1)));
   assert.deepEqual(second, first);
   assert.equal(first.status, 200);
-  assert.deepEqual(JSON.parse(first.body), { ...SUCCESS, link: await linkOf('ada@example.com') });
+  assert.deepEqual(JSON.parse(first.body), SUCCESS, 'no link, no position, no count: nothing tells a new address from an existing one');
+  const cookies = first.headers.filter(([k]) => k === 'set-cookie').map(([, v]) => v);
+  assert.equal(cookies.length, 2);
+  const [fl, flh] = [cookies.find((c) => c.startsWith('bg_fl=')), cookies.find((c) => c.startsWith('bg_fl_h='))];
+  assert.match(fl, /^bg_fl=\d+\.[0-9a-f]{64}; HttpOnly; Secure; SameSite=Lax; Path=\/; Max-Age=15552000$/);
+  assert.match(flh, /^bg_fl_h=1; Secure; SameSite=Lax; Path=\/; Max-Age=15552000$/);
+  assert.ok(await verify(SECRET, fl.split(';')[0].slice('bg_fl='.length), Math.floor(Date.now() / 1000)), 'the gate accepts it');
   assert.equal(d1.writes(), putsAfterFirst, 'an existing address writes nothing');
 });
 
@@ -846,76 +852,14 @@ test('the Function is self-contained for workerd: no node: imports, no require',
 const codeOf = async (email) => (await linkOf(email)).split('/join/')[1];
 let joinSeq = 0;
 const join = (d1, email, { ref, ...extra } = {}, e = {}) => post(env(d1, e), { ...extra, ip: `192.0.2.${(joinSeq += 1) % 250 + 1}`, fields: { email, ...(ref ? { ref } : {}) } });
-const SHOW = { SHOW_POSITION: '1' };
-// The rank read straight from the table (the Function never reveals it for an existing address).
-const positionOfEmail = async (d1, email, e = SHOW) => {
-  const raw = Number(e.REFERRAL_CAP);
-  const cap = String(e.REFERRAL_CAP ?? '').trim() !== '' && Number.isInteger(raw) && raw >= 0 ? raw : 20;
-  const me = d1.row(email);
-  const above = d1.all().filter((r) => Math.min(r.referrals, cap) > Math.min(me.referrals, cap)
-    || (Math.min(r.referrals, cap) === Math.min(me.referrals, cap) && r.id < me.id));
-  return above.length + 1;
-};
 
-test('position: three joins are 1, 2, 3, shown only when SHOW_POSITION is on; the link is always there', async () => {
-  const d1 = new FakeD1();
-  for (const [i, who] of ['a@example.com', 'b@example.com', 'c@example.com'].entries()) {
-    const j = await (await join(d1, who, {}, SHOW)).json();
-    assert.equal(j.position, i + 1);
-    assert.equal(j.link, await linkOf(who));
-  }
-  const off = await (await join(d1, 'z@example.com')).json();
-  assert.ok(!('position' in off), 'flag off: no position in the answer');
-  assert.equal(off.link, await linkOf('z@example.com'));
-});
-
-test("a join with a member's ref lifts that member above an earlier joiner with no referrals", async () => {
-  const d1 = new FakeD1();
-  await join(d1, 'first@example.com');
-  await join(d1, 'second@example.com');
-  assert.equal(await positionOfEmail(d1, 'second@example.com'), 2);
-  await join(d1, 'friend@example.com', { ref: await codeOf('second@example.com') });
-  assert.equal(await positionOfEmail(d1, 'second@example.com'), 1);
-  assert.equal(await positionOfEmail(d1, 'first@example.com'), 2, 'only the referrer moves; the friend takes their own place');
-  assert.equal(await positionOfEmail(d1, 'friend@example.com'), 3);
-  assert.equal(d1.row('friend@example.com').referred_by, await codeOf('second@example.com'));
-});
-
-test('ties keep sign-up order: equal referrals, the earlier id ranks first', async () => {
-  const d1 = new FakeD1();
-  await join(d1, 'a@example.com');
-  await join(d1, 'b@example.com');
-  await join(d1, 'x@example.com', { ref: await codeOf('b@example.com') });
-  await join(d1, 'y@example.com', { ref: await codeOf('a@example.com') });
-  assert.equal(await positionOfEmail(d1, 'a@example.com'), 1);
-  assert.equal(await positionOfEmail(d1, 'b@example.com'), 2);
-});
-
-test('the cap: referrals above REFERRAL_CAP stop moving the referrer (the count still grows)', async () => {
-  const d1 = new FakeD1();
-  const e = { SHOW_POSITION: '1', REFERRAL_CAP: '2' };
-  await join(d1, 'a@example.com', {}, e);
-  await join(d1, 'b@example.com', {}, e);
-  await join(d1, 'c@example.com', {}, e);
-  for (let i = 0; i < 2; i += 1) await join(d1, `f${i}@example.com`, { ref: await codeOf('b@example.com') }, e);
-  assert.equal(await positionOfEmail(d1, 'b@example.com', e), 1);
-  // c has 5 referrals, b has 2: both count as 2, so b (earlier) stays above c
-  for (let i = 0; i < 5; i += 1) await join(d1, `g${i}@example.com`, { ref: await codeOf('c@example.com') }, e);
-  assert.equal(d1.row('c@example.com').referrals, 5);
-  assert.equal(await positionOfEmail(d1, 'b@example.com', e), 1);
-  assert.equal(await positionOfEmail(d1, 'c@example.com', e), 2);
-});
-
-test('an existing address gets its link but never its position back (no rank oracle); rejoining counts no second referral', async () => {
+test('an existing address gets the identical answer and cookies as a new one (no oracle); rejoining counts no second referral', async () => {
   const d1 = new FakeD1();
   await join(d1, 'host@example.com');
   const code = await codeOf('host@example.com');
-  const first = await (await join(d1, 'friend@example.com', { ref: code }, SHOW)).json();
-  const again = await (await join(d1, 'friend@example.com', { ref: code }, SHOW)).json();
-  assert.equal(first.position, 2);
-  assert.ok(!('position' in again), 'POST never returns the rank of an existing address');
-  assert.equal(again.link, first.link);
-  assert.deepEqual({ ...again, position: undefined }, { ...first, position: undefined });
+  const first = await snap(await join(d1, 'friend@example.com', { ref: code }));
+  const again = await snap(await join(d1, 'friend@example.com', { ref: code }));
+  assert.deepEqual(again, first);
   assert.equal(d1.row('host@example.com').referrals, 1);
   assert.equal(d1.count(), 2);
 });
@@ -944,18 +888,6 @@ test('the ref also works from a JSON body; a no-JS post is unchanged (303)', asy
   assert.equal(nojs.headers.get('Location'), '/waitlist/thanks/');
 });
 
-test('REFERRAL_CAP is read as a whole number, else the default of 20', async () => {
-  const d1 = new FakeD1();
-  await join(d1, 'host@example.com');
-  await join(d1, 'late@example.com');
-  for (let i = 0; i < 21; i += 1) await join(d1, `f${i}@example.com`, { ref: await codeOf('late@example.com') });
-  // late has 21 (counts 20) and the earlier host has 0: late is first at the default cap, however the setting is mangled
-  for (const cap of [undefined, 'abc', '-3', '1.5', '']) {
-    assert.equal(await positionOfEmail(d1, 'late@example.com', { SHOW_POSITION: '1', REFERRAL_CAP: cap }), 1, String(cap));
-  }
-  assert.equal(await positionOfEmail(d1, 'late@example.com', { SHOW_POSITION: '1', REFERRAL_CAP: '0' }), 2, 'a cap of 0 counts none');
-});
-
 test('referral is atomic: a failing count update rolls the insert back; a racing duplicate counts once', async () => {
   const d1 = new FakeD1();
   await join(d1, 'host@example.com');
@@ -970,12 +902,12 @@ test('referral is atomic: a failing count update rolls the insert back; a racing
   assert.equal(d1.row('host@example.com').referrals, 1);
 });
 
-test('the API never returns a referred address: the answer carries only message, link and position (Legal AA)', async () => {
+test('the API never returns a referred address: the answer carries only ok and message (Legal AA)', async () => {
   const d1 = new FakeD1();
   await join(d1, 'host@example.com');
   const code = await codeOf('host@example.com');
-  const j = await (await join(d1, 'friend@example.com', { ref: code }, SHOW)).json();
-  assert.deepEqual(Object.keys(j).sort(), ['link', 'message', 'ok', 'position']);
+  const j = await (await join(d1, 'friend@example.com', { ref: code })).json();
+  assert.deepEqual(Object.keys(j).sort(), ['message', 'ok']);
   const places = await (await get(env(d1))).text();
   assert.ok(!places.includes('friend@') && !places.includes('host@'));
   const src = readFileSync(new URL('../functions/api/waitlist.js', import.meta.url), 'utf8');
@@ -992,7 +924,6 @@ test('KV to D1 import: sign-up order becomes ids 1..n, ref codes match the Funct
   d1.db.exec(await importSql(records, SECRET));
   assert.deepEqual(d1.all().map((r) => [r.id, r.email]), [[1, "O'Brien@Example.com"], [2, 'second@example.com'], [3, 'third@example.com']]);
   assert.equal(d1.row("o'brien@example.com").ref_code, await codeOf("O'Brien@Example.com"));
-  assert.equal(await positionOfEmail(d1, 'third@example.com'), 3);
   await join(d1, 'new@example.com');
   assert.equal(d1.row('new@example.com').id, 4);
   await assert.rejects(importSql(records, 'short'), /WAITLIST_SECRET/);
@@ -1034,51 +965,6 @@ test('GET places is rate-limited in code too (R-421): the 301st read in the hour
   await assertJson(await read(), 429, MSG.slow);
 });
 
-// ─── GET /join/<code>/count ────────────────────────────────────────────────────────────────────────
-
-const cGet = (code, { ip = IP, e, clock = fakeTiming() } = {}) => onRequestCount({
-  request: new Request(`${ORIGIN}/join/${code}/count`, { headers: { 'CF-Connecting-IP': ip } }),
-  env: e,
-  params: { code: [code] },
-  __waitlistTiming: clock.timing,
-}).then((res) => Object.assign(res, { clock }));
-
-test('/join/<code>/count: a known code returns the referral count and nothing else; unknown or malformed is 404 after the same floor', async () => {
-  const d1 = new FakeD1();
-  await join(d1, 'host@example.com');
-  const code = await codeOf('host@example.com');
-  for (let i = 0; i < 3; i += 1) await join(d1, `f${i}@example.com`, { ref: code });
-  const known = await cGet(code, { e: env(d1) });
-  assert.equal(known.status, 200);
-  assert.equal(known.headers.get('Cache-Control'), 'no-store');
-  assert.deepEqual(await known.json(), { referrals: 3 });
-  const unknown = await cGet('ffffffffff', { e: env(d1) });
-  const junk = await cGet('../etc/passwd', { e: env(d1) });
-  assert.equal(unknown.status, 404);
-  assert.equal(junk.status, 404);
-  assert.deepEqual(await unknown.json(), { ok: false });
-  assert.equal(unknown.clock.now, 250, 'floored');
-  assert.equal(known.clock.now, 250, 'a known code takes the same floor');
-  assert.equal(junk.clock.now, 250);
-});
-
-test('/join/<code>/count is rate-limited per IP (R-421) and fails closed without the secret or the database', async () => {
-  installCache();
-  const d1 = new FakeD1();
-  for (let i = 0; i < 120; i += 1) assert.equal((await cGet('ffffffffff', { e: env(d1) })).status, 404, `request ${i + 1}`);
-  assert.equal((await cGet('ffffffffff', { e: env(d1) })).status, 429);
-  assert.equal((await cGet('ffffffffff', { e: env(d1), ip: '198.51.100.9' })).status, 404);
-  for (const e of [{}, { DB: d1 }, { DB: d1, WAITLIST_SECRET: 'short' }, { WAITLIST_SECRET: SECRET }]) {
-    assert.equal((await cGet('ffffffffff', { e })).status, 503);
-  }
-});
-
-test('the count line: singular and plural, whole numbers only', () => {
-  assert.equal(friendsLine(0), '0 friends joined with your link');
-  assert.equal(friendsLine(1), '1 friend joined with your link');
-  assert.equal(friendsLine(12), '12 friends joined with your link');
-});
-
 test('/join/<code> is rate-limited per IP (R-421): the 121st request in the hour is 429; another IP is unaffected', async () => {
   installCache();
   for (let i = 0; i < 120; i += 1) assert.equal((await rGet('0123456789')).status, 302, `request ${i + 1}`);
@@ -1118,9 +1004,9 @@ test('waitlistForm(): a no-JS POST form with email, required 18+ box, honeypot, 
   // Plan A amendments, "Task 4 additions": the invite AND the account match are the purposes.
   assert.equal(CONSENT_TEXT, "We'll use this address only to send your invite and to match it to the account you open "
     + 'with it. It is stored by Cloudflare in the United States, where data protection law may protect it less than '
-    + 'Nigerian law does.');
+    + 'Nigerian law does. We also set a cookie that opens the full board on this device.');
   // NDPA s.43 informed consent: the transfer risk is stated next to the field, followed by the policy link
-  assert.match(html, /<p class="bg-wl__consent">[^<]*Nigerian law does\. <a href="\/privacy\/">[^<]+<\/a>\.?<\/p>/);
+  assert.match(html, /<p class="bg-wl__consent">[^<]*Nigerian law does\. We also set a cookie that opens the full board on this device\. <a href="\/privacy\/">[^<]+<\/a>\.?<\/p>/);
   assert.ok(html.includes(escHtml(CONSENT_TEXT)));
   assert.match(html, /<a href="\/privacy\/">[^<]+<\/a>/);
   assert.match(html, /<button\b[^>]*type="submit"[^>]*class="bg-btn bg-btn--primary"[^>]*>Join the founding waitlist<\/button>/);

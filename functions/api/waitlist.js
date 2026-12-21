@@ -1,5 +1,7 @@
 // Cloudflare Pages Function: POST /api/waitlist (join), GET /api/waitlist (places left).
-// Spec §8 S2–S5, §10; plan S14 and Task 7; F136 (operator R-525): D1 store, queue position, referral link.
+// Spec §8 S2–S5, §10; plan S14 and Task 7; F136 (operator R-525): D1 store, referral credit.
+// Recognise joiners (operator 12-21, 6c Security): every successful join answers with one body and sets the
+// founders-list cookies (functions/_lib/gate.js); no answer carries a link, a position or a count (D681 pending).
 //
 // Runs in workerd: Web APIs only (fetch types, crypto.subtle, Cache API, D1). No node: imports; the
 // only imports are the shared helpers in ../_lib (bundled by Pages).
@@ -12,9 +14,6 @@
 //   WAITLIST_HOST    the one hostname the waitlist answers on (e.g. "betgaffer.com"). Any other
 //                    host — <project>.pages.dev, preview aliases, www — gets 503: those bypass the
 //                    WAF rule and the Cache API, so every protection below would be off there.
-//   REFERRAL_CAP     optional, default 20: referrals above it stop counting toward the rank.
-//   SHOW_POSITION    optional, "1" to put the queue position in the JSON answer (operator decision D31;
-//                    default off, so the answer carries the link only).
 //
 // Rank: referrals (capped) descending, then sign-up order. A new address costs one insert, plus one
 // update when its valid ref names a member; an existing one costs none. The places line is one COUNT,
@@ -31,6 +30,7 @@
 import {
   cacheStore, cacheKey, cacheWrite, cacheRead, sha256Hex, refCode, overLimit,
 } from '../_lib/waitlist-core.js';
+import { gateCookies } from '../_lib/gate.js';
 
 const CAP = 500;                  // = site/config.js waitlist_places = founding.js WAITLIST_PLACES (asserted by tests/waitlist.test.js)
 const MAX_BODY = 2048;
@@ -38,7 +38,6 @@ const RATE_LIMIT = 60;            // attempts per bucket per window (D561: carri
 const PLACES_RATE_LIMIT = 300;    // places reads per bucket per hour: a page view is one GET, and the answer is cached
 const PLACES_CACHE_S = 600;
 const DOWN_S = 60;                // flag lifetime after a write error that is not the daily limit
-const DEFAULT_REFERRAL_CAP = 20;
 const MIN_SECRET = 32;
 const JOIN_FLOOR_MS = 1000;
 const PLACES_FAIL_S = 60;         // a failed count is answered 503 from cache for this long
@@ -97,9 +96,12 @@ function json(status, payload) {
 }
 
 /** The one response builder for POST: JSON for the script, a 303 to a result page for no-JS. */
-function outcome(request, { status, message, ...share }) {
-  if (wantsJson(request)) return json(status, { ok: status === 200, message, ...share });
-  return new Response(null, { status: 303, headers: { ...BASE_HEADERS, Location: RESULT_PAGE[status] } });
+function outcome(request, { status, message, cookies = [] }) {
+  const res = wantsJson(request)
+    ? json(status, { ok: status === 200, message })
+    : new Response(null, { status: 303, headers: { ...BASE_HEADERS, Location: RESULT_PAGE[status] } });
+  for (const c of cookies) res.headers.append('Set-Cookie', c);
+  return res;
 }
 
 const result = (status, message) => ({ status, message });
@@ -193,33 +195,11 @@ function downSeconds(err) {
   return Math.max(1, 86400 - (nowS % 86400));
 }
 
-const referralCap = (env) => {
-  const raw = String(env.REFERRAL_CAP ?? '').trim();
-  const n = Number(raw);
-  return raw !== '' && Number.isInteger(n) && n >= 0 ? n : DEFAULT_REFERRAL_CAP;
-};
-
-/** 1 + the members ranked above row `id`: more capped referrals, or equal and signed up earlier. */
-async function positionOf(db, id, referrals, cap) {
-  const mine = Math.min(referrals, cap);
-  const row = await db.prepare(
-    'SELECT COUNT(*) AS n FROM joins WHERE MIN(referrals, ?) > ? OR (MIN(referrals, ?) = ? AND id < ?)',
-  ).bind(cap, mine, cap, mine, id).first();
-  return 1 + (row ? row.n : 0);
-}
-
-const linkFor = (env, code) => ({ link: `https://${env.WAITLIST_HOST.trim().toLowerCase()}/join/${code}` });
-
 /**
- * The JSON a successful join adds to the message: the personal link always, and the position only for a
- * brand-new join with the flag on. An existing address never gets its rank back from POST, so a stranger
- * typing someone else's address cannot read where they stand.
+ * Every success, new address or existing (or the honeypot), is this one answer: the same body and the same two
+ * cookies, whose expiry is floored to the UTC day so two joins on one day carry identical bytes (no oracle).
  */
-async function shareFields(env, db, code, row, isNew) {
-  const out = linkFor(env, code);
-  if (isNew && env.SHOW_POSITION === '1') out.position = await positionOf(db, row.id, row.referrals, referralCap(env));
-  return out;
-}
+const joined = async (env) => ({ ...result(200, MESSAGES.ok), cookies: await gateCookies(env.WAITLIST_SECRET, Math.floor(Date.now() / 86400000) * 86400) });
 
 // ─── join ───────────────────────────────────────────────────────────────────────────────────────
 
@@ -249,10 +229,7 @@ async function join(context) {
   if (await overLimit(context, env.WAITLIST_SECRET, 'rl', RATE_LIMIT)) return result(429, MESSAGES.slow);
 
   // Honeypot: indistinguishable from a real success, and nothing is stored.
-  if (fields.honeypot !== undefined && fields.honeypot !== '') {
-    const lower = typeof fields.email === 'string' ? fields.email.trim().toLowerCase() : '';
-    return { ...result(200, MESSAGES.ok), ...linkFor(env, await refCode(env.WAITLIST_SECRET, lower)) };
-  }
+  if (fields.honeypot !== undefined && fields.honeypot !== '') return joined(env);
 
   if (fields.adult !== 'yes') return result(400, MESSAGES.adult);
   const email = checkEmail(fields.email);
@@ -287,7 +264,7 @@ async function join(context) {
       row = await db.prepare('SELECT id, referrals FROM joins WHERE email_hash = ?').bind(hash).first();
     }
     if (row === null) throw new Error('row missing after insert');
-    return { ...result(200, MESSAGES.ok), ...(await shareFields(env, db, code, row, isNew)) };
+    return joined(env);
   } catch (err) {
     console.error('waitlist: storage error on join'); // fixed text: no address, no IP, no key
     if (cache) await cacheWrite(context, cache, downKey, '{"down":true}', downSeconds(err));

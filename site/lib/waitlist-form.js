@@ -26,7 +26,7 @@ export const WAITLIST_CAP = siteConfig.waitlist_places;
  */
 export const CONSENT_TEXT = "We'll use this address only to send your invite and to match it to the account you open "
   + 'with it. It is stored by Cloudflare in the United States, where data protection law may protect it less '
-  + 'than Nigerian law does.';
+  + 'than Nigerian law does. We also set a cookie that opens the full board on this device.'; // D573 (Legal cleared 12-21)
 
 /**
  * The thanks copy (spec §3): one message for a new and an existing address, so the reply never reveals

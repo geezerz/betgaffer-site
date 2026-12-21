@@ -37,8 +37,13 @@ export const THANKS = Object.freeze({
   copy: 'Copy link',
   shared: 'Shared. Your place updates when a friend joins.',
 });
-/** The count line on a return visit; 6c's wording (Legal pending). */
-export const friendsLine = (n) => `${n} ${n === 1 ? 'friend' : 'friends'} joined with your link`;
+/** A device on the founders list (operator 12-21, Legal cleared): every form becomes this, never a second ask. */
+export const ON_LIST = Object.freeze({
+  title: "You're on the founders list.",
+  body: "We'll email your invite when we launch. The full streak boards are open on this device.",
+});
+/** bg_fl_h=1: set with the HttpOnly bg_fl by every successful join (functions/_lib/gate.js); holds no identity. */
+export const isJoined = (doc) => /(?:^|;\s*)bg_fl_h=1(?:;|$)/.test(doc.cookie ?? '');
 export const positionTitle = (n) => `You're number ${n} on the founding waitlist.`;
 
 const SHARE_TEXT = Object.freeze({
@@ -66,16 +71,6 @@ export function saneLink(link, origin) {
   if (typeof link !== 'string' || !link.startsWith(origin)) return '';
   const path = link.slice(origin.length);
   return path.startsWith(LINK_PREFIX) && REF_RE.test(path.slice(LINK_PREFIX.length)) ? link : '';
-}
-
-const STORE_KEY = 'bg_wl_link';
-
-/** The member's own link, remembered in this browser only (so a return visit can read the count). */
-function remember(win, link) {
-  try { win.localStorage.setItem(STORE_KEY, link); } catch { /* private mode: no return-visit count */ }
-}
-function recall(win) {
-  try { return saneLink(win.localStorage.getItem(STORE_KEY), win.location.origin); } catch { return ''; }
 }
 
 /** { title, link } for a success payload; position only as a positive integer. */
@@ -194,7 +189,6 @@ function showThanks(form, view, win) {
   const doc = form.ownerDocument;
   const box = el(doc, 'section', { class: 'bg-wl-thanks', 'data-waitlist-thanks': '', tabindex: '-1' });
   box.append(el(doc, 'h2', { class: 't-d2' }, view.title), el(doc, 'p', { class: 't-b' }, THANKS.body));
-  if (Number.isInteger(view.count) && view.count >= 0) box.append(el(doc, 'p', { class: 't-b', 'data-waitlist-count': '' }, friendsLine(view.count)));
   box.append(el(doc, 'label', { class: 'bg-wl__label', for: 'wl-link' }, THANKS.label));
   const field = el(doc, 'input', { class: 'bg-wl__input', id: 'wl-link', type: 'text', readonly: '', value: view.link });
   const actions = el(doc, 'div', { class: 'bg-wl-thanks__actions' });
@@ -221,20 +215,22 @@ function showThanks(form, view, win) {
   box.focus();
 }
 
+/** Replaces a form with the on-the-list state (once). */
+function showOnList(form) {
+  if (form.hidden) return null;
+  const doc = form.ownerDocument;
+  const box = el(doc, 'section', { class: 'bg-wl-thanks', 'data-waitlist-onlist': '', tabindex: '-1' });
+  box.append(el(doc, 'h2', { class: 't-d2' }, ON_LIST.title), el(doc, 'p', { class: 't-b' }, ON_LIST.body));
+  form.hidden = true;
+  form.after(box);
+  return box;
+}
+
 function enhance(form, win = typeof window === 'undefined' ? null : window) {
   const ref = win ? refFromHash(win.location.hash) : '';
   const status = form.querySelector('[data-waitlist-status]');
   const button = form.querySelector('button[type="submit"]');
   let busy = false;
-
-  // A return visit: the form is replaced by the member's link and how many friends joined with it.
-  const stored = win ? recall(win) : '';
-  if (stored) {
-    win.fetch(`${stored.slice(win.location.origin.length)}/count`, { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => { if (data && Number.isInteger(data.referrals) && data.referrals >= 0) showThanks(form, { title: THANKS.title, link: stored, count: data.referrals }, win); })
-      .catch(() => {});
-  }
 
   const say = (text, state) => {
     if (!status) return;
@@ -259,9 +255,13 @@ function enhance(form, win = typeof window === 'undefined' ? null : window) {
       const data = await readJson(res);
       const ok = res.ok && data !== null && data.ok === true;
       const view = ok ? thanksView(data, win.location.origin) : null;
-      if (view) { remember(win, view.link); showThanks(form, view, win); }
-      else say(messageFor(res.status, data), ok ? 'ok' : 'error');
-      if (ok) form.reset();
+      if (view) showThanks(form, view, win); // D681: a share link only if the operator keeps the referral loop
+      else if (!ok) say(messageFor(res.status, data), 'error');
+      if (ok) {
+        form.reset();
+        // The join set the cookies: this form, every other form on the page and the streak boards switch now.
+        form.ownerDocument.dispatchEvent(new win.CustomEvent('bg:joined', { detail: { form } }));
+      }
     } catch {
       say(FALLBACK.offline, 'error');
     } finally {
@@ -278,7 +278,16 @@ function enhance(form, win = typeof window === 'undefined' ? null : window) {
  * have been filled (or left as they are).
  */
 export async function init({ doc = document, load = loadPlaces } = {}) {
-  for (const form of doc.querySelectorAll('form[data-waitlist]')) enhance(form);
+  const forms = [...doc.querySelectorAll('form[data-waitlist]')];
+  const onList = (focusOn) => {
+    for (const form of forms) {
+      const box = showOnList(form);
+      if (box && form === focusOn) box.focus();
+    }
+  };
+  doc.addEventListener('bg:joined', (e) => onList(e.detail?.form));
+  if (isJoined(doc)) onList(null);
+  else for (const form of forms) enhance(form);
   if (doc.querySelector('[data-waitlist-places]') || doc.querySelector('[data-waitlist-full]')) {
     const update = placesUpdater(doc);
     try {

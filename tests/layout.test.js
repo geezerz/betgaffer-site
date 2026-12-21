@@ -407,9 +407,10 @@ test('early.js: the ONLY classic script — synchronous, in <head> before the st
 });
 
 /** Runs the shipped early.js as the browser would (a classic script, its own global), against `storage`. */
-function runEarly(storage) {
+function runEarly(storage, cookie = '') {
   const src = readFileSync(join(ASSETS, 'js', 'early.js'), 'utf8');
   const doc = fakeDocument('<!doctype html><html lang="en-NG"><head><title>t</title></head><body></body></html>');
+  doc.cookie = cookie;
   const g = { document: doc };
   g.window = g;
   Object.defineProperty(g, 'localStorage', {
@@ -432,6 +433,13 @@ test('early.js: a remembered dismissal (banner.js\'s own key and value) marks <h
     assert.doesNotThrow(() => { html = runEarly(s); }, String(s));
     assert.equal(html.classList.contains(HIDDEN_CLASS), false, String(s));
   }
+});
+
+test('early.js: a device on the founders list (bg_fl_h=1) never paints the card, whatever storage holds', () => {
+  for (const c of ['bg_fl_h=1', 'a=1; bg_fl_h=1']) {
+    for (const s of [undefined, 'throws', { getItem: () => null }]) assert.equal(runEarly(s, c).classList.contains(HIDDEN_CLASS), true, `${c} ${String(s)}`);
+  }
+  for (const c of ['bg_fl_h=0', 'xbg_fl_h=1', 'bg_fl_h=1x']) assert.equal(runEarly({ getItem: () => null }, c).classList.contains(HIDDEN_CLASS), false, c);
 });
 
 test('early.js is tiny, classic and CSP-clean: no import/export, no document.write, no eval, no network', () => {
