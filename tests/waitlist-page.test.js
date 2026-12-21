@@ -605,7 +605,7 @@ describe('/waitlist/ and the founding card in the built site', () => {
     assert.equal(s.calls[2][1], 'email=ada%40example.com&code=123456');
     const panel = q('[data-member]');
     assert.ok(panel && q('[data-signin-member]').hidden === false && q('form[data-signin-code]').hidden === true);
-    assert.match(panel.textContent, /You're number 7 on the founders list\. The first 500 get a founding place, claimed with a paid subscription within 30 days of launch\./);
+    assert.match(panel.textContent, /You're number 7 on the founders list\.The first 500 get a founding place, claimed with a paid subscription within 30 days of launch\./);
     assert.equal(q('#si-link').value, ME.link);
     assert.match(panel.textContent, /2 friends joined with your link/);
 

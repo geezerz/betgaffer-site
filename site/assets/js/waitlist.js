@@ -27,8 +27,8 @@ const FALLBACK = Object.freeze({
 // The signed-in member panel (operator D681; Legal cleared 12-21, exact lines; the share labels are F136's AA set).
 // The link is the member's own to share: two share intents and a copy button, no contact upload, no address book.
 export const MEMBER = Object.freeze({
-  place: (n, places, days) => `You're number ${n} on the founders list. The first ${places} get a founding place, `
-    + `claimed with a paid subscription within ${days} days of launch.`,
+  place: (n) => `You're number ${n} on the founders list.`,
+  rule: (places, days) => `The first ${places} get a founding place, claimed with a paid subscription within ${days} days of launch.`,
   share: 'Share your link: friends who join with it move you up, up to 20.',
   friends: (n) => `${n} ${n === 1 ? 'friend' : 'friends'} joined with your link`,
   label: 'Your link',
@@ -181,7 +181,8 @@ function el(doc, tag, props = {}, text = '') {
 /** The signed-in panel: place, link (share / copy), count, and the two sign-out buttons. */
 function memberPanel(doc, me, { places, days }, win, onSignOut) {
   const box = el(doc, 'section', { class: 'bg-wl-thanks', 'data-member': '', tabindex: '-1' });
-  box.append(el(doc, 'h2', { class: 't-d2' }, MEMBER.place(me.place, places, days)), el(doc, 'p', { class: 't-b' }, MEMBER.share));
+  box.append(el(doc, 'h2', { class: 't-d2' }, MEMBER.place(me.place)), el(doc, 'p', { class: 't-b' }, MEMBER.rule(places, days)),
+    el(doc, 'p', { class: 't-b' }, MEMBER.share));
   box.append(el(doc, 'label', { class: 'bg-wl__label', for: 'si-link' }, MEMBER.label));
   const field = el(doc, 'input', { class: 'bg-wl__input', id: 'si-link', type: 'text', readonly: '', value: me.link });
   const actions = el(doc, 'div', { class: 'bg-wl-thanks__actions' });

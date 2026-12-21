@@ -992,8 +992,9 @@ test('messageFor: the server message when it is a sane string, else a status fal
 });
 
 test('the signed-in panel carries Legal\'s exact lines (D681, cleared 12-21; share labels from F136 set AA)', () => {
-  assert.equal(MEMBER.place(14, 500, 30), "You're number 14 on the founders list. The first 500 get a founding place, claimed with a paid subscription within 30 days of launch.");
-  assert.equal(MEMBER.place(612, 500, 30), "You're number 612 on the founders list. The first 500 get a founding place, claimed with a paid subscription within 30 days of launch.", 'the same text above 500: never a promise');
+  for (const n of [14, 612]) {   // the same text above 500: never a promise
+    assert.equal(`${MEMBER.place(n)} ${MEMBER.rule(500, 30)}`, `You're number ${n} on the founders list. The first 500 get a founding place, claimed with a paid subscription within 30 days of launch.`);
+  }
   assert.equal(MEMBER.share, 'Share your link: friends who join with it move you up, up to 20.');
   assert.deepEqual([MEMBER.friends(0), MEMBER.friends(1), MEMBER.friends(12)], ['0 friends joined with your link', '1 friend joined with your link', '12 friends joined with your link']);
   assert.deepEqual([MEMBER.label, MEMBER.whatsapp, MEMBER.x, MEMBER.copy, MEMBER.shared, MEMBER.signOut, MEMBER.everywhere],
