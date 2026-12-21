@@ -3,7 +3,7 @@
     "lagos_day": "2026-12-21",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-20T21:10:01Z",
-    "grades_as_of": "2026-12-20T23:10:07Z",
+    "grades_as_of": "2026-12-21T01:10:04Z",
     "prev_hash": "sha256:a90ca5cf18d4ceae05f3a44b0cba05553c6c43c67d05eaa44e036df718a10dc5",
     "picks_hash": "sha256:b992c12c73b58613e7bbe902526901cc10ccc9055a88daa57f9c59537830ea6e",
     "counts": {
@@ -39,14 +39,21 @@
             "away": "Portmore United",
             "home_id": 73701,
             "away_id": 73703,
-            "status": "1H",
+            "status": "FT",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
             "state": "none",
             "grade": null,
-            "score": null
+            "score": {
+                "home": 2,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1833243,
@@ -57,7 +64,7 @@
             "away": "Xelajú",
             "home_id": 9163,
             "away_id": 9211,
-            "status": "NS",
+            "status": "HT",
             "pick": {
                 "market": "over_0_5_2h",
                 "label": "Over 0.5 Goals (2H)",
@@ -183,6 +190,31 @@
                 "price": 1.14,
                 "price_est": false,
                 "why": "Projected margin against the line"
+            },
+            "frozen_at": "2026-12-20T21:10:01Z",
+            "pre_ko": true,
+            "withdrawn": false,
+            "state": "pick",
+            "grade": "pending",
+            "score": null
+        },
+        {
+            "fx": 1803800,
+            "api_fx": 1646653,
+            "ko": "2026-12-21T10:00:00Z",
+            "comp": "I-League (India)",
+            "home": "Bengaluru United",
+            "away": "Chanmari",
+            "home_id": 1219910,
+            "away_id": 579174,
+            "status": "NS",
+            "pick": {
+                "market": "over_1_5",
+                "label": "Over 1.5 Goals",
+                "pct": 82,
+                "price": 1.25,
+                "price_est": false,
+                "why": "Attacking output vs both defenses"
             },
             "frozen_at": "2026-12-20T21:10:01Z",
             "pre_ko": true,
@@ -644,31 +676,6 @@
                 "price": 1.11,
                 "price_est": true,
                 "why": "Projected margin against the line"
-            },
-            "frozen_at": "2026-12-20T21:10:01Z",
-            "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
-            "score": null
-        },
-        {
-            "fx": 1803800,
-            "api_fx": 1646653,
-            "ko": "2026-12-21T13:00:00Z",
-            "comp": "I-League (India)",
-            "home": "Bengaluru United",
-            "away": "Chanmari",
-            "home_id": 1219910,
-            "away_id": 579174,
-            "status": "NS",
-            "pick": {
-                "market": "over_1_5",
-                "label": "Over 1.5 Goals",
-                "pct": 82,
-                "price": 1.25,
-                "price_est": false,
-                "why": "Attacking output vs both defenses"
             },
             "frozen_at": "2026-12-20T21:10:01Z",
             "pre_ko": true,
