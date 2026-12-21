@@ -290,7 +290,7 @@ ${AGE}`,
   // Hub.
   // The hub keeps the HUB_BOARDS boards with the highest chance on view (68 markets x 3 rows was too long; equal team counts
   // left them alphabetical); the modal links every market page.
-  const best = (m) => Math.max(...m.rows.map((r) => r.prob ?? -1)); // a chance-less board never takes a best-chance slot
+  const best = (m) => Math.max(...m.rows.map((r) => r.prob)); // a chance-less (null) row counts as 0, so its board sorts last
   const shown = b.markets.filter((m) => m.rows.length > 0).sort((x, y) => best(y) - best(x) || x.label.localeCompare(y.label)).slice(0, HUB_BOARDS);
   const sheet = b.markets.length > 5 // more than five choices go in a panel, never inline
     ? `<details class="sk-mkts"><summary class="bg-btn bg-btn--ghost">${escHtml(`All ${b.markets.length} markets`)}</summary><nav class="sk-sheet" aria-label="All markets"><ul>${
