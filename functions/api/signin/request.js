@@ -4,7 +4,7 @@
 // verified (functions/api/signin/verify.js), so a stranger's address is never put on the list. JS-only (the page
 // says so in <noscript>). Privacy: no address, code or IP is ever logged.
 import { overLimit, sha256Hex } from '../../_lib/waitlist-core.js';
-import { newCode, codeHash, CODE_S } from '../../_lib/signin-core.js';
+import { newCode, codeHash, CODE_S, SESSION_S } from '../../_lib/signin-core.js';
 import { mailConfigured, sendCode } from '../../_lib/mail.js';
 import {
   readFields, configured, onHost, checkEmail, json, MESSAGES, JOIN_FLOOR_MS, REAL_TIMING,
@@ -19,12 +19,16 @@ const PRUNE = 50;                 // rows per request, so a backlog never makes 
 
 const out = (status, message) => ({ status, message });
 
-/** Erases expired pending data and retired codes at once; drops every row a day after it was made (bounded). */
+/**
+ * Erases expired pending data and codes at once, drops every code row a day after it was made, and drops a session
+ * 30 days after it expired or was revoked. Bounded per request, so a backlog never makes one request slow.
+ */
 export async function prune(db, now) {
   await db.batch([
     db.prepare(`UPDATE signin_codes SET pending_email = NULL, pending_ref = NULL, code_hash = NULL WHERE id IN (
       SELECT id FROM signin_codes WHERE expires_at <= ? AND (pending_email IS NOT NULL OR code_hash IS NOT NULL) LIMIT ${PRUNE})`).bind(now),
     db.prepare(`DELETE FROM signin_codes WHERE id IN (SELECT id FROM signin_codes WHERE created_at <= ? LIMIT ${PRUNE})`).bind(now - 86400),
+    db.prepare(`DELETE FROM sessions WHERE id_hash IN (SELECT id_hash FROM sessions WHERE COALESCE(revoked_at, expires_at) <= ? LIMIT ${PRUNE})`).bind(now - SESSION_S),
   ]);
 }
 

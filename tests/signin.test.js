@@ -8,6 +8,7 @@ import {
   newCode, codeHash, sameHex, newToken, tokenHash, sessionCookie, clearCookie, sameOrigin, placeOf, SESSION_S,
 } from '../functions/_lib/signin-core.js';
 import { onRequestPost as requestCode, SENT } from '../functions/api/signin/request.js';
+import { onRequestPost as verifyCode, WRONG } from '../functions/api/signin/verify.js';
 
 const SECRET = 'k'.repeat(48);
 afterEach(() => { delete globalThis.caches; });
@@ -202,4 +203,91 @@ test('request: pruning — expired pending data is erased at once, every code ro
   assert.deepEqual([byHash.h1.pending_email, byHash.h1.code_hash], [null, null]);
   assert.equal(byHash.h2, undefined);
   assert.deepEqual([byHash.h3.pending_email, byHash.h3.code_hash], ['live@example.com', 'z']);
+});
+
+// ─── POST /api/signin/verify ────────────────────────────────────────────────────────────────────
+
+const verify = (e, email, code, opts = {}) => run(verifyCode, form('/api/signin/verify', { email, code }, opts), e, { clock: fakeTiming() });
+/** A code requested through the real Function; returns it as the mail carried it. */
+async function codeFor(e, email, fields = {}) {
+  const mail = mailer();
+  await ask(e, email, { mail, fields, ip: `203.0.113.${100 + (codeFor.n = (codeFor.n ?? 0) + 1) % 100}` });
+  return mail.sent.at(-1).code;
+}
+const cookiesOf = (res) => res.headers.getSetCookie();
+const sessions = (d1) => d1.db.prepare('SELECT * FROM sessions').all();
+
+test('verify: the right code signs a member in once: bg_sess (30 days) + the bg_fl pair; only the token hash is stored', async () => {
+  installCache();
+  const d1 = new FakeD1();
+  d1.add('member@example.com');
+  const code = await codeFor(env(d1), 'member@example.com');
+  const res = await verify(env(d1), 'Member@Example.com', code);
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { ok: true });
+  const set = cookiesOf(res);
+  const sess = set.find((c) => c.startsWith('bg_sess='));
+  assert.match(sess, /^bg_sess=[A-Za-z0-9_-]{43}; HttpOnly; Secure; SameSite=Lax; Path=\/; Max-Age=2592000$/);
+  assert.ok(set.some((c) => c.startsWith('bg_fl=')) && set.some((c) => c.startsWith('bg_fl_h=1')));
+  const token = sess.slice(8, 51);
+  const [s] = sessions(d1);
+  assert.equal(s.id_hash, sha(token));
+  assert.equal(s.join_id, d1.row('member@example.com').id);
+  assert.equal(s.expires_at - s.last_seen_at, 30 * 86400);
+  assert.ok(!JSON.stringify(sessions(d1)).includes(token), 'the token itself is never stored');
+  assert.equal((await verify(env(d1), 'member@example.com', code)).status, 400, 'single use');
+});
+
+test('verify: a pending address joins only now, with its referral credited once', async () => {
+  installCache();
+  const d1 = new FakeD1();
+  const host = d1.add('host@example.com');
+  const code = await codeFor(env(d1), 'friend@example.com', { ref: host });
+  assert.equal(d1.has('friend@example.com'), false);
+  assert.equal((await verify(env(d1), 'friend@example.com', code)).status, 200);
+  assert.equal(d1.has('friend@example.com'), true);
+  assert.equal(d1.row('friend@example.com').referred_by, host);
+  assert.equal(d1.row('host@example.com').referrals, 1);
+  const [c] = codes(d1);
+  assert.deepEqual([c.pending_email, c.pending_ref, c.code_hash], [null, null, null], 'the pending data is erased on use');
+});
+
+test('verify: 5 wrong tries kill the code (even the right one fails after); expired fails; only the newest code works', async () => {
+  installCache();
+  const d1 = new FakeD1();
+  d1.add('m@example.com');
+  const code = await codeFor(env(d1), 'm@example.com');
+  const wrong = code === '000000' ? '000001' : '000000';
+  for (let i = 0; i < 5; i++) assert.equal((await verify(env(d1), 'm@example.com', wrong)).status, 400);
+  assert.equal((await verify(env(d1), 'm@example.com', code)).status, 400, 'dead after 5');
+  const c2 = await codeFor(env(d1), 'm@example.com');
+  d1.db.prepare('UPDATE signin_codes SET expires_at = ? WHERE code_hash IS NOT NULL').run(Math.floor(Date.now() / 1000) - 1);
+  assert.equal((await verify(env(d1), 'm@example.com', c2)).status, 400, 'expired');
+  d1.db.prepare('UPDATE signin_codes SET created_at = created_at - 1000').run();   // out of the 3-per-15-minutes window
+  const c3 = await codeFor(env(d1), 'm@example.com');
+  const c4 = await codeFor(env(d1), 'm@example.com');
+  if (c3 !== c4) assert.equal((await verify(env(d1), 'm@example.com', c3)).status, 400, 'an older code is retired');
+  assert.equal((await verify(env(d1), 'm@example.com', c4)).status, 200);
+});
+
+test('verify: an unknown address, no code, a wrong code and a malformed code get the same bytes', async () => {
+  installCache();
+  const d1 = new FakeD1();
+  d1.add('m@example.com');
+  await codeFor(env(d1), 'm@example.com');
+  const a = await snap(await verify(env(d1), 'nobody@example.com', '123456'));
+  for (const [email, code] of [['m@example.com', '999999'], ['m@example.com', '12ab56'], ['m@example.com', '']]) {
+    assert.deepEqual(await snap(await verify(env(d1), email, code)), a, `${email} ${code}`);
+  }
+  assert.equal(a.status, 400);
+  assert.deepEqual(JSON.parse(a.body), { ok: false, message: WRONG });
+});
+
+test('verify: refusals — another origin 403, the 31st from one IP in an hour 429', async () => {
+  installCache();
+  const d1 = new FakeD1();
+  assert.equal((await verify(env(d1), 'm@example.com', '123456', { origin: 'https://evil.example' })).status, 403);
+  const statuses = [];
+  for (let i = 0; i < 31; i++) statuses.push((await verify(env(d1), 'm@example.com', '123456', { ip: '192.0.2.201' })).status);
+  assert.deepEqual([statuses.slice(0, 30).every((s) => s === 400), statuses[30]], [true, 429]);
 });

@@ -187,7 +187,7 @@ function parseFields(kind, text) {
     if (data === null || typeof data !== 'object' || Array.isArray(data)) return null;
     field = (k) => (Object.prototype.hasOwnProperty.call(data, k) ? data[k] : undefined);
   }
-  return { email: field('email'), adult: field('adult'), honeypot: field('bg_ref'), ref: field('ref') };
+  return { email: field('email'), adult: field('adult'), honeypot: field('bg_ref'), ref: field('ref'), code: field('code'), everywhere: field('everywhere') };
 }
 
 function bodyKind(request) {
