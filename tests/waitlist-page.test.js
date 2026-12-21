@@ -681,6 +681,17 @@ describe('/waitlist/ and the founding card in the built site', () => {
     assert.equal(d.querySelectorAll('[data-waitlist-onlist]').length, d.querySelectorAll('form[data-waitlist]').length, 'every form on the page is now the on-the-list note');
   });
 
+  test('every betgaffer.com link in the emails lands on a built page and anchor (Legal 12-21)', async () => {
+    const { welcomeEmail, codeEmail } = await import('../functions/_lib/mail.js');
+    const html = welcomeEmail({ place: 1, link: 'https://betgaffer.com/join/0123456789' }).html + codeEmail('012345').html;
+    const targets = [...html.matchAll(/href="https:\/\/betgaffer\.com(\/[^"#]*)(?:#([^"]+))?"/g)].filter((m) => !m[1].startsWith('/join/'));
+    assert.ok(targets.some((m) => m[1] === '/terms/' && m[2] === 'founding'), 'premise: the Subscription Terms link is checked');
+    for (const [, path, id] of targets) {
+      const page = await read(`${path.replace(/^\//, '')}index.html`);
+      if (id) assert.match(page, new RegExp(`id="${id}"`), `${path}#${id}`);
+    }
+  });
+
   test('/features/ has no form and does not load waitlist.js', async () => {
     const html = await read('features/index.html');
     assert.doesNotMatch(html, /<form/);
