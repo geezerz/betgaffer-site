@@ -38,7 +38,7 @@ export async function onRequestGet(context) {
     }
     return reply(200, {
       place: await placeOf(db, m.id, m.referrals),
-      link: `https://${env.WAITLIST_HOST.trim().toLowerCase()}/join/${m.ref_code}`,
+      link: `${new URL(request.url).origin}/join/${m.ref_code}`, // the page checks the link is its own origin
       referrals: m.referrals,
     }, cookies);
   } catch {
