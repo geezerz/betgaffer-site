@@ -1,9 +1,7 @@
 // The teaser's emails, through Resend's HTTP API (D273: Resend only): the sign-in code and the congratulatory email
 // sent once an address joins. Plain text with a simple HTML twin: no images, no tracking pixels, no links but the
 // site's own and the member's share links. RESEND_API_KEY is a Pages secret; MAIL_FROM a plain variable.
-import {
-  CLAIM_DAYS, DISCOUNT_PCT, EARLY_ACCESS_HOURS, PLAN_CREDITS_PCT, SUPPORT_REPLY_HOURS, TOPUP_BONUS_PCT, WAITLIST_PLACES,
-} from '../../site/lib/founding.js';
+import { CLAIM_DAYS, DISCOUNT_PCT, PLAN_CREDITS_PCT, TOPUP_BONUS_PCT, WAITLIST_PLACES } from '../../site/lib/founding.js';
 
 const SITE = 'https://betgaffer.com';
 const FOOT = "BetGaffer, betgaffer.com. 18+. We're not a bookmaker.";
@@ -51,12 +49,14 @@ export function codeEmail(code) {
 /** The congratulatory email (operator 12-21: the operator approves its words before it ships). */
 export function welcomeEmail({ place, link }) {
   const rule = `The first ${WAITLIST_PLACES} get a founding place, claimed with a paid subscription within ${CLAIM_DAYS} days of launch.`;
+  // Legal 12-21: exactly the founding benefits the Pricing page shows (the Subscription Terms point there).
+  const terms = `${SITE}/terms/#founding`;
   const perks = [
-    `${DISCOUNT_PCT}% off subscription payments while you stay subscribed`,
-    `${PLAN_CREDITS_PCT}% more plan Credits, on any paid plan`,
-    `${TOPUP_BONUS_PCT}% extra on every Credit top-up`,
-    `New features at least ${EARLY_ACCESS_HOURS} hours before everyone else`,
-    `A first reply from a person within ${SUPPORT_REPLY_HOURS} hours of a message to support@betgaffer.com`,
+    [`${DISCOUNT_PCT}% off subscription payments while you stay subscribed. When it starts depends on how you got your place; see the `, 'Subscription Terms', terms],
+    [`${PLAN_CREDITS_PCT}% more plan Credits on any paid plan (and the same increase in how many plan Credits you can hold)`],
+    [`${TOPUP_BONUS_PCT}% extra on every Credit top-up`],
+    // shortcut: the welcome-Credit figures mirror the live /pricing/ page by hand; move them to a shared constant if they change
+    ["Bonus Credits once you've subscribed: 50, 150 or 600 depending on your plan"],
   ];
   const share = 'Friends who join with your link move you up the list, up to 20.';
   const wa = `https://wa.me/?text=${encodeURIComponent(`I'm on the BetGaffer founders list. Join with my link: ${link} (18+)`)}`;
@@ -66,7 +66,7 @@ export function welcomeEmail({ place, link }) {
     'Welcome to BetGaffer.',
     `You're number ${place}. ${rule}`,
     'What founding members get:',
-    ...perks.map((p) => `- ${p}`),
+    ...perks.map(([t, linkText, href]) => `- ${t}${linkText ? `${linkText} (${href}).` : ''}`),
     `Move up the list. ${share}`,
     `Your link: ${link}`,
     `See your place any time: ${SITE}/signin/`,
@@ -82,7 +82,7 @@ export function welcomeEmail({ place, link }) {
 <p style="margin:0;font:14px/1.5 Arial,Helvetica,sans-serif;color:#c5ced8;">${esc(rule)}</p>
 </td></tr></table>
 <p style="margin:0 0 8px;font-weight:700;color:#0b0f14;">What founding members get</p>
-<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 22px;">${perks.map((p) => `<tr><td valign="top" style="padding:4px 10px 4px 0;color:#16a34a;font-weight:700;">&#10003;</td><td style="padding:4px 0;">${esc(p)}</td></tr>`).join('')}</table>
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 22px;">${perks.map(([t, linkText, href]) => `<tr><td valign="top" style="padding:4px 10px 4px 0;color:#16a34a;font-weight:700;">&#10003;</td><td style="padding:4px 0;">${esc(t)}${linkText ? `<a href="${esc(href)}" style="color:#16a34a;">${esc(linkText)}</a>.` : ''}</td></tr>`).join('')}</table>
 <p style="margin:0 0 8px;font-weight:700;color:#0b0f14;">Move up the list</p>
 <p style="margin:0 0 12px;color:#4a5563;">${esc(share)}</p>
 <p style="margin:0 0 14px;padding:12px 14px;background:#f2f5f3;border-radius:10px;font:14px/1.4 'Courier New',Courier,monospace;word-break:break-all;"><a href="${esc(link)}" style="color:#0b0f14;text-decoration:none;">${esc(link)}</a></p>

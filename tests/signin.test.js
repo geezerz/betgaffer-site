@@ -458,13 +458,16 @@ test('welcome and code emails: plain text + HTML twin, the place, the rule, the 
   const link = 'https://betgaffer.com/join/0123456789';
   const w = welcomeEmail({ place: 7, link });
   assert.equal(w.subject, "Congratulations, you're on the BetGaffer founders list");
-  for (const part of [w.text, w.html.replace(/&#39;/g, "'")]) {
+  for (const part of [w.text, `${w.html.replace(/<[^>]+>/g, '')} ${w.html}`.replace(/&#39;/g, "'")]) {
     for (const want of ["you're on the founders list", "You're number 7", 'The first 500 get a founding place, claimed with a paid subscription within 30 days of launch.',
-      '30% off subscription payments', '25% more plan Credits', '20% extra on every Credit top-up', '72 hours', '24 hours', link, 'betgaffer.com/signin/', "We're not a bookmaker"]) {
+      '30% off subscription payments while you stay subscribed. When it starts depends on how you got your place; see the Subscription Terms',
+      '25% more plan Credits on any paid plan (and the same increase in how many plan Credits you can hold)', '20% extra on every Credit top-up',
+      "Bonus Credits once you've subscribed: 50, 150 or 600 depending on your plan", 'betgaffer.com/terms/#founding', link, 'betgaffer.com/signin/', "We're not a bookmaker"]) {
       assert.ok(part.includes(want) || part.includes(want.replace("You're number 7", 'No. 7')), want);
     }
   }
   assert.doesNotMatch(w.html, /<img|<script|track|utm_/i);
+  assert.doesNotMatch(w.text, /72 hours|24 hours/, 'only the benefits the Pricing page shows (Legal 12-21)');
   assert.ok(!welcomeEmail({ place: 1, link: 'https://betgaffer.com/join/<b>' }).html.includes('<b>'), 'escaped');
   const c = codeEmail('012345');
   assert.equal(c.subject, 'Your BetGaffer sign-in code');
