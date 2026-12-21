@@ -757,3 +757,13 @@ describe('places left (operator 12-21: the real count, never a flat 500)', () =>
     } finally { await ws.cleanup(); }
   });
 });
+
+describe('streaks-app.css parses to its end', () => {
+  test('each [data-p] rule sets --p to its own number, and no line opens a string it does not close (one would swallow every rule after it)', async () => {
+    const css = await readFile(join(REPO_ROOT, 'site/assets/css/streaks-app.css'), 'utf8');
+    for (let n = 1; n <= 99; n++) assert.ok(css.includes(`.bg-line[data-p="${n}"],.bg-ph__ring[data-p="${n}"]{--p:${n}}`), `--p ${n}`);
+    const odd = css.split('\n').map((l, i) => [i + 1, l]).filter(([, l]) => (l.replace(/\./g, '').match(/"/g) ?? []).length % 2 === 1);
+    assert.deepEqual(odd.map(([i]) => i), [], 'lines with an unclosed double quote');
+    assert.match(css, /\.bg-unlock \.sk-places,\.bg-fd-card \.bg-fd-card__places\{[^}]*color:var\(--brand\)/, 'premise: the site rules at the end are in the file');
+  });
+});
