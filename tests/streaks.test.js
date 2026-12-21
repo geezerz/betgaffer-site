@@ -251,6 +251,17 @@ describe('variants of the board', () => {
       assert.match(hub, /<details class="sk-mkts"><summary class="bg-btn bg-btn--ghost">All 7 markets<\/summary>/);
       assert.equal((hub.match(/<details/g) ?? []).length, 1);
     }],
+    ['more than 12 markets with rows: the hub shows the 12 with the highest chance on view; the modal still links every market page', (b) => {
+      for (let i = 1; i <= 12; i++) b.markets.push({ slug: `m-${i}`, label: `Market ${i}`, total: 1, rows: [{ ...structuredClone(b.markets[0].rows[0]), prob: 98 - i }] });
+    }, async (ws) => {
+      const hub = await read(ws, 'streaks/index.html');
+      const bars = [...hub.matchAll(/<div class="sk-bar"><h2>([^<]+)<\/h2>/g)].map((m) => m[1]);
+      assert.equal(bars.length, 12);
+      assert.deepEqual(bars.slice(0, 3), ['Market 1', 'Market 2', 'Market 3'], 'highest chance first, whatever the order in board.json');
+      assert.match(hub, /All 15 markets/);
+      for (let i = 1; i <= 12; i++) assert.match(hub, new RegExp(`<li><a href="/streaks/m-${i}/">`), `m-${i} keeps an internal link`);
+      assert.ok(existsSync(join(ws.out, 'streaks/m-12/index.html')), 'a market past the cap keeps its page');
+    }],
     ['the last kickoff of the board at exactly generated_at finishes the day', (b) => {
       b.series[0].rows.forEach((r) => { r.ko = '2026-12-20T10:00:00Z'; });
       b.series[0].last_ko = '2026-12-20T10:00:00Z';
