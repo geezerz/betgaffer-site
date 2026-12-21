@@ -9,6 +9,8 @@ import {
 } from '../functions/_lib/signin-core.js';
 import { onRequestPost as requestCode, SENT } from '../functions/api/signin/request.js';
 import { onRequestPost as verifyCode, WRONG } from '../functions/api/signin/verify.js';
+import { onRequestGet as getMe } from '../functions/api/me.js';
+import { onRequestPost as postSignout } from '../functions/api/signout.js';
 
 const SECRET = 'k'.repeat(48);
 afterEach(() => { delete globalThis.caches; });
@@ -290,4 +292,93 @@ test('verify: refusals — another origin 403, the 31st from one IP in an hour 4
   const statuses = [];
   for (let i = 0; i < 31; i++) statuses.push((await verify(env(d1), 'm@example.com', '123456', { ip: '192.0.2.201' })).status);
   assert.deepEqual([statuses.slice(0, 30).every((s) => s === 400), statuses[30]], [true, 429]);
+});
+
+// ─── GET /api/me, POST /api/signout ─────────────────────────────────────────────────────────────
+
+const me = (e, cookie, { ip = IP } = {}) => run(getMe, new Request(`${ORIGIN}/api/me`, {
+  headers: { Accept: 'application/json', 'CF-Connecting-IP': ip, ...(cookie ? { Cookie: cookie } : {}) },
+}), e);
+const signOut = (e, cookie, fields = {}, opts = {}) => run(postSignout, form('/api/signout', fields, { ...opts, cookie }), e);
+/** Signs `email` in through the real Functions; returns the Cookie header value for bg_sess. */
+async function signIn(e, email) {
+  const code = await codeFor(e, email);
+  const res = await verify(e, email, code);
+  return cookiesOf(res).find((c) => c.startsWith('bg_sess=')).split(';')[0];
+}
+
+test('me: signed in → place, personal link and referral count, private and never cached', async () => {
+  installCache();
+  const d1 = new FakeD1();
+  d1.add('a@example.com');
+  const host = d1.add('b@example.com', { referrals: 3 });
+  const cookie = await signIn(env(d1), 'b@example.com');
+  const res = await me(env(d1), cookie);
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('Cache-Control'), 'private, no-store');
+  assert.deepEqual(await res.json(), { place: 1, link: `${ORIGIN}/join/${host}`, referrals: 3 });
+});
+
+test('me: no session, a forged token, an expired or a revoked session → 401 with nothing personal', async () => {
+  installCache();
+  const d1 = new FakeD1();
+  d1.add('a@example.com');
+  const cookie = await signIn(env(d1), 'a@example.com');
+  const forged = `bg_sess=${'A'.repeat(43)}`;
+  for (const c of [null, forged, 'bg_sess=short']) {
+    const r = await me(env(d1), c);
+    assert.equal(r.status, 401, String(c));
+    assert.deepEqual(await r.json(), { signed_in: false });
+  }
+  d1.db.prepare('UPDATE sessions SET expires_at = ?').run(Math.floor(Date.now() / 1000));
+  assert.equal((await me(env(d1), cookie)).status, 401, 'expired');
+  d1.db.prepare('UPDATE sessions SET expires_at = ?, revoked_at = ?').run(Math.floor(Date.now() / 1000) + 1000, 1);
+  const r = await me(env(d1), cookie);
+  assert.equal(r.status, 401, 'revoked');
+  assert.ok(r.headers.getSetCookie().includes(clearCookie()), 'a dead token is cleared');
+});
+
+test('me: 30-day sliding expiry — renewed (one write, cookie re-set) only after an hour of activity', async () => {
+  installCache();
+  const d1 = new FakeD1();
+  d1.add('a@example.com');
+  const cookie = await signIn(env(d1), 'a@example.com');
+  const before = sessions(d1)[0];
+  const r1 = await me(env(d1), cookie);
+  assert.equal(r1.headers.getSetCookie().length, 0, 'within the hour: no write, no cookie');
+  assert.deepEqual(sessions(d1)[0], before);
+  const hourAgo = before.last_seen_at - 3600;
+  d1.db.prepare('UPDATE sessions SET last_seen_at = ?, expires_at = ?').run(hourAgo, hourAgo + 30 * 86400);
+  const r2 = await me(env(d1), cookie);
+  const after = sessions(d1)[0];
+  assert.ok(after.last_seen_at >= before.last_seen_at && after.expires_at === after.last_seen_at + 30 * 86400);
+  assert.match(r2.headers.getSetCookie()[0], /^bg_sess=[A-Za-z0-9_-]{43}; HttpOnly; Secure; SameSite=Lax; Path=\/; Max-Age=2592000$/);
+});
+
+test('signout ends this session; "everywhere" ends every session of the member; bg_fl stays (still on the list)', async () => {
+  installCache();
+  const d1 = new FakeD1();
+  d1.add('a@example.com');
+  const one = await signIn(env(d1), 'a@example.com');
+  d1.db.prepare('UPDATE signin_codes SET created_at = created_at - 1000').run();
+  const two = await signIn(env(d1), 'a@example.com');
+  const r = await signOut(env(d1), one);
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.headers.getSetCookie(), [clearCookie()]);
+  assert.equal((await me(env(d1), one)).status, 401);
+  assert.equal((await me(env(d1), two)).status, 200, 'the other device stays signed in');
+  await signOut(env(d1), two, { everywhere: 'yes' });
+  assert.equal((await me(env(d1), two)).status, 401);
+  assert.equal(sessions(d1).filter((s) => s.revoked_at === null).length, 0);
+  assert.equal((await signOut(env(d1), two, {}, { origin: 'https://evil.example' })).status, 403, 'CSRF: another origin');
+});
+
+test('me and signout are rate-limited per IP (R-421)', async () => {
+  installCache();
+  const d1 = new FakeD1();
+  let last;
+  for (let i = 0; i < 601; i++) last = await me(env(d1), null, { ip: '192.0.2.250' });
+  assert.equal(last.status, 429);
+  for (let i = 0; i < 61; i++) last = await signOut(env(d1), null, {}, { ip: '192.0.2.251' });
+  assert.equal(last.status, 429);
 });

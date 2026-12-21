@@ -56,3 +56,13 @@ export async function placeOf(db, id, referrals, cap = 20) {
   return 1 + (row ? row.n : 0);
 }
 
+
+/** The live session for a request's bg_sess token (not revoked, not expired), or null. */
+export async function liveSession(db, request, now) {
+  const token = sessionToken(request);
+  if (!token) return null;
+  const id = await tokenHash(token);
+  const row = await db.prepare('SELECT id_hash, join_id, last_seen_at FROM sessions WHERE id_hash = ? AND revoked_at IS NULL AND expires_at > ?')
+    .bind(id, now).first();
+  return row ? { ...row, token } : null;
+}
