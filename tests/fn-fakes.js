@@ -150,11 +150,12 @@ export function fakeTiming() {
  * Run a handler with a Pages-like context. waitUntil promises are collected and awaited before the
  * response is handed back, so the next request sees every deferred cache write.
  */
-export async function run(handler, request, e, { clock = fakeTiming(), waitUntil = true } = {}) {
+export async function run(handler, request, e, { clock = fakeTiming(), waitUntil = true, ctx = {} } = {}) {
   const pending = [];
   const context = {
     request, env: e, params: {}, data: {}, next() { throw new Error('no next'); },
     __waitlistTiming: clock.timing,
+    ...ctx, // test seams, e.g. __mail
   };
   if (waitUntil) context.waitUntil = (p) => { pending.push(p); };
   const res = await handler(context);

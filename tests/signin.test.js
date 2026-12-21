@@ -7,6 +7,7 @@ import { FakeD1, installCache, fakeTiming, run, snap, sha, ORIGIN } from './fn-f
 import {
   newCode, codeHash, sameHex, newToken, tokenHash, sessionCookie, clearCookie, sameOrigin, placeOf, SESSION_S,
 } from '../functions/_lib/signin-core.js';
+import { onRequestPost as requestCode, SENT } from '../functions/api/signin/request.js';
 
 const SECRET = 'k'.repeat(48);
 afterEach(() => { delete globalThis.caches; });
@@ -72,4 +73,133 @@ test('placeOf: capped referrals first, then sign-up order (the f136 rank)', asyn
   assert.equal(await place('a@example.com'), 4);
   assert.equal(await place('d@example.com', 50), 2);
   assert.equal(await place('a@example.com', 0), 1, 'a cap of 0 counts no referral: pure sign-up order');
+});
+
+// ─── POST /api/signin/request ───────────────────────────────────────────────────────────────────
+
+const HOST = 'betgaffer.com';
+const IP = '203.0.113.9';
+const env = (d1 = new FakeD1(), extra = {}) => ({ DB: d1, WAITLIST_SECRET: SECRET, WAITLIST_HOST: HOST, RESEND_API_KEY: 're_test', MAIL_FROM: 'BetGaffer <signin@betgaffer.com>', ...extra });
+const mailer = () => {
+  const sent = [];
+  const fn = async (e, to, code) => { sent.push({ to, code }); };
+  return { sent, fn };
+};
+const form = (path, fields, { origin = ORIGIN, ip = IP, cookie } = {}) => new Request(`${ORIGIN}${path}`, {
+  method: 'POST',
+  headers: { Accept: 'application/json', 'CF-Connecting-IP': ip, ...(origin ? { Origin: origin } : {}), ...(cookie ? { Cookie: cookie } : {}) },
+  body: new URLSearchParams(fields),
+});
+const ask = (e, email, { mail = mailer(), clock = fakeTiming(), fields = {}, ...opts } = {}) =>
+  run(requestCode, form('/api/signin/request', { email, adult: 'yes', bg_ref: '', ...fields }, opts), e, { clock, ctx: { __mail: mail.fn } });
+const codes = (d1) => d1.db.prepare('SELECT * FROM signin_codes ORDER BY id').all();
+
+test('request: a member, a new address and an over-the-limit address all get the same bytes; nothing tells them apart', async () => {
+  installCache();
+  const d1 = new FakeD1();
+  d1.add('member@example.com');
+  const mail = mailer();
+  const a = await snap(await ask(env(d1), 'member@example.com', { mail }));
+  const b = await snap(await ask(env(d1), 'stranger@example.com', { mail, ip: '203.0.113.10' }));
+  for (let i = 0; i < 3; i++) await ask(env(d1), 'busy@example.com', { mail, ip: `203.0.113.${20 + i}` });
+  const c = await snap(await ask(env(d1), 'busy@example.com', { mail, ip: '203.0.113.30' }));
+  assert.deepEqual(b, a);
+  assert.deepEqual(c, a);
+  assert.equal(a.status, 200);
+  assert.deepEqual(JSON.parse(a.body), { ok: true, message: SENT });
+  assert.ok(!a.headers.some(([k]) => k === 'set-cookie'), 'a request sets no cookie: nobody is on the list until a code is verified');
+});
+
+test('request: a new address is NOT a join until its code is verified; it waits as a pending code with its ref', async () => {
+  installCache();
+  const d1 = new FakeD1();
+  const host = d1.add('host@example.com');
+  await ask(env(d1), 'New@Example.com', { fields: { ref: host } });
+  assert.equal(d1.count(), 1, 'no joins row for the new address');
+  const [c] = codes(d1);
+  assert.equal(c.email_hash, sha('new@example.com'));
+  assert.equal(c.pending_email, 'New@Example.com');
+  assert.equal(c.pending_ref, host);
+  assert.equal(d1.row('host@example.com').referrals, 0, 'no referral credit before the code is verified');
+});
+
+test('request: the mail carries a fresh 6-digit code; D1 keeps only its HMAC; a newer code retires the older one', async () => {
+  installCache();
+  const d1 = new FakeD1();
+  d1.add('member@example.com');
+  const mail = mailer();
+  await ask(env(d1), 'member@example.com', { mail });
+  await ask(env(d1), 'member@example.com', { mail, ip: '203.0.113.11' });
+  assert.equal(mail.sent.length, 2);
+  for (const m of mail.sent) { assert.equal(m.to, 'member@example.com'); assert.match(m.code, /^\d{6}$/); }
+  const rows = codes(d1);
+  assert.equal(rows[0].code_hash, null, 'the older code is retired');
+  assert.ok(rows[0].used_at !== null);
+  assert.equal(rows[1].code_hash, await codeHash(SECRET, sha('member@example.com'), mail.sent[1].code));
+  assert.equal(rows[1].pending_email, null, 'a member needs no pending address');
+  assert.equal(rows[1].expires_at - rows[1].created_at, 600);
+  assert.ok(!JSON.stringify(codes(d1)).includes(`"${mail.sent[1].code}"`), 'the code itself is never stored');
+});
+
+test('request: per address 3 codes in 15 minutes and 10 a day, then nothing is sent (same answer)', async () => {
+  installCache();
+  const d1 = new FakeD1();
+  const mail = mailer();
+  for (let i = 0; i < 5; i++) await ask(env(d1), 'flood@example.com', { mail, ip: `198.51.100.${i + 1}` });
+  assert.equal(mail.sent.length, 3);
+  const old = Math.floor(Date.now() / 1000) - 1000;
+  d1.db.prepare('UPDATE signin_codes SET created_at = ?, expires_at = ?').run(old, old + 600);   // 16+ minutes ago
+  for (let i = 0; i < 9; i++) {
+    d1.db.prepare('UPDATE signin_codes SET created_at = ?, expires_at = ? WHERE created_at > ?').run(old, old + 600, old);
+    await ask(env(d1), 'flood@example.com', { mail, ip: `198.51.100.${i + 20}` });
+  }
+  assert.equal(mail.sent.length, 10, '10 a day in all');
+});
+
+test('request: a failed send answers the same and logs fixed text only', async () => {
+  installCache();
+  const logs = [];
+  const orig = console.error;
+  console.error = (...a) => logs.push(a.join(' '));
+  try {
+    const failing = { fn: async () => { throw new Error('resend 500 for secret.person@example.com'); } };
+    const r = await snap(await ask(env(), 'secret.person@example.com', { mail: failing }));
+    assert.deepEqual(JSON.parse(r.body), { ok: true, message: SENT });
+  } finally { console.error = orig; }
+  assert.ok(logs.length > 0 && logs.every((l) => !/secret\.person|resend 500/.test(l)), logs.join('|'));
+});
+
+test('request: refusals — another origin 403, no 18+ 400, bad address 400, unconfigured 503, the 21st from one IP in an hour 429', async () => {
+  installCache();
+  const d1 = new FakeD1();
+  assert.equal((await ask(env(d1), 'a@example.com', { origin: 'https://evil.example' })).status, 403);
+  assert.equal((await run(requestCode, form('/api/signin/request', { email: 'a@example.com' }), env(d1), { ctx: { __mail: mailer().fn } })).status, 400);
+  assert.equal((await ask(env(d1), 'not-an-address')).status, 400);
+  for (const missing of ['RESEND_API_KEY', 'MAIL_FROM', 'WAITLIST_SECRET']) assert.equal((await ask(env(d1, { [missing]: '' }), 'a@example.com')).status, 503, missing);
+  installCache();
+  const statuses = [];
+  for (let i = 0; i < 21; i++) statuses.push((await ask(env(d1), `p${i}@example.com`, { ip: '192.0.2.200' })).status);
+  assert.deepEqual([statuses.slice(0, 20).every((s) => s === 200), statuses[20]], [true, 429]);
+});
+
+test('request: success is floored to 1,000 ms', async () => {
+  installCache();
+  const clock = fakeTiming();
+  await ask(env(), 'a@example.com', { clock });
+  assert.ok(clock.now >= 1000);
+});
+
+test('request: pruning — expired pending data is erased at once, every code row is gone within a day', async () => {
+  installCache();
+  const d1 = new FakeD1();
+  const now = Math.floor(Date.now() / 1000);
+  const ins = d1.db.prepare('INSERT INTO signin_codes (email_hash, pending_email, pending_ref, code_hash, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?)');
+  ins.run('h1', 'old@example.com', null, 'x', now - 700, now - 100);     // expired 100 s ago
+  ins.run('h2', null, null, 'y', now - 90000, now - 89400);              // over a day old
+  ins.run('h3', 'live@example.com', null, 'z', now - 60, now + 540);     // still live
+  await ask(env(d1), 'someone@example.com');
+  const byHash = Object.fromEntries(codes(d1).map((r) => [r.email_hash, r]));
+  assert.deepEqual([byHash.h1.pending_email, byHash.h1.code_hash], [null, null]);
+  assert.equal(byHash.h2, undefined);
+  assert.deepEqual([byHash.h3.pending_email, byHash.h3.code_hash], ['live@example.com', 'z']);
 });

@@ -39,11 +39,11 @@ const PLACES_RATE_LIMIT = 300;    // places reads per bucket per hour: a page vi
 const PLACES_CACHE_S = 600;
 const DOWN_S = 60;                // flag lifetime after a write error that is not the daily limit
 const MIN_SECRET = 32;
-const JOIN_FLOOR_MS = 1000;
+export const JOIN_FLOOR_MS = 1000;
 const PLACES_FAIL_S = 60;         // a failed count is answered 503 from cache for this long
 const REF_RE = /^[0-9a-f]{10}$/;
 
-const MESSAGES = Object.freeze({
+export const MESSAGES = Object.freeze({
   // Must equal THANKS_MESSAGE in site/lib/waitlist-form.js (this file cannot import site code;
   // tests/waitlist.test.js asserts equality). One text for every success: it never reveals position.
   ok: "You're on the founding waitlist. We'll email your invite when it's ready — if you're among the first 500, you'll have 30 days from that email to claim your place.",
@@ -77,7 +77,7 @@ const BASE_HEADERS = Object.freeze({
 });
 
 // Real time source. Tests inject a fake one as context.__waitlistTiming (Pages never sets it).
-const REAL_TIMING = Object.freeze({
+export const REAL_TIMING = Object.freeze({
   now: () => Date.now(),
   sleep: (ms) => new Promise((resolve) => { setTimeout(resolve, ms); }),
 });
@@ -88,7 +88,7 @@ function wantsJson(request) {
   return /application\/json/i.test(request.headers.get('Accept') || '');
 }
 
-function json(status, payload) {
+export function json(status, payload) {
   return new Response(JSON.stringify(payload), {
     status,
     headers: { ...BASE_HEADERS, 'Content-Type': 'application/json; charset=utf-8' },
@@ -108,7 +108,7 @@ const result = (status, message) => ({ status, message });
 
 // ─── helpers ────────────────────────────────────────────────────────────────────────────────────
 
-function configured(env) {
+export function configured(env) {
   return Boolean(env && env.DB
     && typeof env.DB.prepare === 'function'
     && typeof env.WAITLIST_SECRET === 'string' && env.WAITLIST_SECRET.length >= MIN_SECRET
@@ -116,11 +116,32 @@ function configured(env) {
 }
 
 /** True only on the configured custom domain (never <project>.pages.dev, a preview, or www). */
-function onHost(request, env) {
+export function onHost(request, env) {
   return new URL(request.url).hostname === env.WAITLIST_HOST.trim().toLowerCase();
 }
 
 
+
+/**
+ * A POST's fields, or { error } to answer with. Cheap header checks first; the body is only read for a same-origin
+ * request of an accepted type (the sign-in Functions share this).
+ */
+export async function readFields(request) {
+  if (declaredTooLarge(request)) return { error: result(413, MESSAGES.tooLarge) };
+  const kind = bodyKind(request);
+  if (!kind) return { error: result(415, MESSAGES.type) };
+  const origin = request.headers.get('Origin');
+  if (origin !== null && origin !== new URL(request.url).origin) return { error: result(403, MESSAGES.origin) };
+  let text;
+  try {
+    text = await readCapped(request);
+  } catch (err) {
+    if (err instanceof BodyTooLarge) return { error: result(413, MESSAGES.tooLarge) };
+    return { error: result(400, MESSAGES.unreadable) }; // invalid UTF-8, a broken stream
+  }
+  const fields = parseFields(kind, text);
+  return fields ? { fields } : { error: result(400, MESSAGES.unreadable) };
+}
 
 class BodyTooLarge extends Error {}
 
@@ -177,7 +198,7 @@ function bodyKind(request) {
 }
 
 /** The trimmed address as typed, or null when it is not acceptable. */
-function checkEmail(raw) {
+export function checkEmail(raw) {
   if (typeof raw !== 'string') return null;
   // ASCII whitespace only (as browsers sanitise type=email). String.prototype.trim would also strip
   // U+2028/U+2029, NBSP and BOM, silently accepting an address that arrived with them.
@@ -203,27 +224,29 @@ const joined = async (env) => ({ ...result(200, MESSAGES.ok), cookies: await gat
 
 // ─── join ───────────────────────────────────────────────────────────────────────────────────────
 
+/**
+ * Adds a new address (the sign-in Function calls it when a pending code is verified). A ref that names no member (or
+ * is malformed, or is this address) is ignored, never an error. INSERT OR IGNORE: two racing joins for one new
+ * address leave one row; the referrer's count moves in the same transaction, only if this insert added a row.
+ */
+export async function insertJoin(db, { hash, email, code, ref }) {
+  const r = typeof ref === 'string' && REF_RE.test(ref) && ref !== code ? ref : null;
+  const referrer = r ? await db.prepare('SELECT 1 AS ok FROM joins WHERE ref_code = ?').bind(r).first() : null;
+  const insert = db.prepare(
+    'INSERT OR IGNORE INTO joins (email_hash, email, ts, ref_code, referred_by) VALUES (?, ?, ?, ?, ?)',
+  ).bind(hash, email, new Date().toISOString(), code, referrer ? r : null);
+  if (referrer) await db.batch([insert, db.prepare('UPDATE joins SET referrals = referrals + 1 WHERE ref_code = ? AND changes() = 1').bind(r)]);
+  else await insert.run();
+}
+
 async function join(context) {
   const { request, env } = context;
   if (!configured(env)) return result(503, MESSAGES.down);
   if (!onHost(request, env)) return result(503, MESSAGES.down);
 
-  // Cheap header checks first; the body is only read for a same-origin request of an accepted type.
-  if (declaredTooLarge(request)) return result(413, MESSAGES.tooLarge);
-  const kind = bodyKind(request);
-  if (!kind) return result(415, MESSAGES.type);
-  const origin = request.headers.get('Origin');
-  if (origin !== null && origin !== new URL(request.url).origin) return result(403, MESSAGES.origin);
-
-  let text;
-  try {
-    text = await readCapped(request);
-  } catch (err) {
-    if (err instanceof BodyTooLarge) return result(413, MESSAGES.tooLarge);
-    return result(400, MESSAGES.unreadable); // invalid UTF-8, a broken stream
-  }
-  const fields = parseFields(kind, text);
-  if (!fields) return result(400, MESSAGES.unreadable);
+  const read = await readFields(request);
+  if (read.error) return read.error;
+  const { fields } = read;
 
   // Every readable same-origin attempt counts, valid or not.
   if (await overLimit(context, env.WAITLIST_SECRET, 'rl', RATE_LIMIT)) return result(429, MESSAGES.slow);
@@ -251,16 +274,7 @@ async function join(context) {
     row = await db.prepare('SELECT id, referrals FROM joins WHERE email_hash = ?').bind(hash).first();
     const isNew = row === null;
     if (isNew) {
-      // A ref that names no member (or is malformed, or is this address) is ignored, never an error.
-      const ref = typeof fields.ref === 'string' && REF_RE.test(fields.ref) && fields.ref !== code ? fields.ref : null;
-      const referrer = ref ? await db.prepare('SELECT 1 AS ok FROM joins WHERE ref_code = ?').bind(ref).first() : null;
-      // INSERT OR IGNORE: two racing joins for one new address leave one row; only the winner counts a referral.
-      const insert = db.prepare(
-        'INSERT OR IGNORE INTO joins (email_hash, email, ts, ref_code, referred_by) VALUES (?, ?, ?, ?, ?)',
-      ).bind(hash, email, new Date().toISOString(), code, referrer ? ref : null);
-      // One transaction: the referrer's count moves only if this insert added a row (changes() = 1).
-      if (referrer) await db.batch([insert, db.prepare('UPDATE joins SET referrals = referrals + 1 WHERE ref_code = ? AND changes() = 1').bind(ref)]);
-      else await insert.run();
+      await insertJoin(db, { hash, email, code, ref: fields.ref });
       row = await db.prepare('SELECT id, referrals FROM joins WHERE email_hash = ?').bind(hash).first();
     }
     if (row === null) throw new Error('row missing after insert');
