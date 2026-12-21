@@ -402,6 +402,7 @@ export function renderStreaks({ board: b, markets, days, copies, gated }, { orig
   const dayFiles = Map.groupBy(days, (d) => d.slug);
   for (const [slug, m] of markets) {
     const name = m.name;
+    const plain = name.replace(/^Matches: /, ''); // titles and headings name the market plainly: never "Matches: X: teams on a run" (6c/Legal 12-21)
     const todayRoot = `/streaks/${slug}/`;
     const statesOf = m.states;
     for (const series of SERIES) {
@@ -415,7 +416,7 @@ export function renderStreaks({ board: b, markets, days, copies, gated }, { orig
       pages.push(marketPage({
         path, slug, name, m, s, series, split, venue, w, v, to, root: todayRoot, today: b.day, past: false, day: b.day, gated, scripts, shell,
         trail: [['Streaks', '/streaks/'], [name, todayRoot]],
-        title: `${name} streaks today${split ? `, last ${w} ${{ home: 'home ', away: 'away ', any: '' }[v]}matches` : ''}: teams on a run | BetGaffer`,
+        title: `${plain} streaks today${split ? `, last ${w} ${{ home: 'home ', away: 'away ', any: '' }[v]}matches` : ''}: teams on a run | BetGaffer`,
         noindex: split || !s || s.total === 0,
         board: split ? `${slug}/${series}` : slug,
       }));
@@ -425,7 +426,7 @@ export function renderStreaks({ board: b, markets, days, copies, gated }, { orig
       pages.push(marketPage({
         path: `${todayRoot}${d.day}/`, slug, name, m, s: d, series: 'last-10', split: false, venue: '', w: 10, v: 'any', to: () => todayRoot, root: todayRoot, today: b.day, past: true, day: d.day, gated, scripts, shell,
         trail: [['Streaks', '/streaks/'], [name, todayRoot], [fmtDmy(d.day), `${todayRoot}${d.day}/`]],
-        title: `${name} streaks, ${fmtDmy(d.day)}: teams on a run | BetGaffer`,
+        title: `${plain} streaks, ${fmtDmy(d.day)}: teams on a run | BetGaffer`,
         noindex: true,
         board: null,
       }));
@@ -467,7 +468,7 @@ ${dateRow({ today, day, states: m.states, root })}
     head: (meta) => `${crumbs(trail)}
   <div class="sk-hero">
     <p class="t-lbl">${past ? fmtDowDmy(day) : 'Today’s board'}</p>
-    <h1 class="sk-h1">${escHtml(name)}: teams on a run</h1>
+    <h1 class="sk-h1">${escHtml(m.scope === 'match' ? `${name.replace(/^Matches: /, '')}: teams whose matches are on a run` : `${name}: teams on a run`)}</h1>
     <p class="sk-lede">Teams that came in for ${escHtml(name)} in their recent graded matches${m.own ? ', with their record.' : ', with our chance for their next game.'}</p>
     ${meta}
   </div>`,

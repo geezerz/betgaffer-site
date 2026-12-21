@@ -108,9 +108,10 @@ describe('build of the fixture feed', () => {
     const meta = async (p) => { const h = await pageOf(p); return [h.match(/<title>(.*?)<\/title>/)[1], h.match(/<meta name="description" content="(.*?)">/)[1], textOf(find(parse(h), (n) => n.tag === 'h1'))]; };
     assert.deepEqual(await meta('/streaks/'), ['Football streaks today: teams on a run, by market | BetGaffer', 'Every football market with teams on a run today: how many of their last 10 graded matches they came in, and our chance for their next game.', 'Teams on a run, by market']);
     assert.deepEqual(await meta('/streaks/10-10-club/'), ['10/10 club: teams that came in every time | BetGaffer', 'Teams that came in for the same market in all of their last 10 graded matches, with our chance for their next game.', '10/10 club: teams on a perfect run']);
-    assert.deepEqual(await meta('/streaks/over-2-5-goals/'), ['Over 2.5 Goals streaks today: teams on a run | BetGaffer', 'Teams on a run for Over 2.5 Goals: how many of their last 10 graded matches they came in, and our chance for their next game.', 'Over 2.5 Goals: teams on a run']);
-    assert.deepEqual(await meta('/streaks/over-2-5-goals/last-5-home/'), ['Over 2.5 Goals streaks today, last 5 home matches: teams on a run | BetGaffer', 'Teams on a run for Over 2.5 Goals: how many of their last 10 graded matches they came in, and our chance for their next game.', 'Over 2.5 Goals: teams on a run']);
-    assert.deepEqual(await meta('/streaks/over-2-5-goals/2026-12-20/'), ['Over 2.5 Goals streaks, 20 December 2026: teams on a run | BetGaffer', 'Teams on a run for Over 2.5 Goals: how many of their last 10 graded matches they came in, and our chance for their next game.', 'Over 2.5 Goals: teams on a run']);
+    assert.deepEqual(await meta('/streaks/over-2-5-goals/'), ['Over 2.5 Goals streaks today: teams on a run | BetGaffer', 'Teams on a run for Over 2.5 Goals: how many of their last 10 graded matches they came in, and our chance for their next game.', 'Over 2.5 Goals: teams whose matches are on a run']);
+    assert.deepEqual(await meta('/streaks/over-2-5-goals/last-5-home/'), ['Over 2.5 Goals streaks today, last 5 home matches: teams on a run | BetGaffer', 'Teams on a run for Over 2.5 Goals: how many of their last 10 graded matches they came in, and our chance for their next game.', 'Over 2.5 Goals: teams whose matches are on a run']);
+    assert.deepEqual(await meta('/streaks/over-2-5-goals/2026-12-20/'), ['Over 2.5 Goals streaks, 20 December 2026: teams on a run | BetGaffer', 'Teams on a run for Over 2.5 Goals: how many of their last 10 graded matches they came in, and our chance for their next game.', 'Over 2.5 Goals: teams whose matches are on a run']);
+    assert.equal((await meta('/streaks/team-win/'))[2], 'Team wins: teams on a run', 'a team-scope market keeps its heading');
     assert.match((await meta('/streaks/team-clean-sheet/'))[1], /with their record only\.$/);
   });
 
@@ -765,5 +766,18 @@ describe('streaks-app.css parses to its end', () => {
     const odd = css.split('\n').map((l, i) => [i + 1, l]).filter(([, l]) => (l.replace(/\./g, '').match(/"/g) ?? []).length % 2 === 1);
     assert.deepEqual(odd.map(([i]) => i), [], 'lines with an unclosed double quote');
     assert.match(css, /\.bg-unlock \.sk-places,\.bg-fd-card \.bg-fd-card__places\{[^}]*color:var\(--brand\)/, 'premise: the site rules at the end are in the file');
+  });
+});
+
+describe('a match market named the feed way ("Matches: …")', () => {
+  test('its title and h1 use the plain market name: never "Matches: Over 2.5 Goals: teams on a run"', async () => {
+    const { ws } = await site((dir) => edit(join(dir, 'm/over-2-5-goals.json'), (m) => { m.name = 'Matches: Over 2.5 Goals'; }));
+    try {
+      for (const p of ['streaks/over-2-5-goals/', 'streaks/over-2-5-goals/last-5/', 'streaks/over-2-5-goals/2026-12-20/']) {
+        const h = await read(ws, `${p}index.html`);
+        assert.match(h, /<title>Over 2\.5 Goals streaks[^<]*: teams on a run \| BetGaffer<\/title>/, p);
+        assert.equal(textOf(find(parse(h), (n) => n.tag === 'h1')), 'Over 2.5 Goals: teams whose matches are on a run', p);
+      }
+    } finally { await ws.cleanup(); }
   });
 });
