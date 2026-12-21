@@ -3,13 +3,13 @@
     "lagos_day": "2026-12-22",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-21T21:10:02Z",
-    "grades_as_of": "2026-12-21T22:15:04Z",
+    "grades_as_of": "2026-12-21T23:10:03Z",
     "prev_hash": "sha256:d41b54a405992601500dd4cd97b020dec9606d7a125caabb1e724edbd5e6c7fb",
-    "picks_hash": "sha256:e6ece73db8d0a26037bf680ac6f116df1800afb2a76b93ab258ce2097b61a27c",
+    "picks_hash": "sha256:9138133be96da1d79cdb79ea9214a8524952cfbb3b89344690de12f48a7fc618",
     "counts": {
         "fixtures": 70,
         "priced": 70,
-        "recommended": 61,
+        "recommended": 63,
         "markets_per_fixture": 100
     },
     "accuracy": {
@@ -126,12 +126,19 @@
             "home_id": 5568,
             "away_id": 81718,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "ah_home_plus_1",
+                "label": "AH Home +1",
+                "pct": 85,
+                "price": 1.11,
+                "price_est": false,
+                "why": "Projected margin against the line"
+            },
+            "frozen_at": "2026-12-21T23:10:03Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
@@ -462,12 +469,19 @@
             "home_id": 74311,
             "away_id": 74277,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "away_or_draw",
+                "label": "Away or Draw",
+                "pct": 82,
+                "price": 1.13,
+                "price_est": false,
+                "why": "Form, expected goals and home edge"
+            },
+            "frozen_at": "2026-12-21T23:10:03Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
