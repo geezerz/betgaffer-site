@@ -77,15 +77,15 @@
 .bg-wl-thanks__actions{ display:flex; flex-wrap:wrap; gap:10px; }
 .bg-wl-thanks__actions .bg-btn{ flex:1 1 9rem; text-align:center; }
 
-/* ── /signin/ (operator 12-21) ───────────────────────────────────────────────────────────────────
+/* ── The code step on /signin/ and under every join form (operator 12-21) ───────────────────────────────────────────────────────────────────
    Six code boxes painted over ONE real input (paste and one-time-code autofill keep working), full-row
    primary buttons, and press / busy / error / success states. Motion only when the visitor allows it. */
-.bg-si .bg-wl__actions .bg-btn--primary{ width:100%; }
-.bg-si .bg-btn{ transition:transform .12s ease, background .15s ease, box-shadow .2s ease; }
-.bg-si .bg-btn--primary:hover{ box-shadow:0 10px 24px -12px var(--accent); }
-.bg-si .bg-btn--primary:active{ transform:scale(.98); }
-.bg-si form[aria-busy] .bg-btn--primary{ position:relative; color:transparent; pointer-events:none; }
-.bg-si form[aria-busy] .bg-btn--primary::after{
+.bg-si .bg-wl__actions .bg-btn--primary, .bg-code__go{ width:100%; }
+.bg-wl .bg-btn{ transition:transform .12s ease, background .15s ease, box-shadow .2s ease; }
+.bg-wl .bg-btn--primary:hover{ box-shadow:0 10px 24px -12px var(--accent); }
+.bg-wl .bg-btn--primary:active{ transform:scale(.98); }
+form.bg-wl[aria-busy] .bg-btn--primary{ position:relative; color:transparent; pointer-events:none; }
+form.bg-wl[aria-busy] .bg-btn--primary::after{
   content:''; position:absolute; inset:0; margin:auto; width:18px; height:18px; border-radius:50%;
   border:2px solid var(--on-accent); border-right-color:transparent; animation:bg-si-spin .7s linear infinite;
 }
@@ -128,6 +128,6 @@
 @keyframes bg-otp-wave{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-4px); border-color:var(--accent); } }
 @keyframes bg-otp-shake{ 20%,60%{ transform:translateX(-6px); } 40%,80%{ transform:translateX(6px); } }
 @media (prefers-reduced-motion:reduce){
-  .bg-si .bg-btn, .bg-otp__cell, .bg-otp__cells{ animation:none !important; transition:none; transform:none !important; }
-  .bg-si form[aria-busy] .bg-btn--primary::after{ animation:none; border-right-color:var(--on-accent); }
+  .bg-wl .bg-btn, .bg-otp__cell, .bg-otp__cells{ animation:none !important; transition:none; transform:none !important; }
+  form.bg-wl[aria-busy] .bg-btn--primary::after{ animation:none; border-right-color:var(--on-accent); }
 }

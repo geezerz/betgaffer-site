@@ -222,7 +222,8 @@ export function saneMe(data, origin) {
 
 /** Replaces a form with the on-the-list state (once). */
 function showOnList(form) {
-  if (form.hidden) return null;
+  if (form.hasAttribute('data-onlist')) return null;
+  form.setAttribute('data-onlist', '');
   const doc = form.ownerDocument;
   const box = el(doc, 'section', { class: 'bg-wl-thanks', 'data-waitlist-onlist': '', tabindex: '-1' });
   const signIn = el(doc, 'p', { class: 't-b' });
@@ -233,7 +234,7 @@ function showOnList(form) {
   return box;
 }
 
-function enhance(form, win = typeof window === 'undefined' ? null : window) {
+function enhance(form, win = typeof window === 'undefined' ? null : window, fetchFn = (...a) => fetch(...a)) {
   const ref = win ? refFromHash(win.location.hash) : '';
   const status = form.querySelector('[data-waitlist-status]');
   const button = form.querySelector('button[type="submit"]');
@@ -253,20 +254,22 @@ function enhance(form, win = typeof window === 'undefined' ? null : window) {
     form.setAttribute('aria-busy', 'true');
     say(FALLBACK.sending, null);
     try {
-      const res = await fetch(form.action || ENDPOINT, {
-        method: 'POST',
-        headers: { Accept: 'application/json' },
-        body: new URLSearchParams([...new FormData(form), ...(ref ? [['ref', ref]] : [])]),
-        credentials: 'same-origin',
+      const field = (name) => form.querySelector(`input[name="${name}"]`);
+      const body = new URLSearchParams({ email: field('email').value, adult: field('adult').checked ? 'yes' : '', bg_ref: field('bg_ref').value, ...(ref ? { ref } : {}) });
+      const { res, data } = await postForm(fetchFn, form.action || ENDPOINT, body);
+      if (!(res.ok && data !== null && data.ok === true)) { say(messageFor(res.status, data), 'error'); return; }
+      // Join with a code (operator 12-21): the address joins once the emailed code is entered here.
+      say('', null);
+      const prefix = (form.querySelector('input[type="email"]')?.id ?? 'wl-email').replace(/-email$/, '');
+      const step = codeStep(form.ownerDocument, {
+        prefix, submit: JOIN_SUBMIT, sent: messageFor(res.status, data), win, fetchFn, origin: form,
+        again: () => postForm(fetchFn, form.action || ENDPOINT, body),
+        verifyBody: (code) => new URLSearchParams({ email: body.get('email'), code }),
+        onDone: async () => { step.form.remove(); },
       });
-      const data = await readJson(res);
-      const ok = res.ok && data !== null && data.ok === true;
-      if (!ok) say(messageFor(res.status, data), 'error');
-      if (ok) {
-        form.reset();
-        // The join set the cookies: this form, every other form on the page and the streak boards switch now.
-        form.ownerDocument.dispatchEvent(new win.CustomEvent('bg:joined', { detail: { form } }));
-      }
+      form.hidden = true;
+      form.after(step.form);
+      step.focus();
     } catch {
       say(FALLBACK.offline, 'error');
     } finally {
@@ -278,62 +281,55 @@ function enhance(form, win = typeof window === 'undefined' ? null : window) {
 }
 
 const RESEND_AFTER_S = 60;
+const JOIN_SUBMIT = 'Join the founders list';
 const CODE_RE = /^\d{6}$/;
+const CODE_STEP = Object.freeze({
+  lead: 'Enter the 6-digit code we sent. It works for ten minutes.',
+  label: '6-digit code',
+  resend: "Didn't get it? Send a new code",
+});
+
+/** POST a form body; { res, data } (a network failure reads as status 0). */
+async function postForm(fetchFn, path, body) {
+  try {
+    const res = await fetchFn(path, { method: 'POST', headers: { Accept: 'application/json' }, body, credentials: 'same-origin' });
+    return { res, data: await readJson(res) };
+  } catch {
+    return { res: { ok: false, status: 0 }, data: null };
+  }
+}
+
+const mark = (node, attr, on) => (on ? node.setAttribute(attr, '') : node.removeAttribute(attr));
 
 /**
- * /signin/ ([data-signin], operator D681): email → 6-digit code → the member panel. GET /api/me runs only on a device
- * that joined (bg_fl_h=1), so a stranger's page view costs no request. Every message shown is the server's.
+ * The code step (operator 12-21), the same on /signin/ and under every join form: six boxes painted over ONE real
+ * input (paste and one-time-code autofill keep working), the sixth digit submits by itself, "Send a new code" is a
+ * text link with its countdown, and the primary button is a full row. Returns { form, focus }; onDone runs once the
+ * code is verified (verify has set the founders-list and session cookies by then).
  */
-async function signin(root, { win, fetchFn }) {
-  const doc = root.ownerDocument;
-  const emailStep = root.querySelector('[data-signin-step="email"]');
-  const emailForm = root.querySelector('form[data-signin-email]');
-  const codeForm = root.querySelector('form[data-signin-code]');
-  const member = root.querySelector('[data-signin-member]');
-  const resend = root.querySelector('[data-signin-resend]');
-  const status = (form) => form.querySelector('[role="status"]');
-  const say = (form, text, state) => { const s = status(form); s.textContent = text; s.setAttribute('data-state', state); };
-  const counts = { places: Number(root.getAttribute('data-places')), days: Number(root.getAttribute('data-claim-days')) };
-  const post = async (path, body) => {
-    try {
-      const res = await fetchFn(path, { method: 'POST', headers: { Accept: 'application/json' }, body, credentials: 'same-origin' });
-      return { res, data: await readJson(res) };
-    } catch {
-      return { res: { ok: false, status: 0 }, data: null };
-    }
-  };
-  let email = '';
-  let adult = '';
-  const show = (step) => {
-    emailStep.hidden = step !== 'email';
-    codeForm.hidden = step !== 'code';
-    member.hidden = step !== 'member';
-  };
-  const loadMember = async () => {
-    let me = null;
-    try {
-      const res = await fetchFn('/api/me', { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
-      me = res.ok ? saneMe(await readJson(res), win.location.origin) : null;
-    } catch { /* stays signed out */ }
-    if (!me) { show('email'); return; }
-    member.replaceChildren(memberPanel(doc, me, counts, win, async (everywhere) => {
-      await post('/api/signout', new URLSearchParams(everywhere ? { everywhere: 'yes' } : {}));
-      member.replaceChildren();
-      show('email');
-    }));
-    show('member');
-  };
-  const ask = async () => {
-    const ref = refFromHash(win.location.hash);
-    return post('/api/signin/request', new URLSearchParams({ email, adult, bg_ref: '', ...(ref ? { ref } : {}) }));
-  };
-  // The code step: six boxes painted over ONE real input, so paste and one-time-code autofill keep working;
-  // the sixth digit submits by itself.
-  const otp = codeForm.querySelector('[data-otp]');
-  const input = otp.querySelector('input[name="code"]');
-  const cells = [...otp.querySelectorAll('.bg-otp__cell')];
-  const wait = root.querySelector('[data-signin-wait]');
-  const mark = (node, attr, on) => (on ? node.setAttribute(attr, '') : node.removeAttribute(attr));
+function codeStep(doc, { prefix, submit, sent, again, verifyBody, win, fetchFn, onDone, origin = null }) {
+  const form = el(doc, 'form', { class: 'bg-wl bg-code', method: 'post', action: '/api/signin/verify', 'data-signin-code': '' });
+  const otp = el(doc, 'div', { class: 'bg-otp', 'data-otp': '' });
+  const wrap = el(doc, 'div', { class: 'bg-otp__wrap' });
+  const box = el(doc, 'div', { class: 'bg-otp__cells', 'aria-hidden': 'true' });
+  const cells = Array.from({ length: 6 }, () => el(doc, 'span', { class: 'bg-otp__cell' }));
+  box.append(...cells);
+  const input = el(doc, 'input', {
+    class: 'bg-otp__input', id: `${prefix}-code`, name: 'code', type: 'text', inputmode: 'numeric',
+    autocomplete: 'one-time-code', pattern: '[0-9]{6}', maxlength: '6', required: '', spellcheck: 'false',
+  });
+  wrap.append(box, input);
+  otp.append(el(doc, 'label', { class: 'bg-wl__label', for: `${prefix}-code` }, CODE_STEP.label), wrap);
+  const resendLine = el(doc, 'p', { class: 'bg-otp__resend' });
+  const resend = el(doc, 'button', { type: 'button', class: 'bg-otp__link', 'data-signin-resend': '' }, CODE_STEP.resend);
+  const wait = el(doc, 'span', { class: 'bg-otp__wait', 'data-signin-wait': '' });
+  resendLine.append(resend, wait);
+  const actions = el(doc, 'div', { class: 'bg-wl__actions' });
+  actions.append(el(doc, 'button', { type: 'submit', class: 'bg-btn bg-btn--primary bg-code__go' }, submit));
+  const status = el(doc, 'p', { class: 'bg-wl__status', role: 'status', 'aria-live': 'polite', 'data-signin-status': '' });
+  form.append(el(doc, 'p', { class: 't-b' }, CODE_STEP.lead), otp, resendLine, actions, status);
+
+  const say = (text, state) => { status.textContent = text; status.setAttribute('data-state', state); };
   const paint = () => {
     const v = input.value;
     const focused = doc.activeElement === input;
@@ -343,7 +339,6 @@ async function signin(root, { win, fetchFn }) {
       mark(c, 'data-active', focused && i === Math.min(v.length, cells.length - 1));
     });
   };
-  const busy = (form, on) => mark(form, 'aria-busy', on);
   const armResend = () => {
     resend.disabled = true;
     let left = RESEND_AFTER_S;
@@ -356,62 +351,103 @@ async function signin(root, { win, fetchFn }) {
     tick();
   };
   let sending = false;
-  const submitCode = async () => {
+  const check = async () => {
     if (sending) return;
     const code = input.value;
     if (!CODE_RE.test(code)) { otp.setAttribute('data-state', 'error'); input.focus(); paint(); return; }
     sending = true;
-    busy(codeForm, true);
+    mark(form, 'aria-busy', true);
     otp.setAttribute('data-state', 'busy');
-    const { res, data } = await post('/api/signin/verify', new URLSearchParams({ email, code }));
+    const { res, data } = await postForm(fetchFn, '/api/signin/verify', verifyBody(code));
     sending = false;
-    busy(codeForm, false);
+    mark(form, 'aria-busy', false);
     if (!(res.ok && data && data.ok === true)) {
       otp.setAttribute('data-state', 'error');
-      say(codeForm, messageFor(res.status, data), 'error');
+      say(messageFor(res.status, data), 'error');
       input.value = '';
       input.focus();
       paint();
       return;
     }
     otp.setAttribute('data-state', 'ok');
-    doc.dispatchEvent(new win.CustomEvent('bg:joined', { detail: {} })); // verify set the founders-list cookies too
-    await loadMember();
-    input.value = '';
-    otp.removeAttribute('data-state');
-    paint();
+    doc.dispatchEvent(new win.CustomEvent('bg:joined', { detail: { form: origin } })); // the founders-list cookies are set now
+    await onDone();
   };
   input.addEventListener('input', () => {
     const digits = input.value.replace(/\D/g, '').slice(0, cells.length);
     if (digits !== input.value) input.value = digits;
     if (otp.getAttribute('data-state') === 'error') otp.removeAttribute('data-state');
     paint();
-    if (digits.length === cells.length) submitCode();
+    if (digits.length === cells.length) check();
   });
   for (const type of ['focus', 'blur', 'keyup', 'click']) input.addEventListener(type, paint);
-  codeForm.addEventListener('submit', (event) => { event.preventDefault(); submitCode(); });
-  emailForm.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const field = (name) => emailForm.querySelector(`input[name="${name}"]`);
-    if (field('bg_ref').value) return; // the honeypot: a bot gets nothing
-    email = field('email').value;
-    adult = field('adult').checked ? 'yes' : '';
-    busy(emailForm, true);
-    const { res, data } = await ask();
-    busy(emailForm, false);
-    if (!(res.ok && data && data.ok === true)) { say(emailForm, messageFor(res.status, data), 'error'); return; }
-    show('code');
-    say(codeForm, messageFor(res.status, data), 'ok');
-    input.focus();
-    paint();
-    armResend();
-  });
+  form.addEventListener('submit', (event) => { event.preventDefault(); check(); });
   resend.addEventListener('click', async () => {
     resend.disabled = true;
-    const { res, data } = await ask();
-    say(codeForm, messageFor(res.status, data), res.ok ? 'ok' : 'error');
+    const { res, data } = await again();
+    say(messageFor(res.status, data), res.ok ? 'ok' : 'error');
     input.focus();
     armResend();
+  });
+  say(sent, 'ok');
+  armResend();
+  return { form, focus: () => { input.focus(); paint(); } };
+}
+
+/**
+ * /signin/ ([data-signin], operator D681): email → 6-digit code → the member panel. GET /api/me runs only on a device
+ * that joined (bg_fl_h=1), so a stranger's page view costs no request. Every message shown is the server's.
+ */
+async function signin(root, { win, fetchFn }) {
+  const doc = root.ownerDocument;
+  const emailStep = root.querySelector('[data-signin-step="email"]');
+  const emailForm = root.querySelector('form[data-signin-email]');
+  const slot = root.querySelector('[data-signin-code-slot]');
+  const member = root.querySelector('[data-signin-member]');
+  const counts = { places: Number(root.getAttribute('data-places')), days: Number(root.getAttribute('data-claim-days')) };
+  const show = (step) => {
+    emailStep.hidden = step !== 'email';
+    slot.hidden = step !== 'code';
+    member.hidden = step !== 'member';
+  };
+  const loadMember = async () => {
+    let me = null;
+    try {
+      const res = await fetchFn('/api/me', { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+      me = res.ok ? saneMe(await readJson(res), win.location.origin) : null;
+    } catch { /* stays signed out */ }
+    if (!me) { show('email'); return; }
+    member.replaceChildren(memberPanel(doc, me, counts, win, async (everywhere) => {
+      await postForm(fetchFn, '/api/signout', new URLSearchParams(everywhere ? { everywhere: 'yes' } : {}));
+      member.replaceChildren();
+      show('email');
+    }));
+    slot.replaceChildren();
+    show('member');
+  };
+  let busy = false;
+  emailForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (busy) return; // one request per tap, however many taps
+    const field = (name) => emailForm.querySelector(`input[name="${name}"]`);
+    if (field('bg_ref').value) return; // the honeypot: a bot gets nothing
+    const ref = refFromHash(win.location.hash);
+    const body = new URLSearchParams({ email: field('email').value, adult: field('adult').checked ? 'yes' : '', bg_ref: '', ...(ref ? { ref } : {}) });
+    busy = true;
+    mark(emailForm, 'aria-busy', true);
+    const { res, data } = await postForm(fetchFn, '/api/signin/request', body);
+    busy = false;
+    mark(emailForm, 'aria-busy', false);
+    const s = emailForm.querySelector('[role="status"]');
+    if (!(res.ok && data && data.ok === true)) { s.textContent = messageFor(res.status, data); s.setAttribute('data-state', 'error'); return; }
+    const step = codeStep(doc, {
+      prefix: 'si', submit: 'Sign in', sent: messageFor(res.status, data), win, fetchFn, onDone: loadMember,
+      again: () => postForm(fetchFn, '/api/signin/request', body),
+      verifyBody: (code) => new URLSearchParams({ email: body.get('email'), code }),
+    });
+    slot.replaceChildren(step.form);
+    show('code');
+    step.focus();
   });
   if (isJoined(doc)) await loadMember(); else show('email');
 }
@@ -434,7 +470,7 @@ export async function init({
   };
   doc.addEventListener('bg:joined', (e) => onList(e.detail?.form));
   if (isJoined(doc)) onList(null);
-  else for (const form of forms) enhance(form);
+  else for (const form of forms) enhance(form, win, fetchFn);
   if (doc.querySelector('[data-waitlist-places]') || doc.querySelector('[data-waitlist-full]')) {
     const update = placesUpdater(doc);
     try {

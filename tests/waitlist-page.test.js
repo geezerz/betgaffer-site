@@ -556,9 +556,8 @@ describe('/waitlist/ and the founding card in the built site', () => {
     const d = parse(html);
     assert.ok(find(d, (n) => n.tag === 'form' && n.attrs.action === '/api/signin/request' && n.attrs['data-signin-email'] !== undefined));
     assert.ok(find(d, (n) => n.tag === 'input' && n.attrs.name === 'adult' && n.attrs.required !== undefined), '18+ box');
-    assert.ok(find(d, (n) => n.tag === 'input' && n.attrs.name === 'code' && n.attrs.autocomplete === 'one-time-code' && n.attrs.inputmode === 'numeric'));
+    assert.ok(find(d, (n) => n.attrs['data-signin-code-slot'] !== undefined && n.attrs.hidden !== undefined), 'the code step is built in place once a code is sent');
     assert.match(visibleText(html), /Enter the email you joined with\. We'll send you a 6-digit code\. New here\? The same step puts you on the founders list\./);
-    assert.match(visibleText(html), /It works for ten minutes\./);
   });
 
   test('/signin/ flow: email → code → the member panel; a wrong code shows the server\'s line; /api/me only on a joined device', async () => {
@@ -592,7 +591,10 @@ describe('/waitlist/ and the founding card in the built site', () => {
     await flush();
     assert.deepEqual(s.calls[0], ['/api/signin/request', 'email=ada%40example.com&adult=yes&bg_ref=']);
     assert.equal(q('[data-signin-step="email"]').hidden, true);
-    assert.equal(q('form[data-signin-code]').hidden, false);
+    assert.equal(q('[data-signin-code-slot]').hidden, false);
+    const input = q('#si-code');
+    assert.deepEqual([input.getAttribute('autocomplete'), input.getAttribute('inputmode'), input.getAttribute('maxlength')], ['one-time-code', 'numeric', '6']);
+    assert.equal(s.d.querySelectorAll('.bg-otp__cell').length, 6);
     assert.equal(q('[data-signin-status]').textContent, sent);
     assert.equal(q('[data-signin-resend]').disabled, true, 'resend waits 60 s');
     assert.equal(q('[data-signin-wait]').textContent, ' in 60s');
@@ -628,7 +630,7 @@ describe('/waitlist/ and the founding card in the built site', () => {
     assert.deepEqual(s.calls.map(([p]) => p), ['/api/signin/request', '/api/signin/verify', '/api/signin/verify', '/api/me']);
     assert.equal(s.calls[2][1], 'email=ada%40example.com&code=123456');
     const panel = q('[data-member]');
-    assert.ok(panel && q('[data-signin-member]').hidden === false && q('form[data-signin-code]').hidden === true);
+    assert.ok(panel && q('[data-signin-member]').hidden === false && q('[data-signin-code-slot]').hidden === true);
     assert.match(panel.textContent, /You're number 7 on the founders list\.The first 500 get a founding place, claimed with a paid subscription within 30 days of launch\./);
     assert.equal(q('#si-link').value, ME.link);
     assert.match(panel.textContent, /2 friends joined with your link/);
@@ -638,6 +640,45 @@ describe('/waitlist/ and the founding card in the built site', () => {
     assert.deepEqual(j.calls.map(([p]) => p), ['/api/me'], 'a joined device asks once');
     assert.equal(j.d.querySelector('[data-signin-step="email"]').hidden, false, 'signed out: the email step');
     assert.equal(j.d.querySelector('[data-member]'), null, 'nothing personal');
+  });
+
+  test('join with a code (operator 12-21): the form sends a code, the code step opens under it, the sixth digit joins and the note replaces both', async () => {
+    const flush = async () => { for (let i = 0; i < 20; i++) await new Promise((r) => setImmediate(r)); };
+    const d = fakeDocument(page);
+    d.cookie = '';
+    const handlers = [];
+    d.addEventListener = (t, fn) => handlers.push([t, fn]);
+    d.dispatchEvent = (ev) => { for (const [t, fn] of handlers) if (t === ev.type) fn(ev); return true; };
+    const calls = [];
+    const answers = {
+      '/api/waitlist': [[200, { ok: true, message: 'Check your email for a 6-digit code. It works for ten minutes. Asked more than once? Use the newest code.' }]],
+      '/api/signin/verify': [[200, { ok: true }]],
+    };
+    const fetchFn = async (path, init = {}) => {
+      calls.push([path, init.body ? String(init.body) : null]);
+      const [status, body] = answers[path].shift();
+      return { ok: status >= 200 && status < 300, status, json: async () => body };
+    };
+    const win = { location: { origin: 'https://betgaffer.com', hash: '#r=0123456789' }, setTimeout: () => {}, CustomEvent: class { constructor(t, i) { this.type = t; this.detail = i?.detail; } }, navigator: {} };
+    await waitlistInit({ doc: d, load: async () => null, win, fetchFn });
+    const form = d.querySelector('form[data-waitlist]');
+    form.querySelector('input[name="email"]').value = 'ada@example.com';
+    form.querySelector('input[name="adult"]').checked = true;
+    fire(form, 'submit');
+    await flush();
+    assert.deepEqual(calls[0], ['/api/waitlist', 'email=ada%40example.com&adult=yes&bg_ref=&ref=0123456789']);
+    assert.equal(form.hidden, true);
+    const step = d.querySelector('form[data-signin-code]');
+    const code = step && step.querySelector('input[name="code"]');
+    assert.ok(code, 'the code step opens under the form');
+    assert.equal(step.querySelector('.bg-code__go').textContent, 'Join the founders list');
+    assert.equal(d.querySelectorAll('[data-waitlist-onlist]').length, 0, 'not on the list before the code');
+    code.value = '123456';
+    fire(code, 'input');
+    await flush();
+    assert.deepEqual(calls[1], ['/api/signin/verify', 'email=ada%40example.com&code=123456']);
+    assert.equal(d.querySelector('form[data-signin-code]'), null, 'the code step is gone');
+    assert.equal(d.querySelectorAll('[data-waitlist-onlist]').length, d.querySelectorAll('form[data-waitlist]').length, 'every form on the page is now the on-the-list note');
   });
 
   test('/features/ has no form and does not load waitlist.js', async () => {
