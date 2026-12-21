@@ -44,7 +44,8 @@ function sections(op) {
       now: `<p>If you join the waitlist, we keep <strong>your email address and the time you submitted it</strong>. Nothing else: no name, no phone number, no account, no payment data.</p>
 <p>The form asks you to confirm you are 18 or over. We do not store that answer; an address without it is not accepted.</p>
 <p>If you only read the site, we collect no personal data ourselves. Cloudflare, which hosts the site, processes technical data such as your IP address in order to deliver pages and protect the site from abuse.</p>
-<p>If you email us, we have your message and your email address.</p>`,
+<p>If you email us, we have your message and your email address.</p>
+<p><strong>Signing in.</strong> If you sign in, we send a 6-digit code to the address you joined with. We keep only a scrambled form of the code until it is used or expires (at most a day); it works once. If you ask for a code for an address that is not on the list yet, we keep that address only until the code is used or expires, and it joins the list only when you enter the code.</p>`,
       launch: `<p>When accounts open we will also collect:</p>
 <ul>
 <li><strong>Account details</strong>: your email address and a display name.</li>
@@ -60,7 +61,8 @@ function sections(op) {
     {
       id: 'cookies-and-analytics',
       title: 'Cookies and analytics',
-      now: `<p>We set two cookies, and only when you join the founders list (or enter the address you joined with): <strong>bg_fl</strong> and <strong>bg_fl_h</strong>. They remember on this device that you're on the list, so the full streak boards open and we stop asking you to join. bg_fl holds only an expiry date and a signature, never your email address; bg_fl_h holds only the value 1. Both last 180 days. They're strictly necessary for what you asked for, so we don't ask first. We set no analytics or advertising cookies.</p>
+      now: `<p>We set two cookies when you join the founders list (or enter the address you joined with): <strong>bg_fl</strong> and <strong>bg_fl_h</strong>. They remember on this device that you're on the list, so the full streak boards open and we stop asking you to join. bg_fl holds only an expiry date and a signature, never your email address; bg_fl_h holds only the value 1. Both last 180 days. They're strictly necessary for what you asked for, so we don't ask first. We set no analytics or advertising cookies.</p>
+<p><strong>bg_sess</strong> is set when you sign in. It keeps you signed in on this device for 30 days, and each visit while signed in extends that by 30 days. It holds a random value; we keep only a scrambled form of it. It's strictly necessary for the sign-in you asked for, so we don't ask first. Signing out ends it; "Sign out on every device" ends all of them.</p>
 <p>If Cloudflare's security check challenges your connection, Cloudflare may set one strictly necessary cookie (cf_clearance) to remember that you passed.</p>
 <p>We use Cloudflare Web Analytics, which is cookieless: it counts page views in aggregate without identifying individual visitors and without following you across other sites.</p>`,
       launch: `<p>Signing in needs cookies that keep you signed in and protect your account. These are strictly necessary for a service you have asked for.</p>
@@ -90,6 +92,7 @@ function sections(op) {
       now: `<p><strong>Cloudflare, Inc.</strong> hosts this site, protects it from abuse, provides the analytics, stores waitlist addresses and forwards emails sent to us. It acts as our processor.</p>
 <p>${forwarded}</p>
 <p>When we send invites we will use an email delivery provider. We will name it here before the first invite is sent.</p>
+<p>Sign-in codes are sent through <strong>Resend, Inc.</strong> (United States), which receives your address and the code to deliver the email.</p>
 <p>We disclose personal data to authorities only where the law requires it.</p>`,
       launch: `<p>Processors, by role, each bound by contractual data-processing terms:</p>
 <ul>

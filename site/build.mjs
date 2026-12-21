@@ -40,6 +40,7 @@ import * as privacy from './content/privacy.js';
 import * as terms from './content/terms.js';
 import * as refunds from './content/refunds.js';
 import * as waitlist from './content/waitlist.js';
+import * as signin from './content/signin.js';
 
 const SITE = dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = resolve(SITE, '..');
@@ -582,6 +583,7 @@ async function buildLocked({ rootAbs, outAbs, config, now = Date.now(), warn, be
     banner: false,
     ogImage: OG_DEFAULT,
   });
+  add({ ...signin.META, body: signin.render(), scripts: [SCRIPT.waitlist], banner: false, ogImage: OG_DEFAULT });
   for (const kind of WAITLIST_RESULT_KINDS) {
     const meta = waitlistResultMeta(kind);
     const body = waitlistResultPage(kind);

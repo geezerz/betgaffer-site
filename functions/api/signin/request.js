@@ -10,7 +10,7 @@ import {
   readFields, configured, onHost, checkEmail, json, MESSAGES, JOIN_FLOOR_MS, REAL_TIMING,
 } from '../waitlist.js';
 
-export const SENT = 'Check your email for a 6-digit code. It works for 10 minutes. Asked more than once? Use the newest code.';
+export const SENT = 'Check your email for a 6-digit code. It works for ten minutes. Asked more than once? Use the newest code.';
 const IP_LIMIT = 20;              // requests per IP per hour (the WAF rule is the primary limit)
 const PER_15_MIN = 3;
 const PER_DAY = 10;

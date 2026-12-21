@@ -46,9 +46,11 @@ const ID_PREFIX_RE = /^[a-z][a-z0-9-]{0,31}$/;
  * @param {string} [o.idPrefix='wl']  prefix for element ids, so two forms on one page stay distinct
  * @param {boolean} [o.places=true]  the form's own places line; false on /waitlist/, where the counter
  *                                   tile above the form is the page's one counter
+ * @param {boolean} [o.signin=false]  the sign-in form's first step (/signin/): same fields and consent, posted to
+ *                                   /api/signin/request (a new address joins only when its code is verified)
  * @returns {string} trusted HTML fragment
  */
-export function waitlistForm({ idPrefix = 'wl', places = true } = {}) {
+export function waitlistForm({ idPrefix = 'wl', places = true, signin = false } = {}) {
   if (typeof idPrefix !== 'string' || !ID_PREFIX_RE.test(idPrefix)) {
     throw new TypeError(`waitlistForm: idPrefix must match ${ID_PREFIX_RE}, got ${JSON.stringify(idPrefix)}`);
   }
@@ -58,7 +60,10 @@ export function waitlistForm({ idPrefix = 'wl', places = true } = {}) {
   const placesLine = places
     ? `<p class="bg-wl__places mono" data-waitlist-places="long">${escHtml(`${WAITLIST_CAP} waitlist places`)}</p>\n`
     : '';
-  return `<form class="bg-wl" method="post" action="/api/waitlist" data-waitlist>
+  const [action, attr, submit] = signin
+    ? ['/api/signin/request', 'data-signin-email', 'Send my code']
+    : ['/api/waitlist', 'data-waitlist', 'Join the founding waitlist'];
+  return `<form class="bg-wl" method="post" action="${action}" ${attr}>
 ${placesLine}<div class="bg-wl__field">
 <label class="bg-wl__label" for="${id('email')}">Email address</label>
 <input class="bg-wl__input" id="${id('email')}" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required maxlength="254">
@@ -73,7 +78,7 @@ ${placesLine}<div class="bg-wl__field">
 </div>
 <p class="bg-wl__consent">${escHtml(CONSENT_TEXT)} <a href="/privacy/">Privacy policy</a></p>
 <div class="bg-wl__actions">
-<button type="submit" class="bg-btn bg-btn--primary">Join the founding waitlist</button>
+<button type="submit" class="bg-btn bg-btn--primary">${submit}</button>
 </div>
 <p class="bg-wl__status" role="status" aria-live="polite" data-waitlist-status></p>
 </form>`;

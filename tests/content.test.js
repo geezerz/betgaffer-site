@@ -320,7 +320,7 @@ test('privacy: NDPA 2023 content, the Cloudflare transfer, retention, rights, br
     'Nigeria Data Protection Act 2023',
     'Nigeria Data Protection Commission',
     'your email address and the time you submitted it',
-    'We set two cookies, and only when you join the founders list',
+    'We set two cookies when you join the founders list',
     'Cloudflare Web Analytics',
     'cookieless',
     'Cloudflare, Inc.',
@@ -373,8 +373,9 @@ test('privacy: review I1-I4, I6-I8 wording is exact', () => {
     'We use it only to create your account and sign you in. We do not share it, and we delete it when you close your account.',
   ]) assert.ok(t.includes(s), `privacy says: ${s}`);
   // The page names exactly the cookies the Functions set (functions/_lib/gate.js), and no others.
-  const setByCode = [...readFileSync(new URL('../functions/_lib/gate.js', import.meta.url), 'utf8').matchAll(/`(bg_[a-z_]+)=/g)].map((m) => m[1]).sort();
-  assert.deepEqual(setByCode, ['bg_fl', 'bg_fl_h']);
+  const lib = (f) => readFileSync(new URL(`../functions/_lib/${f}`, import.meta.url), 'utf8');
+  const setByCode = [...lib('gate.js').matchAll(/`(bg_[a-z_]+)=/g), ...lib('signin-core.js').matchAll(/const COOKIE = '(bg_[a-z_]+)'/g)].map((m) => m[1]).sort();
+  assert.deepEqual(setByCode, ['bg_fl', 'bg_fl_h', 'bg_sess']);
   assert.deepEqual([...new Set([...t.matchAll(/\bbg_[a-z_]+\b/g)].map((m) => m[0]))].sort(), setByCode);
   assert.doesNotMatch(t, /sets no cookies/);
   // I3: no statement about a DPO in the Now column; the contact sentence stays.

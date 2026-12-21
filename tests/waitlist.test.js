@@ -23,7 +23,7 @@ import {
   waitlistForm, waitlistResultPage, waitlistResultMeta, WAITLIST_RESULT_KINDS, CONSENT_TEXT, WAITLIST_CAP, THANKS_MESSAGE,
 } from '../site/lib/waitlist-form.js';
 import {
-  placesText, messageFor, placesUpdater, THANKS, ON_LIST, isJoined, positionTitle, shareUrl, refFromHash, saneLink, thanksView,
+  placesText, messageFor, placesUpdater, MEMBER, ON_LIST, isJoined, shareUrl, refFromHash, saneLink, saneMe,
 } from '../site/assets/js/waitlist.js';
 import { WAITLIST_PLACES } from '../site/lib/founding.js';
 import { escHtml } from '../site/lib/esc.js';
@@ -991,17 +991,13 @@ test('messageFor: the server message when it is a sane string, else a status fal
   assert.equal(messageFor(200, { ok: true }), SUCCESS.message);
 });
 
-test('the thanks screen carries Legal set AA\'s exact lines (F136)', () => {
-  assert.deepEqual({ ...THANKS }, {
-    title: "You're on the founding waitlist.",
-    body: 'The first 500 at invite time can claim a founding place by subscribing. Friends who join with your link move you up the queue, up to a limit. Ties keep sign-up order.',
-    label: 'Your link',
-    whatsapp: 'Share on WhatsApp',
-    x: 'Share on X',
-    copy: 'Copy link',
-    shared: 'Shared. Your place updates when a friend joins.',
-  });
-  assert.equal(positionTitle(14), "You're number 14 on the founding waitlist.");
+test('the signed-in panel carries Legal\'s exact lines (D681, cleared 12-21; share labels from F136 set AA)', () => {
+  assert.equal(MEMBER.place(14, 500, 30), "You're number 14 on the founders list. The first 500 get a founding place, claimed with a paid subscription within 30 days of launch.");
+  assert.equal(MEMBER.place(612, 500, 30), "You're number 612 on the founders list. The first 500 get a founding place, claimed with a paid subscription within 30 days of launch.", 'the same text above 500: never a promise');
+  assert.equal(MEMBER.share, 'Share your link: friends who join with it move you up, up to 20.');
+  assert.deepEqual([MEMBER.friends(0), MEMBER.friends(1), MEMBER.friends(12)], ['0 friends joined with your link', '1 friend joined with your link', '12 friends joined with your link']);
+  assert.deepEqual([MEMBER.label, MEMBER.whatsapp, MEMBER.x, MEMBER.copy, MEMBER.shared, MEMBER.signOut, MEMBER.everywhere],
+    ['Your link', 'Share on WhatsApp', 'Share on X', 'Copy link', 'Shared. Your place updates when a friend joins.', 'Sign out', 'Sign out on every device']);
   const link = 'https://betgaffer.com/join/0123456789';
   const wa = decodeURIComponent(shareUrl('whatsapp', link).split('text=')[1]);
   assert.equal(wa, `I'm on the BetGaffer founding waitlist, a sport prediction platform with Gaffer, an AI assistant that reads your ticket before you stake. Join with my link and I move up: ${link} (18+)`);
@@ -1011,23 +1007,19 @@ test('the thanks screen carries Legal set AA\'s exact lines (F136)', () => {
   assert.ok(shareUrl('x', link).startsWith('https://twitter.com/intent/tweet?text='));
 });
 
-test('thanks copy never promises: no date, countdown, Credits figure, "guaranteed" or "win"', () => {
-  const all = [...Object.values(THANKS), positionTitle(1), shareUrl('whatsapp', 'l'), shareUrl('x', 'l')].map((t) => decodeURIComponent(t)).join(' ');
-  assert.ok(!/guarantee|countdown|\bwin\b|credits|soon|\b20\d\d\b/i.test(all), all);
-});
-
-test('refFromHash / saneLink / thanksView: only a well-formed code and this site\'s own /join/ link get through', () => {
+test('refFromHash / saneLink / saneMe: only a well-formed code, this site\'s own /join/ link and whole numbers get through', () => {
   assert.equal(refFromHash('#r=0123456789'), '0123456789');
   for (const bad of ['', '#', '#r=', '#r=XYZ', '#r=0123456789a', '#x=0123456789', '#r=<script>']) assert.equal(refFromHash(bad), '', bad);
   const origin = 'https://betgaffer.com';
-  assert.equal(saneLink(`${origin}/join/0123456789`, origin), `${origin}/join/0123456789`);
-  for (const bad of ['https://evil.example/join/0123456789', `${origin}/join/short`, `${origin}/x/0123456789`, `${origin}/r/0123456789`, `${origin}/join/0123456789/extra`, 7, null]) {
+  const link = `${origin}/join/0123456789`;
+  assert.equal(saneLink(link, origin), link);
+  for (const bad of ['https://evil.example/join/0123456789', `${origin}/join/short`, `${origin}/x/0123456789`, `${origin}/r/0123456789`, `${link}/extra`, 7, null]) {
     assert.equal(saneLink(bad, origin), '', String(bad));
   }
-  assert.deepEqual(thanksView({ link: `${origin}/join/0123456789` }, origin), { title: THANKS.title, link: `${origin}/join/0123456789` });
-  assert.equal(thanksView({ link: `${origin}/join/0123456789`, position: 5 }, origin).title, positionTitle(5));
-  assert.equal(thanksView({ link: `${origin}/join/0123456789`, position: '5' }, origin).title, THANKS.title, 'position must be a number');
-  assert.equal(thanksView({ message: 'x' }, origin), null, 'no link: the plain thanks message stands');
+  assert.deepEqual(saneMe({ place: 3, link, referrals: 2 }, origin), { place: 3, link, referrals: 2 });
+  for (const bad of [null, { place: 0, link, referrals: 0 }, { place: '3', link, referrals: 0 }, { place: 3, link, referrals: -1 }, { place: 3, link: 'https://evil.example/join/0123456789', referrals: 0 }]) {
+    assert.equal(saneMe(bad, origin), null, JSON.stringify(bad));
+  }
 });
 
 test('the browser module never parses server data as HTML and touches no DOM on import', () => {

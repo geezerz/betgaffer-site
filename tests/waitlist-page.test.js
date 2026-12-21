@@ -15,11 +15,11 @@ import { build } from '../site/build.mjs';
 import * as waitlist from '../site/content/waitlist.js';
 import * as F from '../site/lib/founding.js';
 import { THANKS_MESSAGE, waitlistForm } from '../site/lib/waitlist-form.js';
-import { init as waitlistInit, placesText, ON_LIST } from '../site/assets/js/waitlist.js';
+import { init as waitlistInit, placesText, ON_LIST, SIGN_IN_LINK } from '../site/assets/js/waitlist.js';
 import {
   parse, find, findAll, textOf, visibleText, claimViolations, percentagesOutsideOffers, cspViolations,
 } from './html-scan.js';
-import { fakeDocument } from './fake-dom.js';
+import { fakeDocument, fire } from './fake-dom.js';
 import { REPO_ROOT, workspace, copyArtifact, testConfig, htmlFiles } from './site-fixtures.js';
 import { findBanned } from '../site/lib/claims.js';
 import { commitmentSentences, commitmentViolations } from '../site/lib/commitments.js';
@@ -532,7 +532,8 @@ describe('/waitlist/ and the founding card in the built site', () => {
       const { forms, notes } = await run(c);
       assert.ok(forms.length > 0 && forms.every((f) => f.hidden), c);
       assert.equal(notes().length, forms.length, c);
-      assert.equal(notes()[0].textContent, ON_LIST.title + ON_LIST.body, c);
+      assert.equal(notes()[0].textContent, ON_LIST.title + ON_LIST.body + SIGN_IN_LINK, c);
+      assert.ok(notes()[0].querySelector('a[href="/signin/"]'), `${c}: the note links to sign-in`);
     }
     for (const c of ['', 'bg_fl_h=0', 'xbg_fl_h=1', 'bg_fl_h=1x']) {
       const { forms, notes } = await run(c);
@@ -543,6 +544,76 @@ describe('/waitlist/ and the founding card in the built site', () => {
     handlers.find(([t]) => t === 'bg:joined')[1]({ detail: { form: forms[0] } });
     assert.ok(forms.every((f) => f.hidden));
     assert.equal(notes().length, forms.length, 'every form on the page switches, once');
+  });
+
+  test('/signin/: noindex, no founding card, waitlist.js only, a <noscript> line, the 18+ box and consent on step 1', async () => {
+    const html = await read('signin/index.html');
+    assert.match(html, /<meta name="robots" content="noindex/);
+    assert.match(html, /<noscript><p class="t-b">Signing in needs JavaScript\./);
+    const d = parse(html);
+    assert.ok(find(d, (n) => n.tag === 'form' && n.attrs.action === '/api/signin/request' && n.attrs['data-signin-email'] !== undefined));
+    assert.ok(find(d, (n) => n.tag === 'input' && n.attrs.name === 'adult' && n.attrs.required !== undefined), '18+ box');
+    assert.ok(find(d, (n) => n.tag === 'input' && n.attrs.name === 'code' && n.attrs.autocomplete === 'one-time-code' && n.attrs.inputmode === 'numeric'));
+    assert.match(visibleText(html), /Enter the email you joined with\. We'll send you a 6-digit code\. New here\? The same step puts you on the founders list\./);
+    assert.match(visibleText(html), /It works for ten minutes\./);
+  });
+
+  test('/signin/ flow: email → code → the member panel; a wrong code shows the server\'s line; /api/me only on a joined device', async () => {
+    const html = await read('signin/index.html');
+    const flush = async () => { for (let i = 0; i < 20; i++) await new Promise((r) => setImmediate(r)); };
+    const setup = (cookie, answers) => {
+      const d = fakeDocument(html);
+      d.cookie = cookie;
+      d.dispatchEvent = () => true;
+      const calls = [];
+      const fetchFn = async (path, init = {}) => {
+        calls.push([path, init.body ? String(init.body) : null]);
+        const [status, body] = answers[path].shift();
+        return { ok: status >= 200 && status < 300, status, json: async () => body };
+      };
+      const timers = [];
+      const win = { location: { origin: 'https://betgaffer.com', hash: '' }, setTimeout: (fn) => timers.push(fn), CustomEvent: class { constructor(t, i) { this.type = t; this.detail = i?.detail; } }, navigator: {} };
+      return { d, calls, timers, init: () => waitlistInit({ doc: d, load: async () => null, win, fetchFn }) };
+    };
+    const ME = { place: 7, link: 'https://betgaffer.com/join/0123456789', referrals: 2 };
+    const sent = 'Check your email for a 6-digit code. It works for ten minutes. Asked more than once? Use the newest code.';
+    const wrong = "That code didn't work. Check it, or ask for a new one.";
+
+    const s = setup('', { '/api/signin/request': [[200, { ok: true, message: sent }]], '/api/signin/verify': [[400, { ok: false, message: wrong }], [200, { ok: true }]], '/api/me': [[200, ME]] });
+    await s.init();
+    assert.deepEqual(s.calls, [], 'a stranger\'s page view makes no request');
+    const q = (sel) => s.d.querySelector(sel);
+    q('#si-email').value = 'ada@example.com';
+    q('#si-adult').checked = true;
+    fire(q('form[data-signin-email]'), 'submit');
+    await flush();
+    assert.deepEqual(s.calls[0], ['/api/signin/request', 'email=ada%40example.com&adult=yes&bg_ref=']);
+    assert.equal(q('[data-signin-step="email"]').hidden, true);
+    assert.equal(q('form[data-signin-code]').hidden, false);
+    assert.equal(q('[data-signin-status]').textContent, sent);
+    assert.equal(q('[data-signin-resend]').disabled, true, 'resend waits 60 s');
+    s.timers.shift()();
+    assert.equal(q('[data-signin-resend]').disabled, false);
+    q('#si-code').value = '111111';
+    fire(q('form[data-signin-code]'), 'submit');
+    await flush();
+    assert.equal(q('[data-signin-status]').textContent, wrong);
+    q('#si-code').value = '123456';
+    fire(q('form[data-signin-code]'), 'submit');
+    await flush();
+    assert.deepEqual(s.calls.map(([p]) => p), ['/api/signin/request', '/api/signin/verify', '/api/signin/verify', '/api/me']);
+    assert.equal(s.calls[2][1], 'email=ada%40example.com&code=123456');
+    const panel = q('[data-member]');
+    assert.ok(panel && q('[data-signin-member]').hidden === false && q('form[data-signin-code]').hidden === true);
+    assert.match(panel.textContent, /You're number 7 on the founders list\. The first 500 get a founding place, claimed with a paid subscription within 30 days of launch\./);
+    assert.equal(q('#si-link').value, ME.link);
+    assert.match(panel.textContent, /2 friends joined with your link/);
+
+    const j = setup('bg_fl_h=1', { '/api/me': [[401, { signed_in: false }]] });
+    await j.init();
+    assert.deepEqual(j.calls.map(([p]) => p), ['/api/me'], 'a joined device asks once');
+    assert.equal(j.d.querySelector('[data-signin-step="email"]').hidden, false, 'signed out: the email step');
+    assert.equal(j.d.querySelector('[data-member]'), null, 'nothing personal');
   });
 
   test('/features/ has no form and does not load waitlist.js', async () => {
@@ -558,8 +629,8 @@ describe('/waitlist/ and the founding card in the built site', () => {
     for (const { rel, html } of files) {
       const d = parse(html);
       const cards = findAll(d, (n) => has(n, 'bg-fd-card'));
-      if (rel.startsWith('waitlist/')) {
-        assert.equal(cards.length, 0, `${rel}: no card on the founding page or its result pages`);
+      if (rel.startsWith('waitlist/') || rel === 'signin/index.html') {
+        assert.equal(cards.length, 0, `${rel}: no card on the founding page, its result pages or /signin/`);
         continue;
       }
       assert.equal(cards.length, 1, `${rel}: exactly one card`);
@@ -578,7 +649,7 @@ describe('/waitlist/ and the founding card in the built site', () => {
       variants.add(i);
       withCard++;
     }
-    assert.equal(withCard, files.length - 5, 'premise: every page outside /waitlist/* was scanned');
+    assert.equal(withCard, files.length - 6, 'premise: every page outside /waitlist/* and /signin/ was scanned');
     assert.ok(variants.size >= 5, `no-JS readers see different copy on different pages: ${variants.size} variants`);
   });
 

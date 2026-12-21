@@ -24,19 +24,22 @@ const FALLBACK = Object.freeze({
   sending: 'Sending…',
 });
 
-// The thanks screen (F136; Legal set AA 2026-11-20, exact lines). The link is the member's own to share:
-// two share intents and a copy button, no contact upload, no address book. The server never returns
-// anyone else's address, so nothing here can show who joined.
-export const THANKS = Object.freeze({
-  title: "You're on the founding waitlist.",
-  body: 'The first 500 at invite time can claim a founding place by subscribing. Friends who join with your link '
-    + 'move you up the queue, up to a limit. Ties keep sign-up order.',
+// The signed-in member panel (operator D681; Legal cleared 12-21, exact lines; the share labels are F136's AA set).
+// The link is the member's own to share: two share intents and a copy button, no contact upload, no address book.
+export const MEMBER = Object.freeze({
+  place: (n, places, days) => `You're number ${n} on the founders list. The first ${places} get a founding place, `
+    + `claimed with a paid subscription within ${days} days of launch.`,
+  share: 'Share your link: friends who join with it move you up, up to 20.',
+  friends: (n) => `${n} ${n === 1 ? 'friend' : 'friends'} joined with your link`,
   label: 'Your link',
   whatsapp: 'Share on WhatsApp',
   x: 'Share on X',
   copy: 'Copy link',
   shared: 'Shared. Your place updates when a friend joins.',
+  signOut: 'Sign out',
+  everywhere: 'Sign out on every device',
 });
+export const SIGN_IN_LINK = 'Sign in to see your place and your link';
 /** A device on the founders list (operator 12-21, Legal cleared): every form becomes this, never a second ask. */
 export const ON_LIST = Object.freeze({
   title: "You're on the founders list.",
@@ -44,7 +47,6 @@ export const ON_LIST = Object.freeze({
 });
 /** bg_fl_h=1: set with the HttpOnly bg_fl by every successful join (functions/_lib/gate.js); holds no identity. */
 export const isJoined = (doc) => /(?:^|;\s*)bg_fl_h=1(?:;|$)/.test(doc.cookie ?? '');
-export const positionTitle = (n) => `You're number ${n} on the founding waitlist.`;
 
 const SHARE_TEXT = Object.freeze({
   whatsapp: (link) => `I'm on the BetGaffer founding waitlist, a sport prediction platform with Gaffer, an AI assistant that reads your ticket before you stake. Join with my link and I move up: ${link} (18+)`,
@@ -71,14 +73,6 @@ export function saneLink(link, origin) {
   if (typeof link !== 'string' || !link.startsWith(origin)) return '';
   const path = link.slice(origin.length);
   return path.startsWith(LINK_PREFIX) && REF_RE.test(path.slice(LINK_PREFIX.length)) ? link : '';
-}
-
-/** { title, link } for a success payload; position only as a positive integer. */
-export function thanksView(data, origin) {
-  const link = saneLink(data && data.link, origin);
-  if (!link) return null;
-  const n = data.position;
-  return { title: Number.isInteger(n) && n > 0 ? positionTitle(n) : THANKS.title, link };
 }
 
 // = site/lib/num.js fmtInt (this module is served alone and cannot import it -- see the header
@@ -184,35 +178,45 @@ function el(doc, tag, props = {}, text = '') {
   return node;
 }
 
-/** Builds the thanks block (title, body, link, WhatsApp / X / copy) after the form and hides the form. */
-function showThanks(form, view, win) {
-  const doc = form.ownerDocument;
-  const box = el(doc, 'section', { class: 'bg-wl-thanks', 'data-waitlist-thanks': '', tabindex: '-1' });
-  box.append(el(doc, 'h2', { class: 't-d2' }, view.title), el(doc, 'p', { class: 't-b' }, THANKS.body));
-  box.append(el(doc, 'label', { class: 'bg-wl__label', for: 'wl-link' }, THANKS.label));
-  const field = el(doc, 'input', { class: 'bg-wl__input', id: 'wl-link', type: 'text', readonly: '', value: view.link });
+/** The signed-in panel: place, link (share / copy), count, and the two sign-out buttons. */
+function memberPanel(doc, me, { places, days }, win, onSignOut) {
+  const box = el(doc, 'section', { class: 'bg-wl-thanks', 'data-member': '', tabindex: '-1' });
+  box.append(el(doc, 'h2', { class: 't-d2' }, MEMBER.place(me.place, places, days)), el(doc, 'p', { class: 't-b' }, MEMBER.share));
+  box.append(el(doc, 'label', { class: 'bg-wl__label', for: 'si-link' }, MEMBER.label));
+  const field = el(doc, 'input', { class: 'bg-wl__input', id: 'si-link', type: 'text', readonly: '', value: me.link });
   const actions = el(doc, 'div', { class: 'bg-wl-thanks__actions' });
   const note = el(doc, 'p', { class: 'bg-wl__status', role: 'status', 'aria-live': 'polite' });
-  const said = () => { note.textContent = THANKS.shared; note.setAttribute('data-state', 'ok'); };
-  for (const [kind, label] of [['whatsapp', THANKS.whatsapp], ['x', THANKS.x]]) {
-    const a = el(doc, 'a', { class: 'bg-btn', href: shareUrl(kind, view.link), target: '_blank', rel: 'noopener noreferrer' }, label);
+  const said = () => { note.textContent = MEMBER.shared; note.setAttribute('data-state', 'ok'); };
+  for (const [kind, label] of [['whatsapp', MEMBER.whatsapp], ['x', MEMBER.x]]) {
+    const a = el(doc, 'a', { class: 'bg-btn', href: shareUrl(kind, me.link), target: '_blank', rel: 'noopener noreferrer' }, label);
     a.addEventListener('click', said);
     actions.append(a);
   }
-  const copy = el(doc, 'button', { class: 'bg-btn', type: 'button' }, THANKS.copy);
+  const copy = el(doc, 'button', { class: 'bg-btn', type: 'button' }, MEMBER.copy);
   copy.addEventListener('click', async () => {
     try {
-      await win.navigator.clipboard.writeText(view.link);
+      await win.navigator.clipboard.writeText(me.link);
     } catch {
       field.select(); // the clipboard API is refused in some in-app browsers: the field is selected to copy by hand
     }
     said();
   });
   actions.append(copy);
-  box.append(field, actions, note);
-  form.hidden = true;
-  form.after(box);
-  box.focus();
+  const out = el(doc, 'div', { class: 'bg-wl-thanks__actions' });
+  for (const [label, everywhere] of [[MEMBER.signOut, false], [MEMBER.everywhere, true]]) {
+    const b = el(doc, 'button', { class: 'bg-btn', type: 'button', 'data-signout': everywhere ? 'everywhere' : 'here' }, label);
+    b.addEventListener('click', () => onSignOut(everywhere));
+    out.append(b);
+  }
+  box.append(field, actions, note, el(doc, 'p', { class: 't-b', 'data-member-friends': '' }, MEMBER.friends(me.referrals)), out);
+  return box;
+}
+
+/** A /api/me payload the panel can show, or null (a tampered or partial answer shows nothing personal). */
+export function saneMe(data, origin) {
+  if (!data || !Number.isInteger(data.place) || data.place < 1 || !Number.isInteger(data.referrals) || data.referrals < 0) return null;
+  const link = saneLink(data.link, origin);
+  return link ? { place: data.place, link, referrals: data.referrals } : null;
 }
 
 /** Replaces a form with the on-the-list state (once). */
@@ -220,7 +224,9 @@ function showOnList(form) {
   if (form.hidden) return null;
   const doc = form.ownerDocument;
   const box = el(doc, 'section', { class: 'bg-wl-thanks', 'data-waitlist-onlist': '', tabindex: '-1' });
-  box.append(el(doc, 'h2', { class: 't-d2' }, ON_LIST.title), el(doc, 'p', { class: 't-b' }, ON_LIST.body));
+  const signIn = el(doc, 'p', { class: 't-b' });
+  signIn.append(el(doc, 'a', { href: '/signin/' }, SIGN_IN_LINK));
+  box.append(el(doc, 'h2', { class: 't-d2' }, ON_LIST.title), el(doc, 'p', { class: 't-b' }, ON_LIST.body), signIn);
   form.hidden = true;
   form.after(box);
   return box;
@@ -254,9 +260,7 @@ function enhance(form, win = typeof window === 'undefined' ? null : window) {
       });
       const data = await readJson(res);
       const ok = res.ok && data !== null && data.ok === true;
-      const view = ok ? thanksView(data, win.location.origin) : null;
-      if (view) showThanks(form, view, win); // D681: a share link only if the operator keeps the referral loop
-      else if (!ok) say(messageFor(res.status, data), 'error');
+      if (!ok) say(messageFor(res.status, data), 'error');
       if (ok) {
         form.reset();
         // The join set the cookies: this form, every other form on the page and the streak boards switch now.
@@ -272,12 +276,99 @@ function enhance(form, win = typeof window === 'undefined' ? null : window) {
   });
 }
 
+const RESEND_AFTER_MS = 60000;
+
+/**
+ * /signin/ ([data-signin], operator D681): email → 6-digit code → the member panel. GET /api/me runs only on a device
+ * that joined (bg_fl_h=1), so a stranger's page view costs no request. Every message shown is the server's.
+ */
+async function signin(root, { win, fetchFn }) {
+  const doc = root.ownerDocument;
+  const emailStep = root.querySelector('[data-signin-step="email"]');
+  const emailForm = root.querySelector('form[data-signin-email]');
+  const codeForm = root.querySelector('form[data-signin-code]');
+  const member = root.querySelector('[data-signin-member]');
+  const resend = root.querySelector('[data-signin-resend]');
+  const status = (form) => form.querySelector('[role="status"]');
+  const say = (form, text, state) => { const s = status(form); s.textContent = text; s.setAttribute('data-state', state); };
+  const counts = { places: Number(root.getAttribute('data-places')), days: Number(root.getAttribute('data-claim-days')) };
+  const post = async (path, body) => {
+    try {
+      const res = await fetchFn(path, { method: 'POST', headers: { Accept: 'application/json' }, body, credentials: 'same-origin' });
+      return { res, data: await readJson(res) };
+    } catch {
+      return { res: { ok: false, status: 0 }, data: null };
+    }
+  };
+  let email = '';
+  let adult = '';
+  const show = (step) => {
+    emailStep.hidden = step !== 'email';
+    codeForm.hidden = step !== 'code';
+    member.hidden = step !== 'member';
+  };
+  const loadMember = async () => {
+    let me = null;
+    try {
+      const res = await fetchFn('/api/me', { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+      me = res.ok ? saneMe(await readJson(res), win.location.origin) : null;
+    } catch { /* stays signed out */ }
+    if (!me) { show('email'); return; }
+    member.replaceChildren(memberPanel(doc, me, counts, win, async (everywhere) => {
+      await post('/api/signout', new URLSearchParams(everywhere ? { everywhere: 'yes' } : {}));
+      member.replaceChildren();
+      show('email');
+    }));
+    show('member');
+  };
+  const ask = async () => {
+    const ref = refFromHash(win.location.hash);
+    return post('/api/signin/request', new URLSearchParams({ email, adult, bg_ref: '', ...(ref ? { ref } : {}) }));
+  };
+  const armResend = () => {
+    resend.disabled = true;
+    win.setTimeout(() => { resend.disabled = false; }, RESEND_AFTER_MS);
+  };
+  emailForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const field = (name) => emailForm.querySelector(`input[name="${name}"]`);
+    if (field('bg_ref').value) return; // the honeypot: a bot gets nothing
+    email = field('email').value;
+    adult = field('adult').checked ? 'yes' : '';
+    const { res, data } = await ask();
+    if (!(res.ok && data && data.ok === true)) { say(emailForm, messageFor(res.status, data), 'error'); return; }
+    show('code');
+    say(codeForm, messageFor(res.status, data), 'ok');
+    codeForm.querySelector('input[name="code"]').focus();
+    armResend();
+  });
+  resend.addEventListener('click', async () => {
+    const { res, data } = await ask();
+    say(codeForm, messageFor(res.status, data), res.ok ? 'ok' : 'error');
+    armResend();
+  });
+  codeForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const input = codeForm.querySelector('input[name="code"]');
+    const code = input.value.trim();
+    const { res, data } = await post('/api/signin/verify', new URLSearchParams({ email, code }));
+    if (!(res.ok && data && data.ok === true)) { say(codeForm, messageFor(res.status, data), 'error'); return; }
+    input.value = '';
+    doc.dispatchEvent(new win.CustomEvent('bg:joined', { detail: {} })); // verify set the founders-list cookies too
+    await loadMember();
+  });
+  if (isJoined(doc)) await loadMember(); else show('email');
+}
+
 /**
  * Wire every waitlist form on the page and fill the counters. Dependencies are injectable (tests
  * drive it with a fake DOM); in the browser it runs with the defaults. Resolves once the counters
  * have been filled (or left as they are).
  */
-export async function init({ doc = document, load = loadPlaces } = {}) {
+export async function init({
+  doc = document, load = loadPlaces, win = typeof window === 'undefined' ? null : window, fetchFn = (...a) => fetch(...a),
+} = {}) {
+  for (const root of doc.querySelectorAll('[data-signin]')) await signin(root, { win, fetchFn });
   const forms = [...doc.querySelectorAll('form[data-waitlist]')];
   const onList = (focusOn) => {
     for (const form of forms) {

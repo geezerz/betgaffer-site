@@ -37,7 +37,7 @@ const exists = async (p) => { try { await access(p); return true; } catch { retu
 
 const PAGE_ROUTES = [
   'index.html', 'our-record/index.html', 'features/index.html', 'privacy/index.html', 'terms/index.html',
-  'refunds/index.html', 'waitlist/index.html', 'waitlist/thanks/index.html', 'waitlist/invalid/index.html',
+  'refunds/index.html', 'signin/index.html', 'waitlist/index.html', 'waitlist/thanks/index.html', 'waitlist/invalid/index.html',
   'waitlist/slow-down/index.html', 'waitlist/unavailable/index.html', '404.html',
   'day/2026-10-07/index.html', 'day/2026-10-08/index.html',
 ];
@@ -58,7 +58,7 @@ describe('build of the fixture artifact', () => {
     for (const r of PAGE_ROUTES) assert.ok(await exists(join(ws.out, r)), `${r} exists`);
     assert.deepEqual([...result.routes].sort(), [
       '/', '/404.html', '/day/2026-10-07/', '/day/2026-10-08/', '/features/', '/our-record/', '/privacy/',
-      '/refunds/', '/terms/', '/waitlist/', '/waitlist/invalid/', '/waitlist/slow-down/', '/waitlist/thanks/', '/waitlist/unavailable/',
+      '/refunds/', '/signin/', '/terms/', '/waitlist/', '/waitlist/invalid/', '/waitlist/slow-down/', '/waitlist/thanks/', '/waitlist/unavailable/',
     ]);
   });
 
@@ -166,8 +166,9 @@ describe('build of the fixture artifact', () => {
     for (const { rel, html } of await htmlFiles(ws.out)) {
       const doc = parse(html);
       const hasForm = find(doc, (n) => n.tag === 'form' && n.attrs['data-waitlist'] !== undefined) !== null;
+      const signin = find(doc, (n) => n.attrs['data-signin'] !== undefined) !== null; // /signin/: the same script drives it
       const hasScript = find(doc, (n) => n.tag === 'script' && n.attrs.src === '/assets/js/waitlist.js' && n.attrs.type === 'module') !== null;
-      assert.equal(hasScript, hasForm, rel);
+      assert.equal(hasScript, hasForm || signin, rel);
       if (hasForm) withForm++;
     }
     assert.equal(withForm, 2, 'premise: /waitlist/ and /waitlist/invalid/ carry the form, and nothing else does');
@@ -205,7 +206,7 @@ describe('build of the fixture artifact', () => {
       const cards = fdCards(doc).length;
       assert.equal(cards, banners, `${rel}: every [data-banner] is the founding card, and the card is nowhere else`);
       assert.doesNotMatch(html, /bg-banner/, `${rel}: the slim banner is gone`);
-      if (rel.startsWith('waitlist/')) { // /waitlist/ itself and its four result pages
+      if (rel.startsWith('waitlist/') || rel === 'signin/index.html') { // /waitlist/, its four result pages, and /signin/
         assert.equal(banners, 0, `${rel}: no banner`);
         assert.equal(bannerJs, false, `${rel}: no banner.js`);
         without++;
@@ -215,8 +216,8 @@ describe('build of the fixture artifact', () => {
         withOne++;
       }
     }
-    assert.equal(without, 5, 'premise: /waitlist/ and its four result pages were scanned');
-    assert.equal(withOne, PAGE_ROUTES.length - 5, 'premise: every other page was scanned');
+    assert.equal(without, 6, 'premise: /waitlist/, its four result pages and /signin/ were scanned');
+    assert.equal(withOne, PAGE_ROUTES.length - 6, 'premise: every other page was scanned');
   });
 
   test('static card variant: every fixed page with the card is in PAGE_VARIANTS (and only those), each a different variant; / is variant 1', async () => {
@@ -451,11 +452,11 @@ describe('build of the fixture artifact', () => {
     assert.match(sitemap, /^<\?xml version="1\.0" encoding="UTF-8"\?>\n<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">\n/);
     assert.match(sitemap, /<url><loc>https:\/\/betgaffer\.com\/<\/loc><\/url>/, 'home');
     assert.match(sitemap, /<url><loc>https:\/\/betgaffer\.com\/day\/2026-10-07\/<\/loc><\/url>/, 'a day page');
-    for (const noindexed of ['/waitlist/thanks/', '/waitlist/invalid/', '/waitlist/slow-down/', '/waitlist/unavailable/', '/404.html']) {
+    for (const noindexed of ['/waitlist/thanks/', '/waitlist/invalid/', '/waitlist/slow-down/', '/waitlist/unavailable/', '/signin/', '/404.html']) {
       assert.doesNotMatch(sitemap, new RegExp(`<loc>https://betgaffer\\.com${noindexed}</loc>`), noindexed);
     }
     const locCount = (sitemap.match(/<loc>/g) || []).length;
-    assert.equal(locCount, PAGE_ROUTES.length - 5, 'every route but the 404 and the four noindex result pages');
+    assert.equal(locCount, PAGE_ROUTES.length - 6, 'every route but the 404, the four noindex result pages and /signin/');
     const robots = await read(ws, 'robots.txt');
     assert.match(robots, /^User-agent: \*\nContent-Signal: search=yes, ai-input=yes, ai-train=no\nAllow: \/\n/);
     assert.match(robots, /\nSitemap: https:\/\/betgaffer\.com\/sitemap\.xml\n$/);

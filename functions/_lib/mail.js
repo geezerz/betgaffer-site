@@ -4,7 +4,7 @@
 const SUBJECT = 'Your BetGaffer sign-in code';
 const lines = (code) => [
   `Your BetGaffer sign-in code is ${code}.`,
-  "It works once, for 10 minutes. If you didn't ask for it, ignore this email: nobody can sign in without the code.",
+  "It works once, for ten minutes. If you didn't ask for it, ignore this email: nobody can sign in without the code.",
   "BetGaffer, betgaffer.com. 18+. We're not a bookmaker.",
 ];
 

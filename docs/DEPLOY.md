@@ -153,6 +153,16 @@ recognised (streak boards open via `/api/gate`, forms show "You're on the founde
 Without the `DB` binding, the secret (or a secret under 32 characters) or `WAITLIST_HOST`, the waitlist
 answers "temporarily unavailable" (503). It never pretends to succeed.
 
+**Sign-in by email code** (operator D681; 6c Security). Before the deploy that ships `functions/api/signin/*`:
+- [ ] D1 → `betgaffer-waitlist` → **Console** → paste `d1/0002_signin.sql` → **Execute** (adds `signin_codes` and `sessions`).
+- [ ] Resend → Domains → add `betgaffer.com` → add the DNS records it shows in Cloudflare DNS → **Verify**.
+- [ ] Resend → API Keys → Create (Sending access, domain betgaffer.com) → Pages → Settings → Variables and Secrets →
+      Production → `RESEND_API_KEY` (type **Secret**). Never paste it anywhere else.
+- [ ] Same place: `MAIL_FROM` = `BetGaffer <signin@betgaffer.com>` (plain text).
+- [ ] WAF: add `/api/signin/request` to the waitlist rate-limiting rule (section 6).
+Without `RESEND_API_KEY` or `MAIL_FROM`, `/api/signin/request` answers 503 and sends nothing. Codes live 10 minutes and their
+rows go within a day; sessions are kept 30 days after they end. Both are pruned by the Functions themselves.
+
 ## 6. Security settings
 
 These keep the privacy policy true (our only cookies are the first-party ones it lists, none on a first page view) and keep the contact address
