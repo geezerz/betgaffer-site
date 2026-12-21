@@ -96,7 +96,29 @@ export async function init({ doc = document, fetchFn = (...a) => fetch(...a), no
   await run();
 }
 
+/** The All markets panel opens below its button, or above it when the viewport has more room there (the platform's panel rule, never a centred modal). */
+export function placePanel(det, viewportHeight) {
+  const sheet = det.querySelector('.sk-sheet');
+  det.removeAttribute('data-up');
+  if (!det.open || !sheet) return;
+  const r = det.getBoundingClientRect();
+  const below = viewportHeight - r.bottom;
+  if (below < sheet.offsetHeight + 6 && r.top > below) det.setAttribute('data-up', '');
+}
+
+/** Wires each panel: place on open; Esc and a tap outside close it. Without JS the <details> still opens, below. */
+function panels(doc, win) {
+  for (const det of doc.querySelectorAll('details.sk-mkts')) {
+    det.addEventListener('toggle', () => placePanel(det, win.innerHeight));
+    doc.addEventListener('click', (e) => { if (det.open && !det.contains(e.target)) det.open = false; });
+    doc.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && det.open) { det.open = false; det.querySelector('summary').focus(); }
+    });
+  }
+}
+
 if (typeof document !== 'undefined') {
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { init(); }, { once: true });
-  else init();
+  const start = () => { panels(document, window); init(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+  else start();
 }
