@@ -85,14 +85,20 @@ describe('build of the fixture board', () => {
     assert.ok(!sitemap.includes('10-10-club') && !llms.includes('10-10-club') && !robots.includes('streaks'));
   });
 
-  test('the hub and the market pages are indexed: canonical, in the sitemap with lastmod = saved_at, in llms.txt without figures', async () => {
+  test('the hub and the market pages with rows are indexed (canonical, sitemap lastmod = saved_at); an empty board is noindex and off the sitemap, as on the app', async () => {
     const sitemap = await read(ws, 'sitemap.xml');
-    for (const rel of ['streaks/', ...MARKETS.map((m) => `streaks/${m}/`)]) {
+    for (const rel of ['streaks/', 'streaks/over-1-5-goals/', 'streaks/both-teams-to-score/']) {
       const html = await pageOf(rel);
       assert.match(html, new RegExp(`<link rel="canonical" href="https://betgaffer.com/${rel}">`), rel);
       assert.ok(sitemap.includes(`<url><loc>https://betgaffer.com/${rel}</loc><lastmod>2026-12-20T10:12:00Z</lastmod></url>`), rel);
     }
-    assert.equal((sitemap.match(/<lastmod>/g) ?? []).length, 4, 'no other page carries a lastmod');
+    const empty = await pageOf('streaks/clean-sheet/');
+    assert.match(empty, /<meta name="robots" content="noindex/);
+    assert.ok(!sitemap.includes('/streaks/clean-sheet/'));
+    assert.equal((sitemap.match(/<lastmod>/g) ?? []).length, 3, 'no other page carries a lastmod');
+    // Cut-over parity (D558): the app's titles and hub H1 for the same paths.
+    assert.match(await pageOf('streaks/'), /<title>Football streaks today: teams on a run, by market \| BetGaffer<\/title>[\s\S]*<h1 class="t-d1">Teams on a run, by market<\/h1>/);
+    assert.match(await pageOf('streaks/over-1-5-goals/'), /<title>Over 1\.5 goals streaks today: teams on a run \| BetGaffer<\/title>/);
     const llms = await read(ws, 'llms.txt');
     for (const rel of ['streaks/', ...MARKETS.map((m) => `streaks/${m}/`)]) assert.ok(llms.includes(`(https://betgaffer.com/${rel})`), rel);
     // The links themselves carry digits (a market's name and slug); the descriptions carry none.
@@ -121,7 +127,7 @@ describe('build of the fixture board', () => {
     assert.match(html, /<img class="sk__crest" src="\/assets\/crests\/559\.b5373677\.webp" alt="" width="36" height="36" loading="lazy">/);
     assert.match(html, /<span class="sk__init" aria-hidden="true">PSV<\/span>/, 'a crest that is not in streaks/crests falls back to initials');
     assert.match(inter.t, /Inter/);
-    assert.match(html, /<span class="sk__chance" data-figure="streak-prob"><b>91%<\/b><span>our chance<\/span><\/span>/);
+    assert.match(html, /<span class="sk__chance" data-figure="streak-prob"><b>91%<\/b> <span>our chance<\/span><\/span>/);
     assert.match(bayern.t, /Next: Bayern München v Atalanta · Sun 20 Dec, 16:00 Lagos/);
     assert.match(html, /<time datetime="2026-12-20T15:00:00Z">Sun 20 Dec, 16:00<\/time> Lagos/);
     assert.match(html, /aria-label="Last 10 graded: 10 of 10"/);

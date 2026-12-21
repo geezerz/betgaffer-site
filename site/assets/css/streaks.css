@@ -17,8 +17,8 @@
 .sk:first-child{border-top:0}
 .sk__crest{width:36px;height:36px;object-fit:contain;grid-row:span 2}
 .sk__init{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--surface-3);font:700 12px var(--font-mono);grid-row:span 2}
-.sk__team{font-weight:650;font-size:16px}
-.sk__next{grid-column:2;font-size:13px;color:var(--muted)}
+.sk__team{font-weight:650;font-size:16px;min-width:0;overflow-wrap:anywhere}
+.sk__next{grid-column:2;font-size:13px;color:var(--muted);min-width:0;overflow-wrap:anywhere}
 .sk__chance{grid-row:span 2;text-align:right}
 .sk__chance b{display:block;font:700 22px/1 var(--font-mono);color:var(--accent-hi)}
 .sk__chance span{font-size:12px;color:var(--muted)}

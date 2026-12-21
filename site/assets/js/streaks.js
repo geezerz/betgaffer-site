@@ -33,7 +33,7 @@ export function rowEl(doc, r, withMarket) {
   }
   const chance = el(doc, 'span', 'sk__chance');
   chance.setAttribute('data-figure', 'streak-prob');
-  chance.append(el(doc, 'b', '', `${r.prob}%`), el(doc, 'span', '', 'our chance'));
+  chance.append(el(doc, 'b', '', `${r.prob}%`), ' ', el(doc, 'span', '', 'our chance'));
   const when = el(doc, 'time', '', whenText(r.ko));
   when.setAttribute('datetime', r.ko);
   const next = el(doc, 'span', 'sk__next');

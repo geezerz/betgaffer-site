@@ -130,7 +130,7 @@ function rowHtml(r, crests, withMarket) {
   const dots = [...r.last].map((c) => (c === 'W' ? '<i></i>' : '<i class="l"></i>')).join('');
   return `<li class="sk" data-ko="${escAttr(r.ko)}">${crest}
 <span class="sk__team">${escHtml(r.team)}</span>
-<span class="sk__chance" data-figure="streak-prob"><b>${r.prob}%</b><span>our chance</span></span>
+<span class="sk__chance" data-figure="streak-prob"><b>${r.prob}%</b> <span>our chance</span></span>
 <span class="sk__next">${withMarket ? `${escHtml(r.market)} · ` : ''}Next: ${escHtml(r.home)} v ${escHtml(r.away)} · <time datetime="${escAttr(r.ko)}">${escHtml(whenText(r.ko))}</time> Lagos</span>
 <span class="sk__rec"><span class="sk__dots" role="img" aria-label="Last ${r.n} graded: ${r.hits} of ${r.n}">${dots}</span><span class="sk__frac">${r.hits}/${r.n}</span>${r.run > 0 ? `<span class="sk__run">${r.run} in a row</span>` : ''}</span></li>`;
 }
@@ -165,7 +165,8 @@ ${open}
 </section>`;
 }
 
-const finishedHtml = (series, date, formPrefix) => `<div class="sk-done"><p class="t-lbl">${escHtml(`${SERIES[series].label} · ${dayTitle(date)}`)}</p><h1 class="t-d1">This board has finished</h1>
+// h = 'h2' inside a live page's hidden finished block, so a page never carries two <h1>.
+const finishedHtml = (series, date, formPrefix, h = 'h1') => `<div class="sk-done"><p class="t-lbl">${escHtml(`${SERIES[series].label} · ${dayTitle(date)}`)}</p><${h} class="t-d1">This board has finished</${h}>
 <p class="sk-lede">${escHtml(`Every match on ${dayName(date)}'s board has kicked off. Today's board is up now.`)}</p>
 <p class="sk-done__act"><a class="bg-btn bg-btn--primary" href="/streaks/">See today's board</a></p></div>
 ${ctaHtml(`${series}-${date}`, formPrefix)}`;
@@ -230,7 +231,7 @@ export function renderStreaks({ board: b, crests, copies, gated = false }, { ori
 ${listHtml(s.rows, crests, true)}
 ${tail}
 </div>
-<div data-finished hidden>${finishedHtml(s.series, s.date, 'skf')}</div>
+<div data-finished hidden>${finishedHtml(s.series, s.date, 'skf', 'h2')}</div>
 ${AGE}`,
       scripts: [scripts.waitlist, scripts.streaks],
       mainData: { board: id, lastKo: s.last_ko },
@@ -255,11 +256,14 @@ ${AGE}`,
     const tail = n > 0
       ? lockHtml(m.slug, `${plural(n, 'more team', 'more teams')} on today's ${m.label} board`, gated)
       : m.rows.length > 0 ? ctaHtml(m.slug) : `<p class="sk-empty">Today's board goes up this morning.</p>\n${ctaHtml(m.slug)}`;
-    indexed.push(path);
+    if (m.rows.length > 0) indexed.push(path);
     pages.push({
       path,
+      // The app's own title and description for the same path, so rankings carry over at cut-over (D558).
       title: `${m.label}: teams on a run`,
-      description: `Teams that came in for ${m.label} in their recent graded matches, with our chance for their next game.`,
+      fullTitle: `${m.label} streaks today: teams on a run | BetGaffer`,
+      description: `Teams on a run for ${m.label}: how many of their last 10 graded matches they came in, and our chance for their next game.`,
+      noindex: m.rows.length === 0,
       body: `<p class="sk-crumbs"><a href="/streaks/">Streaks</a> / ${escHtml(m.label)}</p>
 <div class="sk-hero"><p class="t-lbl">Today's board</p><h1 class="t-d1">${escHtml(`${m.label}: teams on a run`)}</h1>
 <p class="sk-lede">${escHtml(`Teams that came in for ${m.label} in their recent graded matches, with our chance for their next game.`)}</p>
@@ -291,9 +295,11 @@ ${listHtml(m.rows, crests, false)}<a class="sk-more" href="/streaks/${escAttr(m.
   pages.push({
     path: '/streaks/',
     title: 'Streaks: teams on a run',
-    description: 'Teams that came in for the same market in their recent graded matches, with our chance for their next game.',
+    fullTitle: 'Football streaks today: teams on a run, by market | BetGaffer', // the app's hub title (D558 cut-over parity)
+    description: 'Every football market with teams on a run today: how many of their last 10 graded matches they came in, and our chance for their next game.',
+    noindex: shown.length === 0,
     body: `<div class="sk-hero"><p class="t-lbl">Streaks</p>
-<h1 class="t-d1">Teams on a run</h1>
+<h1 class="t-d1">Teams on a run, by market</h1>
 <p class="sk-lede">Teams that came in for the same market in their recent graded matches, with our chance for their next game. Matches drop off this page at kick-off.</p>
 <p class="sk-meta">${updated} · Last 10 graded matches</p></div>
 ${days ? `<div class="sk-series">\n${days}\n</div>\n` : ''}${sections || '<p class="sk-empty">Today\'s boards go up this morning.</p>'}
