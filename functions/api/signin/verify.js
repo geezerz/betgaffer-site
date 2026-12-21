@@ -5,9 +5,10 @@
 import { overLimit, refCode, sha256Hex } from '../../_lib/waitlist-core.js';
 import { gateCookies } from '../../_lib/gate.js';
 import {
-  codeHash, sameHex, newToken, tokenHash, sessionCookie, MAX_ATTEMPTS, SESSION_S,
+  codeHash, sameHex, newToken, tokenHash, sessionCookie, placeOf, MAX_ATTEMPTS, SESSION_S,
 } from '../../_lib/signin-core.js';
 import { prune } from './request.js';
+import { sendWelcome } from '../../_lib/mail.js';
 import {
   readFields, configured, onHost, checkEmail, insertJoin, json, MESSAGES, JOIN_FLOOR_MS, REAL_TIMING,
 } from '../waitlist.js';
@@ -55,11 +56,18 @@ async function handle(context) {
     await db.prepare('UPDATE signin_codes SET code_hash = NULL, pending_email = NULL, pending_ref = NULL WHERE email_hash = ? AND used_at IS NULL')
       .bind(hash).run();
     await prune(db, now);
-    if (row.pending_email) {
-      await insertJoin(db, { hash, email: row.pending_email, code: await refCode(env.WAITLIST_SECRET, lower), ref: row.pending_ref });
-    }
-    const member = await db.prepare('SELECT id FROM joins WHERE email_hash = ?').bind(hash).first();
+    const joined = row.pending_email
+      && await insertJoin(db, { hash, email: row.pending_email, code: await refCode(env.WAITLIST_SECRET, lower), ref: row.pending_ref });
+    const member = await db.prepare('SELECT id, email, ref_code, referrals FROM joins WHERE email_hash = ?').bind(hash).first();
     if (!member) return out(400, WRONG);
+    if (joined) {
+      // The congratulatory email, once, to the address that just proved it reads its mail; the answer never waits on it.
+      const welcome = (async () => (context.__welcome || sendWelcome)(env, member.email, {
+        place: await placeOf(db, member.id, member.referrals),
+        link: `https://${env.WAITLIST_HOST.trim().toLowerCase()}/join/${member.ref_code}`,
+      }))().catch(() => console.error('signin: welcome email failed'));
+      if (typeof context.waitUntil === 'function') context.waitUntil(welcome); else await welcome;
+    }
     const token = newToken();
     await db.prepare('INSERT INTO sessions (id_hash, join_id, created_at, last_seen_at, expires_at) VALUES (?, ?, ?, ?, ?)')
       .bind(await tokenHash(token), member.id, now, now, now + SESSION_S).run();

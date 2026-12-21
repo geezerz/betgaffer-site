@@ -164,6 +164,7 @@ export async function run(handler, request, e, { clock = fakeTiming(), waitUntil
     request, env: e, params: {}, data: {}, next() { throw new Error('no next'); },
     __waitlistTiming: clock.timing,
     __mail: async () => {}, // never a real send from a test
+    __welcome: async () => {},
     ...ctx, // test seams, e.g. a capturing __mail
   };
   if (waitUntil) context.waitUntil = (p) => { pending.push(p); };

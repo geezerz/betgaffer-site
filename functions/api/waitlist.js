@@ -201,6 +201,7 @@ export function checkEmail(raw) {
  * Adds a new address (the sign-in Function calls it when a pending code is verified). A ref that names no member (or
  * is malformed, or is this address) is ignored, never an error. INSERT OR IGNORE: two racing joins for one new
  * address leave one row; the referrer's count moves in the same transaction, only if this insert added a row.
+ * @returns {Promise<boolean>} whether this call added the member
  */
 export async function insertJoin(db, { hash, email, code, ref }) {
   const r = typeof ref === 'string' && REF_RE.test(ref) && ref !== code ? ref : null;
@@ -208,8 +209,10 @@ export async function insertJoin(db, { hash, email, code, ref }) {
   const insert = db.prepare(
     'INSERT OR IGNORE INTO joins (email_hash, email, ts, ref_code, referred_by) VALUES (?, ?, ?, ?, ?)',
   ).bind(hash, email, new Date().toISOString(), code, referrer ? r : null);
-  if (referrer) await db.batch([insert, db.prepare('UPDATE joins SET referrals = referrals + 1 WHERE ref_code = ? AND changes() = 1').bind(r)]);
-  else await insert.run();
+  const res = referrer
+    ? (await db.batch([insert, db.prepare('UPDATE joins SET referrals = referrals + 1 WHERE ref_code = ? AND changes() = 1').bind(r)]))[0]
+    : await insert.run();
+  return res.meta.changes === 1; // true only for the call that added the row
 }
 
 /**

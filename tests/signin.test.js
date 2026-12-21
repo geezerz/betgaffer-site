@@ -11,6 +11,7 @@ import { onRequestPost as requestCode, SENT } from '../functions/api/signin/requ
 import { onRequestPost as verifyCode, WRONG } from '../functions/api/signin/verify.js';
 import { onRequestGet as getMe } from '../functions/api/me.js';
 import { onRequestPost as postSignout } from '../functions/api/signout.js';
+import { welcomeEmail, codeEmail } from '../functions/_lib/mail.js';
 
 const SECRET = 'k'.repeat(48);
 afterEach(() => { delete globalThis.caches; });
@@ -421,4 +422,52 @@ test('verify: a referral counts once, only for a real member\'s code; a malforme
   assert.equal(d1.row('host@example.com').referrals, 1);
   await verify(env(d1), 'c@example.com', await codeFor(env(d1), 'c@example.com', { ref: host }));   // signs in again
   assert.equal(d1.row('host@example.com').referrals, 1, 'a member signing in again never counts twice');
+});
+
+// ─── the congratulatory email ───────────────────────────────────────────────────────────────────
+
+test('welcome: sent once, when a code completes a NEW join, with the place and the personal link; never on a member\'s sign-in', async () => {
+  installCache();
+  const d1 = new FakeD1();
+  d1.add('a@example.com');
+  const sent = [];
+  const welcome = async (e, to, data) => { sent.push({ to, ...data }); };
+  const v = (email, code) => run(verifyCode, form('/api/signin/verify', { email, code }), env(d1), { clock: fakeTiming(), ctx: { __welcome: welcome } });
+  assert.equal((await v('New@Example.com', await codeFor(env(d1), 'New@Example.com'))).status, 200);
+  assert.deepEqual(sent, [{ to: 'New@Example.com', place: 2, link: `${ORIGIN}/join/${d1.row('new@example.com').ref_code}` }]);
+  assert.equal((await v('a@example.com', await codeFor(env(d1), 'a@example.com'))).status, 200);
+  assert.equal((await v('New@Example.com', await codeFor(env(d1), 'New@Example.com'))).status, 200);
+  assert.equal(sent.length, 1, 'signing in again sends nothing');
+});
+
+test('welcome: a failed send still signs in and logs fixed text only', async () => {
+  installCache();
+  const d1 = new FakeD1();
+  const logs = [];
+  const orig = console.error;
+  console.error = (...a) => logs.push(a.join(' '));
+  try {
+    const r = await run(verifyCode, form('/api/signin/verify', { email: 'x@example.com', code: await codeFor(env(d1), 'x@example.com') }), env(d1),
+      { clock: fakeTiming(), ctx: { __welcome: async () => { throw new Error('resend 500 for x@example.com'); } } });
+    assert.equal(r.status, 200);
+  } finally { console.error = orig; }
+  assert.deepEqual(logs, ['signin: welcome email failed']);
+});
+
+test('welcome and code emails: plain text + HTML twin, the place, the rule, the perks and the link; no image, no tracking, escaped', () => {
+  const link = 'https://betgaffer.com/join/0123456789';
+  const w = welcomeEmail({ place: 7, link });
+  assert.equal(w.subject, "Congratulations, you're on the BetGaffer founders list");
+  for (const part of [w.text, w.html.replace(/&#39;/g, "'")]) {
+    for (const want of ["you're on the founders list", "You're number 7", 'The first 500 get a founding place, claimed with a paid subscription within 30 days of launch.',
+      '30% off subscription payments', '25% more plan Credits', '20% extra on every Credit top-up', '72 hours', '24 hours', link, 'betgaffer.com/signin/', "We're not a bookmaker"]) {
+      assert.ok(part.includes(want) || part.includes(want.replace("You're number 7", 'No. 7')), want);
+    }
+  }
+  assert.doesNotMatch(w.html, /<img|<script|track|utm_/i);
+  assert.ok(!welcomeEmail({ place: 1, link: 'https://betgaffer.com/join/<b>' }).html.includes('<b>'), 'escaped');
+  const c = codeEmail('012345');
+  assert.equal(c.subject, 'Your BetGaffer sign-in code');
+  assert.ok(c.text.includes('012345') && c.html.includes('012345') && c.text.includes('It works once, for ten minutes.'));
+  assert.doesNotMatch(c.html, /<img|<script/i);
 });
