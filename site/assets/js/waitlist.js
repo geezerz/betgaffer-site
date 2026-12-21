@@ -277,7 +277,8 @@ function enhance(form, win = typeof window === 'undefined' ? null : window) {
   });
 }
 
-const RESEND_AFTER_MS = 60000;
+const RESEND_AFTER_S = 60;
+const CODE_RE = /^\d{6}$/;
 
 /**
  * /signin/ ([data-signin], operator D681): email → 6-digit code → the member panel. GET /api/me runs only on a device
@@ -326,37 +327,91 @@ async function signin(root, { win, fetchFn }) {
     const ref = refFromHash(win.location.hash);
     return post('/api/signin/request', new URLSearchParams({ email, adult, bg_ref: '', ...(ref ? { ref } : {}) }));
   };
+  // The code step: six boxes painted over ONE real input, so paste and one-time-code autofill keep working;
+  // the sixth digit submits by itself.
+  const otp = codeForm.querySelector('[data-otp]');
+  const input = otp.querySelector('input[name="code"]');
+  const cells = [...otp.querySelectorAll('.bg-otp__cell')];
+  const wait = root.querySelector('[data-signin-wait]');
+  const mark = (node, attr, on) => (on ? node.setAttribute(attr, '') : node.removeAttribute(attr));
+  const paint = () => {
+    const v = input.value;
+    const focused = doc.activeElement === input;
+    cells.forEach((c, i) => {
+      c.textContent = v[i] ?? '';
+      mark(c, 'data-filled', Boolean(v[i]));
+      mark(c, 'data-active', focused && i === Math.min(v.length, cells.length - 1));
+    });
+  };
+  const busy = (form, on) => mark(form, 'aria-busy', on);
   const armResend = () => {
     resend.disabled = true;
-    win.setTimeout(() => { resend.disabled = false; }, RESEND_AFTER_MS);
+    let left = RESEND_AFTER_S;
+    const tick = () => {
+      if (left <= 0) { resend.disabled = false; wait.textContent = ''; return; }
+      wait.textContent = ` in ${left}s`;
+      left -= 1;
+      win.setTimeout(tick, 1000);
+    };
+    tick();
   };
+  let sending = false;
+  const submitCode = async () => {
+    if (sending) return;
+    const code = input.value;
+    if (!CODE_RE.test(code)) { otp.setAttribute('data-state', 'error'); input.focus(); paint(); return; }
+    sending = true;
+    busy(codeForm, true);
+    otp.setAttribute('data-state', 'busy');
+    const { res, data } = await post('/api/signin/verify', new URLSearchParams({ email, code }));
+    sending = false;
+    busy(codeForm, false);
+    if (!(res.ok && data && data.ok === true)) {
+      otp.setAttribute('data-state', 'error');
+      say(codeForm, messageFor(res.status, data), 'error');
+      input.value = '';
+      input.focus();
+      paint();
+      return;
+    }
+    otp.setAttribute('data-state', 'ok');
+    doc.dispatchEvent(new win.CustomEvent('bg:joined', { detail: {} })); // verify set the founders-list cookies too
+    await loadMember();
+    input.value = '';
+    otp.removeAttribute('data-state');
+    paint();
+  };
+  input.addEventListener('input', () => {
+    const digits = input.value.replace(/\D/g, '').slice(0, cells.length);
+    if (digits !== input.value) input.value = digits;
+    if (otp.getAttribute('data-state') === 'error') otp.removeAttribute('data-state');
+    paint();
+    if (digits.length === cells.length) submitCode();
+  });
+  for (const type of ['focus', 'blur', 'keyup', 'click']) input.addEventListener(type, paint);
+  codeForm.addEventListener('submit', (event) => { event.preventDefault(); submitCode(); });
   emailForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     const field = (name) => emailForm.querySelector(`input[name="${name}"]`);
     if (field('bg_ref').value) return; // the honeypot: a bot gets nothing
     email = field('email').value;
     adult = field('adult').checked ? 'yes' : '';
+    busy(emailForm, true);
     const { res, data } = await ask();
+    busy(emailForm, false);
     if (!(res.ok && data && data.ok === true)) { say(emailForm, messageFor(res.status, data), 'error'); return; }
     show('code');
     say(codeForm, messageFor(res.status, data), 'ok');
-    codeForm.querySelector('input[name="code"]').focus();
+    input.focus();
+    paint();
     armResend();
   });
   resend.addEventListener('click', async () => {
+    resend.disabled = true;
     const { res, data } = await ask();
     say(codeForm, messageFor(res.status, data), res.ok ? 'ok' : 'error');
+    input.focus();
     armResend();
-  });
-  codeForm.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const input = codeForm.querySelector('input[name="code"]');
-    const code = input.value.trim();
-    const { res, data } = await post('/api/signin/verify', new URLSearchParams({ email, code }));
-    if (!(res.ok && data && data.ok === true)) { say(codeForm, messageFor(res.status, data), 'error'); return; }
-    input.value = '';
-    doc.dispatchEvent(new win.CustomEvent('bg:joined', { detail: {} })); // verify set the founders-list cookies too
-    await loadMember();
   });
   if (isJoined(doc)) await loadMember(); else show('email');
 }
