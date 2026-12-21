@@ -14,7 +14,7 @@ import { fmtLong } from './blog.js';
 import { OG_DEFAULT } from './layout.js';
 import { fmtInt, plural } from './num.js';
 import { addDays, fmtDayLong, isDate, isIsoZ, lagosParts } from './time.js';
-import { checkRow, initials, SLUG_RE, whenText } from './streak-row.js';
+import { checkRow, initials, NO_CHANCE, SLUG_RE, whenText } from './streak-row.js';
 import { waitlistForm } from './waitlist-form.js';
 
 /** The JSON-LD marking the gated part of a page (paywalled-content structured data). One fixed object,
@@ -84,6 +84,11 @@ function validateBoard(o) {
     if (!isDate(h.date)) fail(`history[${i}].date must be a real YYYY-MM-DD date`);
   });
   for (const m of o.markets) if (Object.hasOwn(SERIES, m.slug)) fail(`market slug ${m.slug} is also a series`);
+  // Optional (the feed adds them; an older board has none): the app's dated GEO sentence, and whether today's board was saved.
+  for (const [at, x] of [['board', o], ...o.markets.map((m, i) => [`markets[${i}]`, m]), ...o.series.map((s, i) => [`series[${i}]`, s])]) {
+    if (x.geo != null && (typeof x.geo !== 'string' || x.geo.trim() === '' || x.geo.length > 400)) fail(`${at}.geo must be a sentence of at most 400 characters, or null`);
+  }
+  for (const [i, m] of o.markets.entries()) if (m.saved !== undefined && typeof m.saved !== 'boolean') fail(`markets[${i}].saved must be a boolean`);
   return o;
 }
 
@@ -130,7 +135,7 @@ function rowHtml(r, crests, withMarket) {
   const dots = [...r.last].map((c) => (c === 'W' ? '<i></i>' : '<i class="l"></i>')).join('');
   return `<li class="sk" data-ko="${escAttr(r.ko)}">${crest}
 <span class="sk__team">${escHtml(r.team)}</span>
-<span class="sk__chance" data-figure="streak-prob"><b>${r.prob}%</b> <span>our chance</span></span>
+${r.prob === null ? `<span class="sk__chance sk__chance--none">${escHtml(NO_CHANCE)}</span>` : `<span class="sk__chance" data-figure="streak-prob"><b>${r.prob}%</b> <span>our chance</span></span>`}
 <span class="sk__next">${withMarket ? `${escHtml(r.market)} · ` : ''}Next: ${escHtml(r.home)} v ${escHtml(r.away)} · <time datetime="${escAttr(r.ko)}">${escHtml(whenText(r.ko))}</time> Lagos</span>
 <span class="sk__rec"><span class="sk__dots" role="img" aria-label="Last ${r.n} graded: ${r.hits} of ${r.n}">${dots}</span><span class="sk__frac">${r.hits}/${r.n}</span>${r.run > 0 ? `<span class="sk__run">${r.run} in a row</span>` : ''}</span></li>`;
 }
@@ -170,6 +175,9 @@ const finishedHtml = (series, date, formPrefix, h = 'h1') => `<div class="sk-don
 <p class="sk-lede">${escHtml(`Every match on ${dayName(date)}'s board has kicked off. Today's board is up now.`)}</p>
 <p class="sk-done__act"><a class="bg-btn bg-btn--primary" href="/streaks/">See today's board</a></p></div>
 ${ctaHtml(`${series}-${date}`, formPrefix)}`;
+
+/** The app's dated GEO sentence (answer engines quote it), when the feed sent one. */
+const geoHtml = (geo) => (geo ? `\n<p class="sk-geo">${escHtml(geo)}</p>` : '');
 
 const explainer = (label) => `<section class="sk-about" aria-labelledby="about-h">
 <h2 id="about-h">How to read this board</h2>
@@ -227,7 +235,7 @@ export function renderStreaks({ board: b, crests, copies, gated = false }, { ori
 <div data-live>
 <div class="sk-hero"><p class="t-lbl">${escHtml(SERIES[s.series].label)}</p><h1 class="t-d1">${escHtml(dayTitle(s.date))}</h1>
 <p class="sk-lede">${escHtml(lede)}</p>
-<p class="sk-meta">${updated} · ${teams(s.total)} · matches drop off at kick-off</p></div>
+<p class="sk-meta">${updated} · ${teams(s.total)} · matches drop off at kick-off</p>${geoHtml(s.geo)}</div>
 ${listHtml(s.rows, crests, true)}
 ${tail}
 </div>
@@ -255,7 +263,7 @@ ${AGE}`,
     const path = `/streaks/${m.slug}/`;
     const tail = n > 0
       ? lockHtml(m.slug, `${plural(n, 'more team', 'more teams')} on today's ${m.label} board`, gated)
-      : m.rows.length > 0 ? ctaHtml(m.slug) : `<p class="sk-empty">Today's board goes up this morning.</p>\n${ctaHtml(m.slug)}`;
+      : m.rows.length > 0 ? ctaHtml(m.slug) : `<p class="sk-empty">${m.saved ? 'This board has finished.' : "Today's board goes up this morning."}</p>\n${ctaHtml(m.slug)}`;
     if (m.rows.length > 0) indexed.push(path);
     pages.push({
       path,
@@ -267,7 +275,7 @@ ${AGE}`,
       body: `<p class="sk-crumbs"><a href="/streaks/">Streaks</a> / ${escHtml(m.label)}</p>
 <div class="sk-hero"><p class="t-lbl">Today's board</p><h1 class="t-d1">${escHtml(`${m.label}: teams on a run`)}</h1>
 <p class="sk-lede">${escHtml(`Teams that came in for ${m.label} in their recent graded matches, with our chance for their next game.`)}</p>
-<p class="sk-meta">${updated} · Last 10 graded matches · matches drop off at kick-off</p></div>
+<p class="sk-meta">${updated} · Last 10 graded matches · matches drop off at kick-off</p>${geoHtml(m.geo)}</div>
 ${explainer(m.label)}
 ${listHtml(m.rows, crests, false)}
 ${tail}
@@ -282,7 +290,7 @@ ${AGE}`,
   // Hub.
   // The hub keeps the HUB_BOARDS boards with the highest chance on view (68 markets x 3 rows was too long; equal team counts
   // left them alphabetical); the modal links every market page.
-  const best = (m) => Math.max(...m.rows.map((r) => r.prob));
+  const best = (m) => Math.max(...m.rows.map((r) => r.prob ?? -1)); // a chance-less board never takes a best-chance slot
   const shown = b.markets.filter((m) => m.rows.length > 0).sort((x, y) => best(y) - best(x) || x.label.localeCompare(y.label)).slice(0, HUB_BOARDS);
   const sheet = b.markets.length > 5 // more than five choices go in a panel, never inline
     ? `<details class="sk-mkts"><summary class="bg-btn bg-btn--ghost">${escHtml(`All ${b.markets.length} markets`)}</summary><nav class="sk-sheet" aria-label="All markets"><ul>${
@@ -301,7 +309,7 @@ ${listHtml(m.rows, crests, false)}<a class="sk-more" href="/streaks/${escAttr(m.
     body: `<div class="sk-hero"><p class="t-lbl">Streaks</p>
 <h1 class="t-d1">Teams on a run, by market</h1>
 <p class="sk-lede">Teams that came in for the same market in their recent graded matches, with our chance for their next game. Matches drop off this page at kick-off.</p>
-<p class="sk-meta">${updated} · Last 10 graded matches</p></div>
+<p class="sk-meta">${updated} · Last 10 graded matches</p>${geoHtml(b.geo)}</div>
 ${days ? `<div class="sk-series">\n${days}\n</div>\n` : ''}${sections || '<p class="sk-empty">Today\'s boards go up this morning.</p>'}
 <p class="sk-note">A team is listed only when we have a probability for its next match. Ties are ranked by our chance.</p>
 ${ctaHtml('streaks')}

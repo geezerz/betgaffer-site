@@ -50,3 +50,7 @@
 .bg-topbar__nav a.bg-topbar__streaks:hover{color:var(--gold)}
 .bg-topbar__nav a.bg-topbar__streaks[aria-current]{background:var(--surface-2);border-color:var(--gold)}
 .bg-topbar__nav a.bg-topbar__streaks[aria-current]::before{content:none}
+/* D679: a team-own record shows the app's line in place of a chance */
+.sk__chance--none{font-size:12px;line-height:1.35;color:var(--muted);max-width:14em;text-align:right}
+/* The app's dated GEO sentence under the meta line */
+.sk-geo{margin:8px 0 0;font-size:14px;color:var(--ink-2)}

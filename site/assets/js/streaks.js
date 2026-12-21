@@ -5,7 +5,7 @@
 //
 // Imports resolve to /assets/js/lib/ (the build copies the isomorphic modules there).
 
-import { checkRow, initials, whenText } from './lib/streak-row.js';
+import { checkRow, initials, NO_CHANCE, whenText } from './lib/streak-row.js';
 
 const ENDPOINT = '/api/gate';
 const OPEN_NOTE = "You're on the founders list, so the full board is open on this device.";
@@ -31,9 +31,11 @@ export function rowEl(doc, r, withMarket) {
     img.addEventListener('error', () => { img.before(badge); img.remove(); });
     li.append(img);
   }
-  const chance = el(doc, 'span', 'sk__chance');
-  chance.setAttribute('data-figure', 'streak-prob');
-  chance.append(el(doc, 'b', '', `${r.prob}%`), ' ', el(doc, 'span', '', 'our chance'));
+  const chance = el(doc, 'span', r.prob === null ? 'sk__chance sk__chance--none' : 'sk__chance', r.prob === null ? NO_CHANCE : undefined);
+  if (r.prob !== null) {
+    chance.setAttribute('data-figure', 'streak-prob');
+    chance.append(el(doc, 'b', '', `${r.prob}%`), ' ', el(doc, 'span', '', 'our chance'));
+  }
   const when = el(doc, 'time', '', whenText(r.ko));
   when.setAttribute('datetime', r.ko);
   const next = el(doc, 'span', 'sk__next');

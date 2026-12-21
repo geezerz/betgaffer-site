@@ -10,7 +10,7 @@ import { pathToFileURL } from 'node:url';
 
 import { build, HEADERS, GATED_LD_CSP_HASH, JSON_LD_CSP_HASH } from '../site/build.mjs';
 import { GATED_LD } from '../site/lib/streaks.js';
-import { checkRow } from '../site/lib/streak-row.js';
+import { checkRow, NO_CHANCE } from '../site/lib/streak-row.js';
 import { PAGE_VARIANTS, VARIANTS, pathHash } from '../site/lib/founding.js';
 import { claimViolations, cspViolations, find, findAll, parse, textOf } from './html-scan.js';
 import { fakeDocument, serialize } from './fake-dom.js';
@@ -254,6 +254,8 @@ describe('build of the fixture board', () => {
   });
 });
 
+const b2slug = (i) => BOARD.markets[i].slug;
+
 describe('variants of the board', () => {
   const cases = [
     ['more than five markets: the list goes in a modal (details), never inline', (b) => {
@@ -302,6 +304,39 @@ describe('variants of the board', () => {
       const html = await read(ws, `${LIVE_DAY}index.html`);
       assert.match(html, /goes up this morning/);
       assert.doesNotMatch(html, /sk-lock/);
+    }],
+    ['D679: a team-own row (prob null) shows the app no-chance line and no chance figure', (b) => {
+      b.markets[0].rows[0].prob = null;
+    }, async (ws) => {
+      const li = (await read(ws, 'streaks/over-1-5-goals/index.html')).split('<li class="sk" ')[1];
+      assert.ok(li.includes(`<span class="sk__chance sk__chance--none">${NO_CHANCE.replaceAll("'", '&#39;')}</span>`), li);
+      assert.doesNotMatch(li.split('</li>')[0], /streak-prob|our chance/);
+    }],
+    ['a chance-less board never takes a best-chance slot on the hub', (b) => {
+      for (let i = 1; i <= 12; i++) b.markets.push({ slug: `m-${i}`, label: `Market ${i}`, total: 1, rows: [{ ...structuredClone(b.markets[0].rows[0]), prob: 60 }] });
+      b.markets.push({ slug: 'own-goals', label: 'Own goals', total: 1, rows: [{ ...structuredClone(b.markets[0].rows[0]), prob: null }] });
+    }, async (ws) => {
+      const bars = [...(await read(ws, 'streaks/index.html')).matchAll(/<div class="sk-bar"><h2>([^<]+)<\/h2>/g)].map((m) => m[1]);
+      assert.equal(bars.length, 12);
+      assert.ok(!bars.includes('Own goals'), bars.join());
+    }],
+    ['GEO: the feed dated sentence shows on the hub, a market page and the club day, escaped; none when absent', (b) => {
+      b.geo = 'As of Sunday 20 December 2026, 6 teams <b>came in</b>.';
+      b.markets[0].geo = 'As of Sunday 20 December 2026, 3 teams came in for Over 1.5 Goals.';
+      b.series[0].geo = 'As of Sunday 20 December 2026, 3 teams came in for the same market in every one of their last 10 graded matches.';
+    }, async (ws) => {
+      assert.match(await read(ws, 'streaks/index.html'), /<p class="sk-geo">As of Sunday 20 December 2026, 6 teams &lt;b&gt;came in&lt;\/b&gt;\.<\/p>/);
+      assert.match(await read(ws, 'streaks/over-1-5-goals/index.html'), /<p class="sk-geo">As of Sunday 20 December 2026, 3 teams came in for Over 1\.5 Goals\.<\/p>/);
+      assert.match(await read(ws, `${LIVE_DAY}index.html`), /<p class="sk-geo">As of Sunday 20 December 2026, 3 teams came in for the same market/);
+      assert.doesNotMatch(await read(ws, 'streaks/both-teams-to-score/index.html'), /sk-geo/);
+    }],
+    ['a saved board with no row left says it has finished; an unsaved empty one still goes up this morning', (b) => {
+      Object.assign(b.markets[1], { total: 0, rows: [], saved: true });
+      Object.assign(b.markets[2], { total: 0, rows: [], saved: false });
+    }, async (ws) => {
+      const done = await read(ws, `streaks/${b2slug(1)}/index.html`);
+      assert.match(done, /<p class="sk-empty">This board has finished\.<\/p>/);
+      assert.match(await read(ws, `streaks/${b2slug(2)}/index.html`), /<p class="sk-empty">Today's board goes up this morning\.<\/p>/);
     }],
     ['no history: no _redirects file', (b) => { b.history = []; }, async (ws) => assert.ok(!existsSync(join(ws.out, '_redirects')))],
     ['a history day outside the window that is also a series day keeps its page and gets no redirect', (b) => {
@@ -363,6 +398,10 @@ describe('a bad file fails the build loudly', () => {
     ['a row that is not an object', (b) => { b.markets[0].rows[0] = null; }, /rows\[0\] must be an object/],
     ['markets not an array', (b) => { b.markets = {}; }, /markets must be an array/],
     ['a series row with a bad run', (b) => { b.series[0].rows[0] = { ...row(), run: -1 }; }, /series\[0\]\.rows\[0\]\.run/],
+    ['geo a number', (b) => { b.geo = 7; }, /board\.geo/],
+    ['a market geo of 401 characters', (b) => { b.markets[0].geo = 'a'.repeat(401); }, /markets\[0\]\.geo/],
+    ['a blank series geo', (b) => { b.series[0].geo = ' '; }, /series\[0\]\.geo/],
+    ['saved a string', (b) => { b.markets[0].saved = 'yes'; }, /markets\[0\]\.saved/],
   ];
   test('a Last-30 row passes: mig 889 cells is VARCHAR(30) so Last-N can grow', () => {
     const r = { ...row(), last: 'W'.repeat(30), n: 30, hits: 30 };
@@ -524,6 +563,21 @@ describe('streaks.js on the real pages', () => {
     const out = serialize(doc.querySelector('[data-rows]'));
     assert.ok(out.includes('&lt;img src=x onerror=alert(1)&gt;') && !out.includes('<img src=x'));
     assert.ok(!out.includes('<b>h</b>'));
+  });
+
+  test('a chance-less row (D679) built in the browser matches the build, and the gate may open one', async () => {
+    const flat = (n) => serialize(n).replace(/>\s+</g, '><');
+    const { ws: w2 } = await site((b) => { b.markets[0].rows[0].prob = null; });
+    try {
+      const doc = fakeDocument(await read(w2, 'streaks/over-1-5-goals/index.html'));
+      const r = { ...BOARD.markets[0].rows[0], prob: null };
+      const built = doc.querySelectorAll('li[class="sk"]').find((li) => serialize(li).includes(`<span class="sk__team">${r.team}</span>`));
+      assert.ok(built && serialize(built).includes('sk__chance--none'), 'premise: the build rendered the no-chance line');
+      assert.equal(flat(rowEl(doc, r, false)), flat(built));
+    } finally { await w2.cleanup(); }
+    const own = { ...PLAIN.markets['over-1-5-goals'][0], prob: null, ko: '2026-12-21T20:00:00Z' };
+    const { doc } = await roundTrip('streaks/over-1-5-goals/', { fetchFn: ok([own]) });
+    assert.ok(serialize(doc.querySelector('[data-rows]')).includes('sk__chance--none'));
   });
 
   test('a row built in the browser has the same structure as the one the build renders (crest present, or none)', async () => {
