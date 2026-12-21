@@ -241,7 +241,7 @@ describe('build of the fixture feed', () => {
       const html = await pageOf(p);
       assert.equal(frameOf(html), null, p);
       assert.equal(ldTexts(html).length, 1, `${p}: no paywall data without a lock`);
-      assert.doesNotMatch(html, /waitlist\.js/, `${p}: no founders form, no script for it`);
+      assert.doesNotMatch(html, /<form[^>]+data-waitlist/, `${p}: no founders form without a lock`);
     }
     const one = await pageOf('/streaks/over-8-5-corners/');
     assert.equal(cards(one).length, 0);
@@ -321,7 +321,7 @@ describe('build of the fixture feed', () => {
       const market = !['/streaks/', '/streaks/10-10-club/'].includes(p);
       assert.equal(srcs.includes('/assets/js/app-bg-datepicker.js'), market, p);
       assert.equal(srcs.includes('/assets/js/streaks.js'), p !== '/streaks/', p);
-      assert.equal(srcs.includes('/assets/js/waitlist.js'), html.includes('data-lock'), p);
+      assert.ok(srcs.includes('/assets/js/waitlist.js'), `${p}: waitlist.js fills the places-left counter`);
       assert.match(html, /<link rel="stylesheet" href="\/assets\/css\/streaks-app\.css">/, p);
       assert.match(html, /<body data-view="list">\n<script src="\/assets\/js\/streaks-prepaint\.js"><\/script>\n<svg class="bg-sprite"/, p);
     }
@@ -740,6 +740,20 @@ describe('card images never spill alt text', () => {
       const html = await read(ws, 'streaks/10-10-club/index.html');
       assert.ok(!html.includes(`${ref}.webp`), 'no <img> points at the broken file');
       assert.ok(warned.some((m) => m.includes(ref)), warned.join('\n'));
+    } finally { await ws.cleanup(); }
+  });
+});
+
+describe('places left (operator 12-21: the real count, never a flat 500)', () => {
+  test('every streak page founding card, and every lock frame, carry a hidden live counter with no number in it; other pages do not', async () => {
+    const { ws } = await site();
+    try {
+      const counter = /<p class="bg-fd-card__places mono" data-waitlist-places="long" hidden><\/p>/;
+      for (const p of ROUTES) assert.match(await read(ws, `${p.slice(1)}index.html`), counter, p);
+      const club = await read(ws, 'streaks/10-10-club/index.html');
+      assert.ok(frameOf(club), 'premise: the club page has a lock frame');
+      assert.match(club, /<p class="sk-places mono" data-waitlist-places="long" hidden><\/p>/);
+      assert.doesNotMatch(await read(ws, 'index.html'), /bg-fd-card__places/, 'the home page card is unchanged');
     } finally { await ws.cleanup(); }
   });
 });

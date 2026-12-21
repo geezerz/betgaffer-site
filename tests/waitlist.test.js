@@ -1031,3 +1031,15 @@ test('the browser module never parses server data as HTML and touches no DOM on 
   assert.match(src, /\bAccept['"]?\s*:\s*['"]application\/json['"]/);
   assert.ok(!/^\s*import\b/m.test(src), 'self-contained: it is served alone, without site/lib');
 });
+
+test('placesUpdater: a counter that ships hidden (the /streaks pages) stays hidden on a bad answer and shows only a real count', () => {
+  const el = (attrs = {}) => ({ attrs, hidden: true, textContent: '', getAttribute(n) { return Object.hasOwn(this.attrs, n) ? this.attrs[n] : null; } });
+  const line = el({ 'data-waitlist-places': 'long' });
+  const doc = { querySelectorAll: (s) => ({ '[data-waitlist-places]': [line] })[s] ?? [] };
+  const update = placesUpdater(doc);
+  update(null);
+  update({ places_left: 501, cap: 500 });
+  assert.deepEqual([line.textContent, line.hidden], ['', true], 'never a guessed or flat 500');
+  update({ places_left: 479, cap: 500 });
+  assert.deepEqual([line.textContent, line.hidden], ['479 of 500 waitlist places left', false]);
+});

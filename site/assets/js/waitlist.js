@@ -75,7 +75,10 @@ export function placesUpdater(doc) {
     if (!full) {
       const p = sanePlaces(data);
       if (p) {
-        for (const el of counters) el.textContent = placesText(data, { long: el.getAttribute('data-waitlist-places') === 'long' });
+        for (const el of counters) {
+          el.textContent = placesText(data, { long: el.getAttribute('data-waitlist-places') === 'long' });
+          el.hidden = false; // a counter that ships hidden (the /streaks pages) has no number until a real count arrives
+        }
         if (p.left === 0) {
           full = true;
           for (const el of fullLines) el.hidden = false;

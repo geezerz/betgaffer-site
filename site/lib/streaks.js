@@ -295,6 +295,7 @@ function lockFrame(locked, { n, scope, gated }) {
   <span class="bg-unlock__badge">${icon('i-lock', 'ic ic--xs')}Founders list</span>
   <h2 id="bg-unlock-h">${escHtml(heading)}</h2>
   <p class="sk-hook">${escHtml(hookLine(locked, n, scope))}</p>
+  <p class="sk-places mono" data-waitlist-places="long" hidden></p>
   <p data-figure="offer">Founding members get ${OFFER}.</p>
   ${waitlistForm({ idPrefix: 'sk', places: false })}
   ${gated ? '<p class="sk-lock__alt">Already on the list? Enter the same email and the board opens.</p>' : ''}
@@ -326,7 +327,8 @@ export function renderStreaks({ board: b, markets, days, copies, gated }, { orig
   const pages = [];
   const indexed = [];
   const lds = [GATED_LD];
-  const shell = { styles: ['/assets/css/streaks-app.css'], bodyAttrs: { 'data-view': 'list' }, bodyStart: PREPAINT + SPRITE, ogImage: OG_DEFAULT };
+  // foundingPlaces (operator 12-21): every streak page counts the real waitlist places left, never a flat 500; waitlist.js fills it.
+  const shell = { styles: ['/assets/css/streaks-app.css'], bodyAttrs: { 'data-view': 'list' }, bodyStart: PREPAINT + SPRITE, ogImage: OG_DEFAULT, foundingPlaces: true };
 
   // Hub.
   const teams = b.markets.reduce((s, m) => s + m.teams, 0);
@@ -360,6 +362,7 @@ export function renderStreaks({ board: b, markets, days, copies, gated }, { orig
   <nav class="sk-jump" aria-label="Market families">${order.map((k) => `<a class="bg-tool" href="#${k}">${escHtml(FAMILIES[k])}</a>`).join('')}</nav>
   ${order.map(fam).join('\n  ')}`),
     jsonLd: teams > 0 ? [hubLd] : [],
+    scripts: [scripts.waitlist],
     ...shell,
   });
   if (teams > 0) indexed.push('/streaks/');
@@ -389,7 +392,7 @@ export function renderStreaks({ board: b, markets, days, copies, gated }, { orig
       tool: toolbar(boardsHtml({ club: true })),
       about: '',
     })),
-    scripts: [...(c.locked ? [scripts.waitlist] : []), scripts.streaks],
+    scripts: [scripts.waitlist, scripts.streaks],
     mainData: { board: CLUB },
     ...(c.locked ? { jsonLd: [GATED_LD] } : {}),
     ...shell,
@@ -485,7 +488,7 @@ ${dateRow({ today, day, states: m.states, root })}
     description: `Teams on a run for ${name}: how many of their last 10 graded matches they came in${m.own ? ', with their record only.' : ', and our chance for their next game.'}`,
     noindex,
     body: pageBody(body),
-    scripts: [...(s?.locked ? [scripts.waitlist] : []), scripts.menu, scripts.dropdown, scripts.datepicker, scripts.streaks],
+    scripts: [scripts.waitlist, scripts.menu, scripts.dropdown, scripts.datepicker, scripts.streaks],
     ...(board ? { mainData: { board, market: name, venue } } : {}),
     ...(s?.locked && !past ? { jsonLd: [GATED_LD] } : {}),
     ...shell,
