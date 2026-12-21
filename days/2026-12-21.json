@@ -3,7 +3,7 @@
     "lagos_day": "2026-12-21",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-20T21:10:01Z",
-    "grades_as_of": "2026-12-21T09:10:02Z",
+    "grades_as_of": "2026-12-21T11:10:03Z",
     "prev_hash": "sha256:a90ca5cf18d4ceae05f3a44b0cba05553c6c43c67d05eaa44e036df718a10dc5",
     "picks_hash": "sha256:b992c12c73b58613e7bbe902526901cc10ccc9055a88daa57f9c59537830ea6e",
     "counts": {
@@ -13,10 +13,10 @@
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 1,
+        "won": 3,
         "lost": 0,
         "pushes": 0,
-        "graded": 1,
+        "graded": 3,
         "pct": 100.0
     },
     "accuracy_rule": 2,
@@ -96,7 +96,7 @@
             "away": "Central Coast Mariners",
             "home_id": 8404,
             "away_id": 8290,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "over_1_5",
                 "label": "Over 1.5 Goals",
@@ -109,8 +109,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 2,
+                "away": 3,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1803541,
@@ -121,7 +128,7 @@
             "away": "PSM Makassar",
             "home_id": 579324,
             "away_id": 18942,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -134,8 +141,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 2,
+                "away": 2,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1385379,
@@ -146,7 +160,7 @@
             "away": "Shan United",
             "home_id": 763087,
             "away_id": 8217,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "over_1_5",
                 "label": "Over 1.5 Goals",
@@ -171,12 +185,12 @@
             "away": "Hellas Verona U20",
             "home_id": 760056,
             "away_id": 760045,
-            "status": "NS",
+            "status": "2H",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
-            "state": "coming",
+            "state": "none",
             "grade": null,
             "score": null
         },
@@ -189,7 +203,7 @@
             "away": "APS Bomet",
             "home_id": 278590,
             "away_id": 760140,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "ah_home_plus_1_5",
                 "label": "AH Home +1.5",
@@ -214,7 +228,7 @@
             "away": "Chanmari",
             "home_id": 1219910,
             "away_id": 579174,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "over_1_5",
                 "label": "Over 1.5 Goals",
@@ -239,7 +253,7 @@
             "away": "Sabah FA",
             "home_id": 50062,
             "away_id": 874,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "over_1_5",
                 "label": "Over 1.5 Goals",
@@ -264,7 +278,7 @@
             "away": "Bandari",
             "home_id": 760160,
             "away_id": 278601,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -289,7 +303,7 @@
             "away": "KCB",
             "home_id": 760105,
             "away_id": 760106,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "ah_home_plus_1_5",
                 "label": "AH Home +1.5",
@@ -314,7 +328,7 @@
             "away": "Thanh Hóa",
             "home_id": 81745,
             "away_id": 81716,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "under_3_5",
                 "label": "Under 3.5 Goals",
@@ -339,7 +353,7 @@
             "away": "Công An Nhân Dân",
             "home_id": 5560,
             "away_id": 8481,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "away_over_0_5",
                 "label": "Away Over 0.5 Goals",
@@ -364,7 +378,7 @@
             "away": "Ho Chi Minh",
             "home_id": 18870,
             "away_id": 5563,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "ah_home_plus_1_5",
                 "label": "AH Home +1.5",
