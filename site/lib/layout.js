@@ -24,8 +24,16 @@ export const NAV = Object.freeze([
 ]);
 
 const BLOG_NAV = Object.freeze({ href: '/blog/', label: 'Blog', section: true });
-/** The topbar links: Blog takes Features' place while the blog is live (operator 2026-11-12), so the bar never links a 404. */
-export const navItems = (blog) => (blog ? NAV.map((n) => (n.href === '/features/' ? BLOG_NAV : n)) : NAV);
+const STREAKS_NAV = Object.freeze({ href: '/streaks/', label: 'Streaks', cls: 'bg-topbar__streaks', section: true });
+/**
+ * The topbar links: Blog takes Features' place while the blog is live (operator 2026-11-12), and Streaks sits before
+ * Founding while the streak pages exist (operator 2026-12-21), so the bar never links a 404.
+ */
+export const navItems = (blog, streaks = false) => {
+  const items = blog ? NAV.map((n) => (n.href === '/features/' ? BLOG_NAV : n)) : [...NAV];
+  if (streaks) items.splice(items.length - 1, 0, STREAKS_NAV);
+  return items;
+};
 
 /** The founding card's script (dismiss + variant rotation): the FIRST module script on every page with the card. */
 export const BANNER_SCRIPT = '/assets/js/banner.js';
@@ -155,8 +163,8 @@ export function navCurrent({ href, section }, path) {
  * From 600 px the panel is display:contents, so the nav sits inline exactly as before, and the
  * button and the legal list are not displayed.
  */
-function header(path, blog) {
-  const items = navItems(blog).map((item) => {
+function header(path, blog, streaks) {
+  const items = navItems(blog, streaks).map((item) => {
     const { href, label, cls } = item;
     const current = navCurrent(item, path) ? ' aria-current="page"' : '';
     const klass = cls ? ` class="${escAttr(cls)}"` : '';
@@ -248,11 +256,12 @@ ${blogCol}<div class="bg-foot__col">
  * @param {string} [o.robots]     a robots directive on an INDEXED page (the canonical stays), e.g. 'index,follow'
  * @param {object[]} [o.jsonLd]   extra per-page JSON-LD objects, after the site's own
  * @param {boolean} [o.blog]      the footer's Blog column (only when the blog exists)
+ * @param {boolean} [o.streaks]   the topbar's Streaks link (only when the streak pages exist)
  */
 export function page({
   path, title, description, body, scripts = [], noindex = false, mainData = {},
   config, year, canonicalPath, banner: withBanner = true, ogImage, ogImageAlt, ogImageWidth, ogImageHeight,
-  ogType = 'website', fullTitle: fullTitleOverride, robots, jsonLd: extraLd = [], blog = false, receiptLine = '',
+  ogType = 'website', fullTitle: fullTitleOverride, robots, jsonLd: extraLd = [], blog = false, streaks = false, receiptLine = '',
 } = {}) {
   if (config === null || typeof config !== 'object' || Array.isArray(config)) {
     throw new TypeError('page: config is required (pass the site config object explicitly)');
@@ -332,7 +341,7 @@ ${withBanner ? `<script src="${escAttr(EARLY_SCRIPT)}"></script>\n` : ''}<link r
 <meta property="og:description" content="${escAttr(description)}">
 ${noindex ? '' : `<meta property="og:url" content="${escAttr(url)}">\n`}${ogImageTags}${twitterTags}${jsonLd}${scriptTags ? `${scriptTags}\n` : ''}</head>
 <body>
-${header(path, blog)}
+${header(path, blog, streaks)}
 ${withBanner ? `${foundingCard(variantFor(path))}\n` : ''}<main id="main" class="bg-wrap bg-page" tabindex="-1"${dataAttrs(mainData)}>
 <div class="stale" role="status" hidden></div>
 ${body}

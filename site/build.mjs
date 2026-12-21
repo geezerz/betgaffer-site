@@ -497,7 +497,7 @@ async function buildLocked({ rootAbs, outAbs, config, now = Date.now(), warn, be
   const blogPages = new Map(); // not in sitemap.xml: the blog has its own
   const add = (o, into = pages) => {
     if (pages.has(o.path) || blogPages.has(o.path)) throw new Error(`build: route ${o.path} rendered twice`);
-    into.set(o.path, page({ config, year, blog: blog !== null, receiptLine, ...o }));
+    into.set(o.path, page({ config, year, blog: blog !== null, streaks: streaks !== null, receiptLine, ...o }));
   };
   for (const o of blog?.pages ?? []) add(o, blogPages);
 

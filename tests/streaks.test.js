@@ -237,8 +237,14 @@ describe('build of the fixture board', () => {
     for (const rel of [...MARKETS.map((m) => `streaks/${m}/`), LIVE_DAY, ...FINISHED_DAYS]) assert.equal(await variantOf(rel), pathHash(`/${rel}`) % VARIANTS.length, rel);
   });
 
-  test('the nav gains no item', async () => {
-    assert.doesNotMatch(await read(ws, 'index.html'), /href="\/streaks\/"/);
+  test('the topbar gains Streaks between Blog and Founding (operator 12-21, gold), current on every streak page', async () => {
+    for (const rel of ['index.html', 'our-record/index.html', 'streaks/index.html', 'streaks/over-1-5-goals/index.html']) {
+      const nav = (await read(ws, rel)).match(/<nav class="bg-topbar__nav"[\s\S]*?<\/nav>/)[0];
+      const hrefs = [...nav.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+      assert.deepEqual(hrefs.slice(-2), ['/streaks/', '/waitlist/'], rel);
+      assert.match(nav, /<a href="\/streaks\/" class="bg-topbar__streaks"( aria-current="page")?>Streaks<\/a>/, rel);
+      assert.equal(/class="bg-topbar__streaks" aria-current="page"/.test(nav), rel.startsWith('streaks/'), rel);
+    }
   });
 });
 
@@ -317,7 +323,7 @@ describe('no board.json', () => {
       const r = await run(ws);
       assert.deepEqual(r.routes.filter((x) => x.startsWith('/streaks')), []);
       assert.ok(!existsSync(join(ws.out, 'streaks')) && !existsSync(join(ws.out, '_redirects')) && !existsSync(join(ws.out, 'assets/crests')));
-      assert.doesNotMatch(await read(ws, 'sitemap.xml') + await read(ws, 'llms.txt'), /streaks/);
+      assert.doesNotMatch(await read(ws, 'sitemap.xml') + await read(ws, 'llms.txt') + await read(ws, 'index.html'), /streaks/, 'and no topbar link to a page that does not exist');
       assert.equal(await read(ws, '_headers'), HEADERS);
       assert.ok(!HEADERS.includes(GATED_LD_CSP_HASH));
     } finally { await ws.cleanup(); }
