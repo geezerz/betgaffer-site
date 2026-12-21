@@ -926,7 +926,7 @@ function valueOf(rules, sel, prop, media = null) {
 // R-214(2): the large-screen layout lives only under (min-width:1100px). Every other rule of every stylesheet is as it
 // was before it, so a phone or tablet renders exactly as today. Adding a rule outside that media fails the hash.
 const BIG = '(min-width:1100px)';
-const NON_BIG_SHA256 = '49822513e5c2de8c1b3c97f0b30feaeb8b18b6b4826a8c5520160fa20aaff02d';
+const NON_BIG_SHA256 = 'c35d9145f9d49b7636eb6cb059bd2d773d4262a5c8570395cd7a27f765999c12';
 test('large-screen layout: only (min-width:1100px) rules were added; every other rule is unchanged', () => {
   const byFile = CSS_ORDER.map((f) => [f, cssRules(f)]);
   const rest = byFile.map(([, rs]) => rs.filter((r) => r.media !== BIG));
@@ -1431,6 +1431,8 @@ test('the topbar swaps Features for Blog while the blog is live (operator 2026-1
     [false, ['/', '/our-record/', '/features/', '/waitlist/']],
     [true, ['/', '/our-record/', '/blog/', '/waitlist/']],
   ]) assert.deepEqual(navItems(blog).map((n) => n.href), want, `blog=${blog}`);
+  assert.deepEqual(navItems(true, true).map((n) => n.href), ['/', '/our-record/', '/blog/', '/streaks/', '/waitlist/'], 'Streaks sits before Founding while the streak pages exist');
+  assert.deepEqual(NAV.map((n) => n.href), ['/', '/our-record/', '/features/', '/waitlist/'], 'navItems never mutates NAV');
   const html = base({ blog: true, path: '/blog/learn/draw-no-bet/' });
   const nav = html.match(/<nav class="bg-topbar__nav"[\s\S]*?<\/nav>/)[0];
   assert.match(nav, /<a href="\/blog\/" aria-current="page">Blog<\/a>/, 'Blog is current anywhere under /blog/');

@@ -44,3 +44,9 @@
 .sk-lock__alt{font-size:14px}.sk-lock .bg-btn{margin:0 8px 8px 0}
 .sk-open{font-size:14px;color:var(--ink-2);background:var(--surface-2);border-radius:var(--r-2);padding:10px 12px;margin:14px 0 0}
 .sk-done{padding:28px 0 8px}.sk-done h1{margin:6px 0 10px}.sk-done__act{margin:16px 0 0}
+/* The topbar's Streaks link (operator 12-21): gold, with the same dot as Founding. Every page carries it while the streak pages exist. */
+.bg-topbar__nav a.bg-topbar__streaks{color:var(--gold)}
+.bg-topbar__nav a.bg-topbar__streaks::before{content:'';flex:none;width:6px;height:6px;margin-right:6px;border-radius:50%;background:var(--gold)}
+.bg-topbar__nav a.bg-topbar__streaks:hover{color:var(--gold)}
+.bg-topbar__nav a.bg-topbar__streaks[aria-current]{background:var(--surface-2);border-color:var(--gold)}
+.bg-topbar__nav a.bg-topbar__streaks[aria-current]::before{content:none}
