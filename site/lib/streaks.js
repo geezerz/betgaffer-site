@@ -37,6 +37,7 @@ const SERIES = Object.freeze({
 const DOW_LONG = { Sun: 'Sunday', Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday' };
 const CREST_FILE_RE = /^(\d{1,9}\.[0-9a-f]{8})\.webp$/;
 const B64_RE = /^[A-Za-z0-9+/]+={0,2}$/;
+const HUB_BOARDS = 12; // boards on the hub
 const HISTORY_DAYS = 14; // a finished day page stays this long, so a caption link never 404s
 const AGE = '<p class="sk-age">18+ · We are not a bookmaker. We take no bets.</p>';
 const LOCK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
@@ -275,7 +276,10 @@ ${AGE}`,
   }
 
   // Hub.
-  const shown = b.markets.filter((m) => m.rows.length > 0);
+  // The hub keeps the HUB_BOARDS boards with the highest chance on view (68 markets x 3 rows was too long; equal team counts
+  // left them alphabetical); the modal links every market page.
+  const best = (m) => Math.max(...m.rows.map((r) => r.prob));
+  const shown = b.markets.filter((m) => m.rows.length > 0).sort((x, y) => best(y) - best(x) || x.label.localeCompare(y.label)).slice(0, HUB_BOARDS);
   const sheet = b.markets.length > 5 // more than five choices go in a modal, never inline
     ? `<details class="sk-mkts"><summary class="bg-btn bg-btn--ghost">${escHtml(`All ${b.markets.length} markets`)}</summary><div class="sk-sheet" role="dialog" aria-label="Markets"><ul>${
       b.markets.map((m) => `<li><a href="/streaks/${escAttr(m.slug)}/">${escHtml(m.label)}<span class="mono">${m.total}</span></a></li>`).join('')}</ul></div></details>`
