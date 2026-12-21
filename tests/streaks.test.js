@@ -323,8 +323,31 @@ describe('build of the fixture feed', () => {
       assert.equal(srcs.includes('/assets/js/streaks.js'), p !== '/streaks/', p);
       assert.equal(srcs.includes('/assets/js/waitlist.js'), html.includes('data-lock'), p);
       assert.match(html, /<link rel="stylesheet" href="\/assets\/css\/streaks-app\.css">/, p);
-      assert.match(html, /<body data-view="list">\n<svg class="bg-sprite"/, p);
+      assert.match(html, /<body data-view="list">\n<script src="\/assets\/js\/streaks-prepaint\.js"><\/script>\n<svg class="bg-sprite"/, p);
     }
+  });
+
+  test('the app\'s phone and desktop layout rules are ported: the phone card hides the desktop parts, the day strip keeps its phone grid, the desktop is a 3-column grid', async () => {
+    const css = await read(ws, 'assets/css/streaks-app.css');
+    assert.match(css, /@media \(max-width:1023\.98px\)\{[^]*?body\[data-view="list"\] \.bg-fx > :is\(\.bg-comp, \.bg-fx__time, \.bg-fx__chip, \.bg-fx__teams, \.bg-fx__pick, \.bg-fx__actions, \.bg-fx__markets\)\{display:none;\}/);
+    assert.match(css, /\.bg-nav:not\(:has\(\.bg-filterbtn\)\) \.bg-dates__strip\{grid-column:1 \/ 3;\}/);
+    assert.match(css, /@media \(min-width:1024px\)\{\s*body\[data-view="grid"\] \.bg-fixtures\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\);\}/);
+    assert.doesNotMatch(css, /data-fx-/, 'no loading-skeleton rules');
+  });
+
+  test('the pre-paint script gives a desktop the app\'s grid unless the visitor chose the list; a phone keeps the list (its card is the phone card)', async () => {
+    const src = await read(ws, 'assets/js/streaks-prepaint.js');
+    const view = (wide, store) => {
+      const body = { dataset: { view: 'list' } };
+      new Function('matchMedia', 'document', 'localStorage', src)(() => ({ matches: wide }), { body }, store);
+      return body.dataset.view;
+    };
+    const saved = (v) => ({ getItem: () => v });
+    assert.equal(view(true, saved(null)), 'grid');
+    assert.equal(view(true, saved('grid')), 'grid');
+    assert.equal(view(true, saved('list')), 'list');
+    assert.equal(view(true, { getItem: () => { throw new Error('blocked'); } }), 'grid');
+    assert.equal(view(false, saved('grid')), 'list');
   });
 
   test('the sprite holds exactly the icons the pages use, and every icon a page uses is in it', async () => {
@@ -424,7 +447,7 @@ describe('every other page is what origin/main builds', () => {
       }
       const known = new Set(Object.keys(MAIN.files));
       const added = Object.keys(now).filter((f) => !known.has(f) && !f.startsWith('streaks/') && !f.startsWith('assets/streaks/') && !f.startsWith('assets/crests/'));
-      assert.deepEqual(added.sort(), ['_headers', '_redirects', 'assets/css/site.css', 'assets/css/streaks-app.css', 'assets/js/app-bg-datepicker.js', 'assets/js/app-bg-dropdown.js', 'assets/js/app-bg-menu.js', 'assets/js/lib/streak-card.js', 'assets/js/streaks.js', 'llms.txt', 'sitemap.xml'], 'the only files that are not main\'s are the streak ones');
+      assert.deepEqual(added.sort(), ['_headers', '_redirects', 'assets/css/site.css', 'assets/css/streaks-app.css', 'assets/js/app-bg-datepicker.js', 'assets/js/app-bg-dropdown.js', 'assets/js/app-bg-menu.js', 'assets/js/lib/streak-card.js', 'assets/js/streaks-prepaint.js', 'assets/js/streaks.js', 'llms.txt', 'sitemap.xml'], 'the only files that are not main\'s are the streak ones');
       const css = await read(ws, 'assets/css/site.css');
       const sections = css.split(/\/\* site\/assets\/css\/([\w-]+\.css) \*\/\n/);
       const got = Object.fromEntries(Array.from({ length: (sections.length - 1) / 2 }, (_, i) => [sections[1 + 2 * i], sections[2 + 2 * i]]));

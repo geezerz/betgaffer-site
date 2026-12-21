@@ -93,7 +93,9 @@ body[data-auth="out"] .bg-nav{margin-top:16px;}
 .bg-dates__month span,.bg-dates__nav[data-step]{display:none;}
 .bg-dates__month{grid-column:3; grid-row:1; width:44px; padding:0;}
 .bg-dates__strip{grid-column:2; grid-row:1;}
+body:not([data-auth="in"]) .bg-nav:not(.bg-nav--filt) .bg-dates__strip,.bg-nav:not(:has(.bg-filterbtn)) .bg-dates__strip{grid-column:1 / 3;}
 body[data-nav-stuck] .bg-nav{grid-template-columns:auto 44px minmax(0,1fr) 44px 44px; gap:0 6px;}
+body[data-nav-stuck]:not([data-auth="in"]) .bg-nav:not(.bg-nav--filt){grid-template-columns:44px minmax(0,1fr) 44px 44px;}
 body[data-nav-stuck] .bg-dates__strip{grid-column:3; grid-row:1;}
 body[data-nav-stuck] .bg-dates__strip > .bg-day:not([aria-current="date"]){display:none;}
 body[data-nav-stuck] .bg-dates__strip > .bg-day[aria-current="date"]{flex-basis:100%;}
@@ -101,6 +103,10 @@ body[data-nav-stuck] .bg-dates__nav[data-dstep]{display:grid; grid-row:1;}
 body[data-nav-stuck] .bg-dates__nav[data-dstep="-1"]{grid-column:2;}
 body[data-nav-stuck] .bg-dates__nav[data-dstep="1"]{grid-column:4;}
 body[data-nav-stuck] .bg-dates__month{grid-column:5;}
+body[data-nav-stuck]:not([data-auth="in"]) .bg-nav:not(.bg-nav--filt) .bg-dates__nav[data-dstep="-1"]{grid-column:1;}
+body[data-nav-stuck]:not([data-auth="in"]) .bg-nav:not(.bg-nav--filt) .bg-dates__strip{grid-column:2;}
+body[data-nav-stuck]:not([data-auth="in"]) .bg-nav:not(.bg-nav--filt) .bg-dates__nav[data-dstep="1"]{grid-column:3;}
+body[data-nav-stuck]:not([data-auth="in"]) .bg-nav:not(.bg-nav--filt) .bg-dates__month{grid-column:4;}
 }
 @media (min-width:640px){
 .bg-nav{display:grid; grid-template-columns:auto auto minmax(0,1fr) auto auto; align-items:center; gap:8px;}
@@ -216,6 +222,7 @@ body[data-view="list"] .bg-fx__pick{grid-column:5; grid-row:1 / 3;
 .bg-fx__ph{display:none;}
 @media (max-width:1023.98px){
 body[data-view="list"] .bg-fx{display:block; padding:10px 12px 8px 11px;}
+body[data-view="list"] .bg-fx > :is(.bg-comp, .bg-fx__time, .bg-fx__chip, .bg-fx__teams, .bg-fx__pick, .bg-fx__actions, .bg-fx__markets){display:none;}
 body[data-view="list"] .bg-fx__ph{display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:10px; row-gap:6px; align-items:center;}
 .bg-ph__meta{grid-column:1; display:flex; align-items:center; gap:6px; min-width:0; font-size:12px; line-height:16px; color:var(--muted);}
 .bg-ph__lg{flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
@@ -236,6 +243,8 @@ body[data-view="list"] .bg-fx__ph{display:grid; grid-template-columns:minmax(0,1
 .bg-ph__note{gap:6px; min-height:20px; font-size:13px; line-height:20px; color:var(--muted);}
 .bg-ph__note .ic{flex:none; color:var(--muted-2);}
 .bg-ph__pick{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13.5px; font-weight:600; color:var(--ink-2);}
+.bg-fx__ph:has(.bg-ph__add:not([hidden])) .bg-ph__row{grid-column:1;}
+.bg-ph__pick:has(+ .bg-ph__odds){flex:0 1 auto;}
 .bg-ph__row .bg-chip{flex:none; padding:3px 9px;}
 }
 body[data-view="grid"] .bg-fx{display:grid;
@@ -282,45 +291,10 @@ body[data-view="grid"] .bg-fx[data-defer]{contain-intrinsic-block-size:362px;}
 body[data-view="list"] .bg-fx[data-defer]{contain-intrinsic-block-size:100px;}
 }
 .bg-fixtures{--fx-skel:var(--surface-3);}
-body[data-fx-prepaint] .bg-fixtures{animation:bg-fx-failsafe 0s linear 8s forwards;}
 .bg-fixtures{position:relative;}
-:is(body[data-fx-prepaint] .bg-fixtures, .bg-fixtures[data-fx-wait], .bg-fixtures[data-fx-loading])::after{content:''; position:absolute; inset:0 calc(var(--fx-off, 0) * 100%) 0 0; z-index:5;}
-:is(body[data-fx-prepaint] .bg-fx:is(:nth-child(-n+9 of .bg-fx:not([hidden]))), .bg-fx[data-fx-skel]){border-left-color:var(--line);       
-  transition:none;}
-.bg-fixtures[data-fx-settling] > .bg-fx,.bg-fixtures > .bg-fx[data-fx-settle]{transition:none;}
 .bg-fx::before{content:''; position:absolute; inset:0; z-index:4; pointer-events:none; border-radius:inherit;}
-:is(body[data-fx-prepaint] .bg-fx:is(:nth-child(n+10 of .bg-fx:not([hidden]))), .bg-fixtures:is([data-fx-wait], [data-fx-loading]) > .bg-fx:not([data-fx-skel])){border-left-color:var(--line); transition:none;}
-:is(body[data-fx-prepaint] .bg-fx:is(:nth-child(n+10 of .bg-fx:not([hidden]))), .bg-fixtures:is([data-fx-wait], [data-fx-loading]) > .bg-fx:not([data-fx-skel]))::before{background:inherit; opacity:calc(1 - var(--fx-off, 0));}
-:is(body[data-fx-prepaint] .bg-fx:is(:nth-child(-n+9 of .bg-fx:not([hidden]))), .bg-fx[data-fx-skel]) .bg-fx__time :is(b, em),:is(body[data-fx-prepaint] .bg-fx:is(:nth-child(-n+9 of .bg-fx:not([hidden]))), .bg-fx[data-fx-skel]) .bg-fx__team b{color:transparent; text-shadow:none;}
-:is(body[data-fx-prepaint] .bg-fx:is(:nth-child(-n+9 of .bg-fx:not([hidden]))), .bg-fx[data-fx-skel]) :is(.bg-fx__pick, .bg-fx__pickhead) > .ic{animation:none; visibility:hidden;}
-:is(body[data-fx-prepaint] .bg-fx:is(:nth-child(-n+9 of .bg-fx:not([hidden]))), .bg-fx[data-fx-skel]) .bg-fx__time em[data-live]::before{animation:none; background:transparent;}
-:is(body[data-fx-prepaint] .bg-fx:is(:nth-child(-n+9 of .bg-fx:not([hidden]))), .bg-fx[data-fx-skel]) .bg-fx__team img{background:var(--fx-skel);
-  object-position:-999px 0;
-  content:linear-gradient(var(--fx-skel),var(--fx-skel));}
-:is(body[data-fx-prepaint] .bg-fx:is(:nth-child(-n+9 of .bg-fx:not([hidden]))), .bg-fx[data-fx-skel]) .bg-fx__time :is(b, em),:is(body[data-fx-prepaint] .bg-fx:is(:nth-child(-n+9 of .bg-fx:not([hidden]))), .bg-fx[data-fx-skel]) .bg-fx__team b{background:var(--fx-skel);
-  clip-path:inset(20% 0 20% 0 round 4px);}
-:is(body[data-fx-prepaint] .bg-fx:is(:nth-child(-n+9 of .bg-fx:not([hidden]))), .bg-fx[data-fx-skel]) .bg-fx__teams .bg-fx__score{justify-self:end; clip-path:inset(28% 0 28% 0 round 3px);}
-:is(body[data-fx-prepaint] .bg-fx:is(:nth-child(-n+9 of .bg-fx:not([hidden]))), .bg-fx[data-fx-skel]) :is(.bg-comp__name, .bg-comp__country){align-self:flex-start;}
-body[data-view="grid"] :is(body[data-fx-prepaint] .bg-fx:is(:nth-child(-n+9 of .bg-fx:not([hidden]))), .bg-fx[data-fx-skel]) .bg-fx__team b{flex:0 1 auto;}
-body[data-view="grid"] :is(body[data-fx-prepaint] .bg-fx:is(:nth-child(-n+9 of .bg-fx:not([hidden]))), .bg-fx[data-fx-skel]) .bg-fx__pick :is(.bg-eyebrow, .bg-prob){align-self:flex-start;}
-body[data-view="list"] :is(body[data-fx-prepaint] .bg-fx:is(:nth-child(-n+9 of .bg-fx:not([hidden]))), .bg-fx[data-fx-skel]) .bg-fx__pickhead .bg-eyebrow{clip-path:inset(20% max(0px, calc(100% - 172px)) 20% 0 round 4px);}
-:is(body[data-fx-prepaint] .bg-fx:is(:nth-child(-n+9 of .bg-fx:not([hidden]))), .bg-fx[data-fx-skel]) :is(.bg-comp__badge, .bg-line){background:var(--fx-skel);}
-:is(body[data-fx-prepaint] .bg-fx:is(:nth-child(-n+9 of .bg-fx:not([hidden]))), .bg-fx[data-fx-skel]) .bg-chip{background:var(--fx-skel); border-color:transparent;}
-:is(body[data-fx-prepaint] .bg-fx:is(:nth-child(-n+9 of .bg-fx:not([hidden]))), .bg-fx[data-fx-skel]) .bg-line::before,:is(body[data-fx-prepaint] .bg-fx:is(:nth-child(-n+9 of .bg-fx:not([hidden]))), .bg-fx[data-fx-skel]) .bg-line::after,:is(body[data-fx-prepaint] .bg-fx:is(:nth-child(-n+9 of .bg-fx:not([hidden]))), .bg-fx[data-fx-skel]) .bg-line__margin{background:transparent;}
-:is(body[data-fx-prepaint] .bg-fx:is(:nth-child(-n+9 of .bg-fx:not([hidden]))), .bg-fx[data-fx-skel]) .bg-fx__pick{background:transparent; border-color:var(--line);}
-@media (prefers-reduced-motion:no-preference){
-:is(body[data-fx-prepaint] .bg-fx:is(:nth-child(-n+7 of .bg-fx:not([hidden]))), .bg-fx[data-fx-skel="shine"]){overflow:clip; contain:paint;}
-:is(body[data-fx-prepaint] .bg-fx:is(:nth-child(-n+7 of .bg-fx:not([hidden]))), .bg-fx[data-fx-skel="shine"])::after{content:''; position:absolute; inset:0; z-index:3; pointer-events:none;
-    transform:translateX(-100%);
-    background:linear-gradient(90deg,transparent,rgba(255,255,255,.05),transparent);
-    animation:bg-shine 1.5s infinite;}
-}
 @media (forced-colors:active){
 .bg-fixtures{--fx-skel:GrayText;}
-:is(body[data-fx-prepaint] .bg-fixtures, .bg-fixtures[data-fx-wait], .bg-fixtures[data-fx-loading]) .bg-fx{forced-color-adjust:none; background:Canvas; border-color:GrayText;}
-:is(body[data-fx-prepaint] .bg-fx:is(:nth-child(-n+9 of .bg-fx:not([hidden]))), .bg-fx[data-fx-skel]){border-left-color:GrayText;}
-:is(body[data-fx-prepaint] .bg-fx:is(:nth-child(n+10 of .bg-fx:not([hidden]))), .bg-fixtures:is([data-fx-wait], [data-fx-loading]) > .bg-fx:not([data-fx-skel])){border-left-color:GrayText;}
-:is(body[data-fx-prepaint] .bg-fx:is(:nth-child(-n+7 of .bg-fx:not([hidden]))), .bg-fx[data-fx-skel="shine"])::after{content:none;}
 }
 .bg-prob[data-grade="low"]{color:var(--grade-low);}
 .bg-prob[data-grade="ok"]{color:var(--grade-ok);}
@@ -602,6 +576,12 @@ body[data-view] .bg-fx__selrow .bg-selection__name{white-space:normal; overflow:
 @media (prefers-reduced-motion:no-preference){
 .bg-btn[aria-busy="true"]::after{animation:bg-ntf-spin .8s linear infinite;}
 }
+:is(
+  body:has(#bg-modal-root .bg-modal) .bg-btn--primary:not(#bg-modal-root *),
+  body:has(.bg-drawer.is-open) .bg-btn--primary:not(.bg-drawer *),
+  body:has(.bg-gpanel.is-open) .bg-btn--primary:not(.bg-gpanel *),
+  body[data-auth="out"]:has(.bg-unlock) .bg-btn--primary:not(.bg-unlock *)
+){animation:none; box-shadow:none;}
 .bg-seg--picks{display:inline-flex;}
 .bg-fx__markets{white-space:nowrap; grid-column:1 / -1;}
 .bg-seg button[aria-pressed="true"],.bg-seg--picks a[aria-pressed="true"]{color:var(--accent); background:var(--surface-3);}
@@ -626,6 +606,7 @@ body[data-view="list"] .bg-fx__pick[data-pick="oop"],body[data-view="list"] .bg-
 .fd-backbar{top:var(--bar-h-lg);}
 }
 .bg-seg--picks button[aria-expanded="true"]{color:var(--ink); box-shadow:inset 0 0 0 1px var(--accent);}
+.bg-ph__row:has(> .fd-why:not(.fd-why--locked)){flex-wrap:wrap; row-gap:4px;}
 /* streaks.css */
 .sk-main{padding-bottom:40px}
 .sk-h1{color:var(--ink);font:700 clamp(32px,5vw,52px)/1.05 var(--font-display);letter-spacing:-.03em;margin:6px 0 8px}
@@ -689,10 +670,8 @@ body[data-view="list"] .bg-fx__pick[data-pick="oop"],body[data-view="list"] .bg-
 .sk-ph__sub{min-height:0}
 .bg-ph__note.sk-ph__nc{align-items:flex-start;min-height:0;font-size:12px;line-height:17px}
 }
-@keyframes bg-shine{ to{ transform:translateX(100%); } }
 @keyframes bg-btn-nope{ 25%{ transform:translateX(-3px); } 75%{ transform:translateX(3px); } }
 @keyframes bg-pulse{ 0%,100%{ opacity:1 } 50%{ opacity:.35 } }
-@keyframes bg-fx-failsafe{ to{ --fx-off:1; } }
 @keyframes bg-filter-failsafe{ to{ visibility:visible; } }
 @keyframes bg-ntf-spin{ to{ transform:rotate(360deg); } }
 @keyframes mcLockPulse{ 50%{ opacity:1; } }

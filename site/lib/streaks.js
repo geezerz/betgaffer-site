@@ -33,6 +33,7 @@ const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'Au
 const IMG_FILE_RE = /^(\d{1,9}|[a-z0-9-]{1,60})\.[0-9a-f]{8}\.webp$/;
 const B64_RE = /^[A-Za-z0-9+/]+={0,2}$/;
 const OFFER = `${DISCOUNT_PCT}% off subscription payments while they stay subscribed, plus ${PLAN_CREDITS_PCT}% more plan Credits`;
+const PREPAINT = '<script src="/assets/js/streaks-prepaint.js"></script>\n'; // the app's pre-paint hint: grid on a desktop until the visitor picks the list
 const AGE = '<p class="sk-age">18+ · We are not a bookmaker. We take no bets.</p>';
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -321,7 +322,7 @@ export function renderStreaks({ board: b, markets, days, copies, gated }, { orig
   const pages = [];
   const indexed = [];
   const lds = [GATED_LD];
-  const shell = { styles: ['/assets/css/streaks-app.css'], bodyAttrs: { 'data-view': 'list' }, bodyStart: SPRITE, ogImage: OG_DEFAULT };
+  const shell = { styles: ['/assets/css/streaks-app.css'], bodyAttrs: { 'data-view': 'list' }, bodyStart: PREPAINT + SPRITE, ogImage: OG_DEFAULT };
 
   // Hub.
   const teams = b.markets.reduce((s, m) => s + m.teams, 0);

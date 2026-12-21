@@ -91,6 +91,19 @@ const splitTop = (s) => { // on commas outside () and []
   parts.push(s.slice(from));
   return parts.map((p) => p.trim()).filter(Boolean);
 };
+// A selector is wanted when every class outside :is() / :where() / :not() / :has() is one the views emit, and each :is() / :where() list names at
+// least one. Classes inside :not() and :has() only narrow a match, and a list may name classes this view never prints (the phone card's rule
+// hiding the desktop parts lists .bg-fx__chip, which no streak card has).
+const GROUP = /:(is|where|not|has)\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)/g;
+const wanted = (sel) => {
+  let ok = true;
+  const rest = sel.replace(GROUP, (m, fn, inner) => {
+    if ((fn === 'is' || fn === 'where') && classesOf(inner).length && !classesOf(inner).some((x) => EMIT.has(x))) ok = false;
+    return '';
+  });
+  const c = classesOf(rest);
+  return ok && !sel.includes('data-fx-') && c.every((x) => EMIT.has(x)) && classesOf(sel).some((x) => EMIT.has(x)); // data-fx-*: the app's loading skeleton, never set here
+};
 const classesOf = (sel) => [...sel.replace(/\[[^\]]*\]|"[^"]*"|'[^']*'/g, '').matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)].map((m) => m[1]);
 const varsIn = (text) => [...text.matchAll(/var\(\s*(--[\w-]+)/g)].map((m) => m[1]);
 const decls = (body) => { // custom-property declarations of a rule body, name -> value
@@ -123,7 +136,7 @@ const keep = (nodes) => {
   for (const n of nodes) {
     if (n.kids) { const kids = keep(n.kids); if (kids.length) out.push({ head: n.head, kids }); continue; }
     if (n.raw || n.sel === ':root') continue;
-    const sels = splitTop(n.sel).filter((s) => { const c = classesOf(s); return c.length > 0 && c.every((x) => EMIT.has(x)); });
+    const sels = splitTop(n.sel).filter(wanted);
     if (!sels.length) continue;
     varsIn(n.body).forEach((v) => used.add(v));
     for (const m of n.body.matchAll(/animation(?:-name)?\s*:\s*([^;]+)/g)) m[1].split(/[\s,]+/).forEach((w) => names.add(w));
