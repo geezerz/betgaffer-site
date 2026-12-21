@@ -159,7 +159,8 @@ const readJson = async (file) => {
  * Read <root>/streaks/v2. null when there is no board.json (no streak pages at all). Otherwise
  * { board, markets: Map slug -> file, days: [file], images: Set of "<kind>/<id>.<hash>", copies: [[from, rel-in-dist]], gated }.
  */
-export async function readStreaks(root) {
+export async function readStreaks(root, warn = (m) => process.stderr.write(`${m}
+`)) {
   const dir = join(root, 'streaks', 'v2');
   const board = await readJson(join(dir, 'board.json'));
   if (board === undefined) return null;
@@ -182,6 +183,8 @@ export async function readStreaks(root) {
   const copies = [];
   for (const kind of ['team', 'league', 'flag']) {
     for (const f of (await readDir(join(dir, 'img', kind))).filter((x) => IMG_FILE_RE.test(x))) {
+      const head = await readFile(join(dir, 'img', kind, f)).then((b) => b.subarray(0, 12).toString('latin1'));
+      if (!/^RIFF[\s\S]{4}WEBP$/.test(head)) { warn(`warning: streaks/v2/img/${kind}/${f} is not a WebP; its rows show no image`); continue; }
       images.add(`${kind}/${f.slice(0, -5)}`);
       copies.push([join(dir, 'img', kind, f), `assets/streaks/${kind}/${f}`]);
     }
@@ -195,7 +198,8 @@ export async function readStreaks(root) {
   const data = { board, markets, days, images, copies, gated };
   const seen = [board.club, ...[...markets.values()].flatMap((m) => Object.values(m.series)), ...days];
   for (const r of seen.flatMap((b) => b?.rows ?? [])) {
-    for (const k of ['league_logo', 'flag', 'home_crest', 'away_crest']) if (r.f[k] !== null && !images.has(r.f[k])) throw new Error(`streaks/v2: image ${r.f[k]} is named by a row but has no file`);
+    // A missing or broken image would show as a broken <img> with its alt text spilled on the card: the row shows none instead (cosmetic, so it never fails the build).
+    for (const k of ['league_logo', 'flag', 'home_crest', 'away_crest']) if (r.f[k] !== null && !images.has(r.f[k])) { warn(`warning: streaks/v2 image ${r.f[k]} has no usable file; shown without it`); r.f[k] = null; }
   }
   return data;
 }

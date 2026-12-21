@@ -6,9 +6,10 @@ import { fileURLToPath } from 'node:url';
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'tests', 'fixtures', 'streaks-v2');
 rmSync(OUT, { recursive: true, force: true });
-const put = (rel, v) => { mkdirSync(dirname(join(OUT, rel)), { recursive: true }); writeFileSync(join(OUT, rel), typeof v === 'string' ? v : `${JSON.stringify(v, null, 2)}\n`); };
+const put = (rel, v) => { mkdirSync(dirname(join(OUT, rel)), { recursive: true }); writeFileSync(join(OUT, rel), typeof v === 'string' || Buffer.isBuffer(v) ? v : `${JSON.stringify(v, null, 2)}\n`); };
 const DAY = '2026-12-21';
-for (const i of ['team/42.ab12cd34', 'team/49.0badf00d', 'league/39.aaaa1111', 'flag/england.bbbb2222', 'flag/spain.cccc3333', 'league/140.dddd4444']) put(`img/${i}.webp`, `webp:${i}`);
+const WEBP = Buffer.from('UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==', 'base64'); // a real 1x1 WebP: the build skips a file that is not one
+for (const i of ['team/42.ab12cd34', 'team/49.0badf00d', 'league/39.aaaa1111', 'flag/england.bbbb2222', 'flag/spain.cccc3333', 'league/140.dddd4444']) put(`img/${i}.webp`, WEBP);
 
 const LEAGUES = [
   { league_id: 39, league: 'Premier League', country: 'England', league_logo: 'league/39.aaaa1111', flag: 'flag/england.bbbb2222' },

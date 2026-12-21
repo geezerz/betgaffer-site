@@ -495,7 +495,7 @@ async function buildLocked({ rootAbs, outAbs, config, now = Date.now(), warn, be
   const receiptLine = receiptFooter(rc.since);
   const blog = renderBlog(await readBlog(blogDir), { today: lagosDay, origin: config.origin, rc });
   // The streak pages exist only with streaks/board.json (like the blog with its pieces).
-  const streakData = await readStreaks(rootAbs);
+  const streakData = await readStreaks(rootAbs, warn ?? undefined);
   const streaks = streakData && renderStreaks(streakData, { origin: config.origin, scripts: SCRIPT });
 
   // 4–5. Render every page in memory first: a renderer that throws stops the build before disk.

@@ -377,7 +377,7 @@ describe('build of the fixture feed', () => {
   });
 
   test('images: the files the rows name are copied to /assets/streaks/ with an immutable cache rule; nothing is hot-linked', async () => {
-    for (const f of ['team/42.ab12cd34', 'league/39.aaaa1111', 'flag/spain.cccc3333']) assert.equal(await read(ws, `assets/streaks/${f}.webp`), `webp:${f}`);
+    for (const f of ['team/42.ab12cd34', 'league/39.aaaa1111', 'flag/spain.cccc3333']) assert.deepEqual(await readFile(join(ws.out, `assets/streaks/${f}.webp`)), await readFile(join(FIX, `img/${f}.webp`)));
     for (const p of ROUTES) assert.doesNotMatch(await pageOf(p), /<img[^>]+src="(?:https?:)?\/\//, p);
     assert.match(await read(ws, '_headers'), /\n\/assets\/streaks\/\*\n {2}Cache-Control: public, max-age=31536000, immutable\n/);
   });
@@ -499,7 +499,6 @@ describe('a bad file fails the build loudly', () => {
     ['cells that do not match hits', 'board.json', (b) => { b.club.rows[0].pick.hits = 3; }, /pick\.hits/],
     ['prob 0', 'board.json', (b) => { b.club.rows[0].pick.prob = 0; }, /pick\.prob/],
     ['an image path that climbs out', 'board.json', (b) => { b.club.rows[0].f.home_crest = 'team/../x.aaaaaaaa'; }, /f\.home_crest/],
-    ['an image no file backs', 'board.json', (b) => { b.club.rows[0].f.flag = 'flag/wales.dddddddd'; }, /image flag\/wales\.dddddddd is named by a row but has no file/],
     ['a result that is not won, lost or void', 'board.json', (b) => { b.club.rows[0].result = 'draw'; }, /result must be/],
     ['a move that is a fraction', 'board.json', (b) => { b.club.rows[0].move = 1.5; }, /move must be/],
     ['an unknown state', 'board.json', (b) => { b.club.rows[0].f.state = 'paused'; }, /f\.state/],
@@ -705,5 +704,42 @@ describe('streaks.js on the real pages', () => {
     q.value = 'liga';
     fire(q, 'input');
     assert.deepEqual(panel.querySelectorAll('.bg-pick__opt').map((l) => l.hidden), [false, true, true]);
+  });
+});
+
+describe('card images never spill alt text', () => {
+  const cardOf = (html, team) => html.split('<li class="bg-fx"').find((c) => c.includes(`<b>${team}</b>`)) ?? '';
+  const imgs = (card) => [...card.matchAll(/<img\b[^>]*>/g)].map((m) => m[0]);
+
+  test('a null flag or league logo renders no <img>; a null crest is only the app\'s 1x1 data: placeholder', async () => {
+    let team;
+    const { ws } = await site((dir) => edit(join(dir, 'board.json'), (b) => {
+      Object.assign(b.club.rows[0].f, { flag: null, league_logo: null, home_crest: null, away_crest: null });
+      team = b.club.rows[0].f.home;
+    }));
+    try {
+      const card = cardOf(await read(ws, 'streaks/10-10-club/index.html'), team);
+      assert.ok(card.includes(team), 'premise: the club page lists the edited row');
+      assert.ok(imgs(card).length > 0 && imgs(card).every((i) => i.includes('src="data:image/gif;base64,')), imgs(card).join('\n'));
+    } finally { await ws.cleanup(); }
+  });
+
+  test('an image whose file is missing or not a WebP is left off its card with a warning, and the build still succeeds', async () => {
+    const ws = await workspace();
+    try {
+      await copyArtifact(ws.root);
+      const dir = join(ws.root, 'streaks/v2');
+      await cp(FIX, dir, { recursive: true });
+      await rm(join(dir, 'gated.plain.json'));
+      const b = await readJson(join(dir, 'board.json'));
+      const ref = b.club.rows.map((r) => r.f.flag).find((x) => x !== null);
+      assert.ok(ref, 'premise: a club row names a flag');
+      await writeFile(join(dir, 'img', `${ref}.webp`), 'not an image');
+      const warned = [];
+      await build({ root: ws.root, out: ws.out, config: testConfig(), now: NOW, warn: (m) => warned.push(m) });
+      const html = await read(ws, 'streaks/10-10-club/index.html');
+      assert.ok(!html.includes(`${ref}.webp`), 'no <img> points at the broken file');
+      assert.ok(warned.some((m) => m.includes(ref)), warned.join('\n'));
+    } finally { await ws.cleanup(); }
   });
 });
