@@ -879,7 +879,7 @@ test('the signed-in panel carries Legal\'s exact lines (D681, cleared 12-21; sha
   // D691: the panel says what the welcome email says, word for word (first 500 PAID members, 30 days from the launch invite)
   assert.equal(`${MEMBER.place(14)} ${MEMBER.rule(500, 30, 14)}`, "You're number 14 on the founders list. Founding places go to our first 500 paid members, and yours is reserved. When we launch, we'll email you an invite: start a paid subscription within 30 days of that email and the place is yours. After 30 days, an unclaimed place passes to the next paying member.");
   assert.match(MEMBER.rule(500, 30, 612), /^Founding places go to our first 500 paid members, and the first 500 on the list are reserved\./, 'above 500: never a reserved-place promise');
-  for (const n of [14, 500, 501, 612]) assert.ok(welcomeEmail({ place: n, link: 'https://betgaffer.com/join/0123456789' }).text.includes(`No. ${n}. ${MEMBER.rule(500, 30, n)}`), `the email and the panel agree at ${n}`);
+  for (const n of [14, 500, 501, 612]) assert.ok(welcomeEmail({ place: n, link: 'https://betgaffer.com/join/0123456789' }).text.includes(`Your place: #${n}\n\nWhat happens next\n\n${MEMBER.rule(500, 30, n)}`), `the email and the panel agree at ${n}`);
   assert.equal(MEMBER.share, 'Share your link: friends who join with it move you up, up to 20.');
   assert.deepEqual([MEMBER.friends(0), MEMBER.friends(1), MEMBER.friends(12)], ['0 friends joined with your link', '1 friend joined with your link', '12 friends joined with your link']);
   assert.deepEqual([MEMBER.label, MEMBER.whatsapp, MEMBER.x, MEMBER.copy, MEMBER.shared, MEMBER.signOut, MEMBER.everywhere],

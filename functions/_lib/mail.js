@@ -6,7 +6,7 @@ import { CLAIM_DAYS, DISCOUNT_PCT, PLAN_CREDITS_PCT, TOPUP_BONUS_PCT, TOTAL_PLAC
 const SITE = 'https://betgaffer.com';
 const FOOT = "BetGaffer, betgaffer.com. 18+. We're not a bookmaker.";
 // D691: one static animated image, the same file for every recipient (no per-person URL, so it can't track an open).
-const FOUNDERS_GIF = `${SITE}/assets/img/founders-welcome-v1.gif`;
+const FOUNDERS_GIF = `${SITE}/assets/img/founders-welcome-v2.gif`;
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
 export const mailConfigured = (env) => typeof env.RESEND_API_KEY === 'string' && env.RESEND_API_KEY !== ''
@@ -56,10 +56,12 @@ export function welcomeEmail({ place, link }) {
     ? `Founding places go to our first ${TOTAL_PLACES} paid members, and yours is reserved. When we launch, we'll email you an invite: start a paid subscription within ${CLAIM_DAYS} days of that email and the place is yours. After ${CLAIM_DAYS} days, an unclaimed place passes to the next paying member.`
     : `Founding places go to our first ${TOTAL_PLACES} paid members, and the first ${WAITLIST_PLACES} on the list are reserved. We'll email you an invite at launch too: any reserved place not claimed within ${CLAIM_DAYS} days goes to the earliest paying member without one.`;
   const hello = "You're one of the very first people to believe in BetGaffer, before anyone else did. That trust means the world to us, and you'll always hold a special place in our hearts. 💚";
-  // Each line exists in the Subscription Terms (#founding) or on /pricing/; no promise lives only here.
+  // Each line exists in the Subscription Terms (#founding, incl. the D695 founder lines) or on /pricing/; no promise lives only here.
   const shape = [
-    "🚀 New features reach you before everyone else, and you help shape them while they're built.",
-    "💬 You can join our founders' WhatsApp community with the team, for your feedback and our news.",
+    "🚀 You're invited to try new features before everyone else and review them while they're built. We read every review.",
+    '🗳️ Founder polls: from time to time we ask you to vote on choices about BetGaffer, and your vote carries extra weight.',
+    '🎟️ When we hold BetGaffer events, you get extra access, such as early booking or members-only sessions.',
+    '💬 You can join the FP WhatsApp community with our team, for your feedback and our news.',
     '⚡ Priority support from a person on our team, every day.',
   ];
   const perks = [
@@ -67,19 +69,23 @@ export function welcomeEmail({ place, link }) {
     `${PLAN_CREDITS_PCT}% more plan Credits on any paid plan`,
     `${TOPUP_BONUS_PCT}% extra on every Credit top-up`,
   ];
+  const pack = "On the Elite plan, a BetGaffer Founder pack comes to you once, after your place is active and the refund window on that payment has closed. We tell you what's in it and confirm your delivery address before we send it.";
   const share = 'Friends who join with your link move you up the list, up to 20.';
-  const wa = `https://wa.me/?text=${encodeURIComponent(`I'm on the BetGaffer founders list. Join with my link: ${link} (18+)`)}`;
-  const why = "You're getting this email because you joined the founders list at betgaffer.com.";
+  const wa = `https://wa.me/?text=${encodeURIComponent(`I've joined the list for The Founder Program (FP) at BetGaffer. Join with my link: ${link} (18+)`)}`;
+  const why = "You're getting this email because you joined the list for The Founder Program (FP) at betgaffer.com.";
   const bye = "We can't wait to build BetGaffer with you.";
   const text = [
-    'Welcome to the founders 🎉',
+    'Welcome to The Founder Program (FP) 🎉',
+    `Your place: #${place}`,
+    'What happens next',
+    rule,
     hello,
-    `Your place: No. ${place}. ${rule}`,
-    'What being a founder means',
-    "Once you've claimed your place, you're one of the few who help shape BetGaffer as we grow:",
+    'What being in The Founder Program means',
+    "Once you've claimed your place, you're one of the few who help us build BetGaffer as we grow:",
     ...shape.map((t) => `- ${t}`),
-    'And your founding benefits, while you stay subscribed:',
+    'And your FP benefits, while you stay subscribed:',
     ...perks.map((t) => `- ${t}`),
+    `🎁 A Founder pack for Elite members. ${pack}`,
     `The full details are in the Subscription Terms: ${SITE}/terms/#founding`,
     `Bring your friends. ${share}`,
     `Your link: ${link}`,
@@ -89,19 +95,27 @@ export function welcomeEmail({ place, link }) {
     why,
   ].join('\n\n');
   const h2 = (t) => `<p style="margin:0 0 8px;font-weight:700;color:#0b0f14;">${esc(t)}</p>`;
-  const html = shell(`You're number ${place}, one of the first people to trust BetGaffer.`, `<img src="${FOUNDERS_GIF}" width="504" height="180" alt="Welcome, Founder" style="display:block;width:100%;max-width:504px;height:auto;border:0;border-radius:14px;margin:0 0 22px;">
-<h1 style="margin:0 0 10px;font:800 24px/1.25 Arial,Helvetica,sans-serif;color:#0b0f14;">Welcome to the founders 🎉</h1>
+  // #1369: the place is a gold tag over the banner's corner, drawn in HTML (one image for everyone, so nothing per person to track).
+  // Clients without negative margins (Outlook) show it just under the banner, still beside it.
+  const html = shell(`You're #${place}, one of the first people to trust BetGaffer.`, `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 18px;">
+<tr><td><img src="${FOUNDERS_GIF}" width="504" height="180" alt="Welcome to The Founder Program" style="display:block;width:100%;max-width:504px;height:auto;border:0;border-radius:14px;"></td></tr>
+<tr><td align="right" style="padding:0 14px 0 0;"><span data-fp-tag style="display:inline-block;margin-top:-26px;padding:8px 16px;background:#FCD34D;background-image:linear-gradient(135deg,#FDE68A,#F59E0B);border:3px solid #ffffff;border-radius:14px;box-shadow:0 4px 14px rgba(11,15,20,0.28);font:900 28px/1 Arial,Helvetica,sans-serif;letter-spacing:-0.5px;color:#0b0f14;">#${esc(place)}</span></td></tr>
+</table>
+<h1 style="margin:0 0 10px;font:800 24px/1.25 Arial,Helvetica,sans-serif;color:#0b0f14;">Welcome to The Founder Program (FP) 🎉</h1>
 <p style="margin:0 0 20px;color:#4a5563;">${esc(hello)}</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 22px;background:#0b0f14;border-radius:12px;"><tr><td style="padding:18px 20px;">
-<p style="margin:0;font:700 13px/1 Arial,Helvetica,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#22c55e;">Your place</p>
-<p style="margin:6px 0 8px;font:800 36px/1.1 Arial,Helvetica,sans-serif;color:#ffffff;">No. ${esc(place)}</p>
+<p style="margin:0 0 8px;font:700 13px/1 Arial,Helvetica,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#22c55e;">What happens next</p>
 <p style="margin:0;font:14px/1.5 Arial,Helvetica,sans-serif;color:#c5ced8;">${esc(rule)}</p>
 </td></tr></table>
-${h2('What being a founder means')}
-<p style="margin:0 0 10px;color:#4a5563;">Once you've claimed your place, you're one of the few who help shape BetGaffer as we grow:</p>
+${h2('What being in The Founder Program means')}
+<p style="margin:0 0 10px;color:#4a5563;">Once you've claimed your place, you're one of the few who help us build BetGaffer as we grow:</p>
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 18px;">${shape.map((t) => `<tr><td style="padding:4px 0;">${esc(t)}</td></tr>`).join('')}</table>
-${h2('And your founding benefits, while you stay subscribed')}
-<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 10px;">${perks.map((t) => `<tr><td valign="top" style="padding:4px 10px 4px 0;color:#16a34a;font-weight:700;">&#10003;</td><td style="padding:4px 0;">${esc(t)}</td></tr>`).join('')}</table>
+${h2('And your FP benefits, while you stay subscribed')}
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 18px;">${perks.map((t) => `<tr><td valign="top" style="padding:4px 10px 4px 0;color:#16a34a;font-weight:700;">&#10003;</td><td style="padding:4px 0;">${esc(t)}</td></tr>`).join('')}</table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 14px;background:#fff8e1;border:1px solid #fcd34d;border-radius:12px;"><tr><td style="padding:16px 18px;">
+<p style="margin:0 0 6px;font-weight:700;color:#0b0f14;">🎁 A Founder pack for Elite members</p>
+<p style="margin:0;font-size:14px;color:#4a5563;">${esc(pack)}</p>
+</td></tr></table>
 <p style="margin:0 0 22px;color:#4a5563;font-size:14px;">The full details are in the <a href="${SITE}/terms/#founding" style="color:#16a34a;">Subscription Terms</a>.</p>
 ${h2('Bring your friends 🤝')}
 <p style="margin:0 0 12px;color:#4a5563;">${esc(share)}</p>
@@ -109,7 +123,7 @@ ${h2('Bring your friends 🤝')}
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 22px;"><tr><td style="border-radius:10px;background:#22c55e;"><a href="${esc(wa)}" style="display:inline-block;padding:12px 20px;font:700 15px/1 Arial,Helvetica,sans-serif;color:#0b0f14;text-decoration:none;">Share on WhatsApp</a></td></tr></table>
 <p style="margin:0 0 18px;color:#4a5563;">See your place any time: <a href="${SITE}/signin/" style="color:#16a34a;font-weight:700;">sign in at betgaffer.com</a>.</p>
 <p style="margin:0;color:#1b2430;">${esc(bye)}<br><strong>The BetGaffer team 💚</strong></p>`, why);
-  return { subject: 'Welcome to the BetGaffer founders 💚', text, html };
+  return { subject: 'Welcome to The Founder Program (FP) 💚', text, html };
 }
 
 /** Sends the code; throws on any failure (the caller logs fixed text, never the address or the reply). */

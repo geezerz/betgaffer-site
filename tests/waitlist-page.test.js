@@ -690,8 +690,10 @@ describe('/waitlist/ and the founding card in the built site', () => {
       const page = await read(`${path.replace(/^\//, '')}index.html`);
       if (id) assert.match(page, new RegExp(`id="${id}"`), `${path}#${id}`);
     }
+    const terms = await read('terms/index.html');
+    for (const label of ['Feature previews and reviews.', 'Founder polls.', 'Events.', 'Founder pack (Elite only).']) assert.ok(terms.includes(label), `D695: the email's ${label} line is in the terms`);
     const imgs = [...html.matchAll(/<img [^>]*src="https:\/\/betgaffer\.com\/([^"]+)"/g)].map((m) => m[1]);
-    assert.deepEqual(imgs, ['assets/img/founders-welcome-v1.gif'], 'premise: the welcome image is checked');
+    assert.deepEqual(imgs, ['assets/img/founders-welcome-v2.gif'], 'premise: the welcome image is checked');
     for (const f of imgs) assert.equal((await readFile(join(ws.out, f))).subarray(0, 6).toString('latin1'), 'GIF89a', `${f} ships as a GIF`);
   });
 
