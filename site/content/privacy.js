@@ -108,7 +108,7 @@ function sections(op) {
       // code or number collection before launch (tests/content.test.js holds that).
       id: 'founding-community',
       title: "Founders' community",
-      now: `<p>If you choose to join our Founders' WhatsApp community, other members and our team can see your WhatsApp name and phone number, and WhatsApp (Meta) handles the messages under its own privacy policy. We use your number there only to add you, to remove you when you leave The Founder Program, close your account or self-exclude, and to read what you post. Joining is optional.</p>`,
+      now: `<p>If you choose to join our Founders' WhatsApp community, other members and our team can see your WhatsApp name and phone number, and WhatsApp (Meta) handles the messages under its own privacy policy. We use your number there only to add you, to remove you when you leave The Founder Program or close your account, and to read what you post. Joining is optional.</p>`,
       launch: SAME,
     },
     {

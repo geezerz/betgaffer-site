@@ -729,9 +729,8 @@ describe('features (teaser copy spec 2026-11-12, section A)', () => {
       'Every recommended pick is graded in public after full time, month by month.', 'At launch'],
     ['Credits', "Some features you'll only want now and then.",
       'Monthly Credits on plans that include them, and top-ups on any plan.', 'At launch'],
-    ['Breaks and limits', 'Betting should stay fun, and sometimes that means a break.',
-      'Profile, billing, notifications, limits on buying Credits, and Breaks & limits: email us to take a break (self-exclusion) '
-      + 'and we set it up. When it ends, you ask for your access back, and it returns 24 hours later.', 'At launch'],
+    ['Your account', 'Betting should stay fun, and that means staying in control of what you spend.',
+      'Profile, billing, notifications and limits on buying Credits, all in one place.', 'At launch'],
     ['Blog and Learn', 'Words like 1UP or GG on a ticket can be confusing.',
       'Plain guides to how bets work and settle.', 'Live now'],
   ];
@@ -991,6 +990,6 @@ test("Terms: the founding-members community as Legal cleared it (882ef16fc, oper
 test('Privacy: the founding-members community section as Legal cleared it, with no way to join before launch', () => {
   const html = privacy.render(cfg());
   assert.ok(privacy.SECTION_TITLES.includes("Founders' community"));
-  assert.ok(html.includes("If you choose to join our Founders' WhatsApp community, other members and our team can see your WhatsApp name and phone number, and WhatsApp (Meta) handles the messages under its own privacy policy. We use your number there only to add you, to remove you when you leave The Founder Program, close your account or self-exclude, and to read what you post. Joining is optional."));
+  assert.ok(html.includes("If you choose to join our Founders' WhatsApp community, other members and our team can see your WhatsApp name and phone number, and WhatsApp (Meta) handles the messages under its own privacy policy. We use your number there only to add you, to remove you when you leave The Founder Program or close your account, and to read what you post. Joining is optional."));
   assert.doesNotMatch(html, /chat\.whatsapp\.com|wa\.me\/|whatsapp\.com\/channel|qr/i, 'Legal: no join link or QR code before launch');
 });

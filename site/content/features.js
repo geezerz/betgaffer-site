@@ -70,9 +70,8 @@ export const ROWS = [
     'Every recommended pick is graded in public after full time, month by month.'],
   ['Credits', "Some features you'll only want now and then.",
     'Monthly Credits on plans that include them, and top-ups on any plan.'],
-  ['Breaks and limits', 'Betting should stay fun, and sometimes that means a break.',
-    'Profile, billing, notifications, limits on buying Credits, and Breaks & limits: email us to take a break '
-    + '(self-exclusion) and we set it up. When it ends, you ask for your access back, and it returns 24 hours later.'],
+  ['Your account', 'Betting should stay fun, and that means staying in control of what you spend.',
+    'Profile, billing, notifications and limits on buying Credits, all in one place.'],
   ['Blog and Learn', 'Words like 1UP or GG on a ticket can be confusing.',
     'Plain guides to how bets work and settle.', LIVE_NOW, '/blog/'],
 ].map(([name, problem, answer, tag = AT_LAUNCH, href]) => ({ name, problem, answer, tag, href, hero: HEROES.has(name) }));
