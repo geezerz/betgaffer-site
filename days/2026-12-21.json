@@ -3,7 +3,7 @@
     "lagos_day": "2026-12-21",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-20T21:10:01Z",
-    "grades_as_of": "2026-12-22T01:10:46Z",
+    "grades_as_of": "2026-12-22T03:10:46Z",
     "prev_hash": "sha256:a90ca5cf18d4ceae05f3a44b0cba05553c6c43c67d05eaa44e036df718a10dc5",
     "picks_hash": "sha256:d41b54a405992601500dd4cd97b020dec9606d7a125caabb1e724edbd5e6c7fb",
     "counts": {
@@ -13,11 +13,11 @@
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 59,
+        "won": 60,
         "lost": 8,
-        "pushes": 1,
-        "graded": 67,
-        "pct": 88.06
+        "pushes": 2,
+        "graded": 68,
+        "pct": 88.24
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -1412,7 +1412,7 @@
             "away": "Mighty Royals",
             "home_id": 921073,
             "away_id": 921055,
-            "status": "NS",
+            "status": "FT",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -1425,8 +1425,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 2,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1533896,
@@ -1437,7 +1444,7 @@
             "away": "PAC Academy",
             "home_id": 921045,
             "away_id": 921051,
-            "status": "NS",
+            "status": "FT",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -1450,8 +1457,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "push",
+            "score": {
+                "home": 3,
+                "away": 4,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1803373,
