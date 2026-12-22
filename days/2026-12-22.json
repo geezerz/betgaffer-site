@@ -3,21 +3,21 @@
     "lagos_day": "2026-12-22",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-21T21:10:02Z",
-    "grades_as_of": "2026-12-22T05:11:46Z",
+    "grades_as_of": "2026-12-22T11:10:46Z",
     "prev_hash": "sha256:d41b54a405992601500dd4cd97b020dec9606d7a125caabb1e724edbd5e6c7fb",
-    "picks_hash": "sha256:eb3eec45c16b2184137f9a510600be03fb9f1a8af368f8b5cc8549abd55adf05",
+    "picks_hash": "sha256:afd78f0717b6eef763c474553a4791091424ee6eea73ab27c8900e3742074d4b",
     "counts": {
         "fixtures": 70,
         "priced": 70,
-        "recommended": 64,
+        "recommended": 65,
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 0,
+        "won": 3,
         "lost": 0,
         "pushes": 0,
-        "graded": 0,
-        "pct": null
+        "graded": 3,
+        "pct": 100.0
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -64,7 +64,7 @@
             "away": "Garudayaksa",
             "home_id": 579296,
             "away_id": 579326,
-            "status": "NS",
+            "status": "FT",
             "pick": {
                 "market": "over_0_5_2h",
                 "label": "Over 0.5 Goals (2H)",
@@ -77,8 +77,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 3,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1821300,
@@ -89,7 +96,7 @@
             "away": "Bali United",
             "home_id": 579283,
             "away_id": 8438,
-            "status": "NS",
+            "status": "FT",
             "pick": {
                 "market": "home_or_draw",
                 "label": "Home or Draw",
@@ -102,8 +109,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 1,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1821301,
@@ -114,14 +128,28 @@
             "away": "PSS Sleman",
             "home_id": 579279,
             "away_id": 302695,
-            "status": "NS",
-            "pick": null,
-            "frozen_at": null,
+            "status": "FT",
+            "pick": {
+                "market": "over_0_5_2h",
+                "label": "Over 0.5 Goals (2H)",
+                "pct": 85,
+                "price": 1.09,
+                "price_est": false,
+                "why": "Attacking output vs both defenses"
+            },
+            "frozen_at": "2026-12-22T11:10:46Z",
             "pre_ko": false,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
-            "score": null
+            "state": "pick",
+            "grade": "won",
+            "score": {
+                "home": 3,
+                "away": 3,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1820742,
@@ -132,7 +160,7 @@
             "away": "Hồng Lĩnh Hà Tĩnh",
             "home_id": 5568,
             "away_id": 81718,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -157,12 +185,12 @@
             "away": "Pars Jonoubi JAM",
             "home_id": 1062555,
             "away_id": 1062550,
-            "status": "NS",
+            "status": "1H",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
-            "state": "coming",
+            "state": "none",
             "grade": null,
             "score": null
         },
@@ -175,7 +203,7 @@
             "away": "Fard Alborz",
             "home_id": 1054456,
             "away_id": 1054458,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -200,7 +228,7 @@
             "away": "Leixões U23",
             "home_id": 585790,
             "away_id": 8363,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "away_over_0_5",
                 "label": "Away Over 0.5 Goals",
@@ -225,7 +253,7 @@
             "away": "Estrela U23",
             "home_id": 585788,
             "away_id": 585786,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "home_or_draw",
                 "label": "Home or Draw",
@@ -250,7 +278,7 @@
             "away": "Penafiel U23",
             "home_id": 585789,
             "away_id": 585791,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "ah_home_plus_1_5",
                 "label": "AH Home +1.5",
@@ -275,7 +303,7 @@
             "away": "Sisaket United",
             "home_id": 767244,
             "away_id": 767242,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "away_over_0_5",
                 "label": "Away Over 0.5 Goals",
@@ -305,7 +333,7 @@
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
-            "state": "coming",
+            "state": "none",
             "grade": null,
             "score": null
         },
@@ -318,7 +346,7 @@
             "away": "Viettel",
             "home_id": 8433,
             "away_id": 8436,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "home_or_draw",
                 "label": "Home or Draw",
