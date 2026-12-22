@@ -3,7 +3,7 @@
     "lagos_day": "2026-12-21",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-20T21:10:01Z",
-    "grades_as_of": "2026-12-21T23:10:03Z",
+    "grades_as_of": "2026-12-22T01:10:46Z",
     "prev_hash": "sha256:a90ca5cf18d4ceae05f3a44b0cba05553c6c43c67d05eaa44e036df718a10dc5",
     "picks_hash": "sha256:d41b54a405992601500dd4cd97b020dec9606d7a125caabb1e724edbd5e6c7fb",
     "counts": {
@@ -13,11 +13,11 @@
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 58,
+        "won": 59,
         "lost": 8,
         "pushes": 1,
-        "graded": 66,
-        "pct": 87.88
+        "graded": 67,
+        "pct": 88.06
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -2485,7 +2485,7 @@
             "away": "Montego Bay United",
             "home_id": 73711,
             "away_id": 73697,
-            "status": "HT",
+            "status": "FT",
             "pick": {
                 "market": "over_1_5",
                 "label": "Over 1.5 Goals",
@@ -2498,8 +2498,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 2,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         }
     ]
 }
