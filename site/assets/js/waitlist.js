@@ -28,14 +28,11 @@ const FALLBACK = Object.freeze({
 // The link is the member's own to share: two share intents and a copy button, no contact upload, no address book.
 export const MEMBER = Object.freeze({
   place: (n) => `You're #${n} on the list for The Founder Program.`,
-  // = the welcome email's "What happens next" lines after its opener (functions/_lib/mail.js, operator 12-22; a test holds them equal).
-  // Past `places` the person is invited too and gets a place only if one comes free.
+  // = the welcome email's "What happens next" (functions/_lib/mail.js, the operator's wording 12-22; a test holds them equal; past
+  // `places` the email adds its own "You're #N on the list." opener). Past `places` a place comes only if one comes free.
   rule: (places, days, place) => (place <= places
-    ? ['Your number can still move before launch as others join.',
-      `Your place is reserved until 11:59 pm Lagos time on the ${days}th day after launch.`,
-      'Subscribe by then, using the email you joined with and a verified phone number.',
-      'You pay the Founder price from your first payment.',
-      'That first payment confirms your Founder status.']
+    ? [`As Founding Member #${place} on the waitlist, your place is reserved until 11:59pm Lagos time on the ${days}th day after launch.`,
+      'You pay that founders price right from your first subscription and that first payment is the confirmation of your founder status.']
     : [`Founder places go to our first ${places} paid members, and the first ${places} on the list are reserved.`,
       "We'll email you an invite at launch too.",
       `Any reserved place not claimed by 11:59 pm Lagos time on the ${days}th day after launch goes to the earliest paying member without one.`]).join('\n'),

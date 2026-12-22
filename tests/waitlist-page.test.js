@@ -631,7 +631,7 @@ describe('/waitlist/ and the founding card in the built site', () => {
     assert.equal(s.calls[2][1], 'email=ada%40example.com&code=123456');
     const panel = q('[data-member]');
     assert.ok(panel && q('[data-signin-member]').hidden === false && q('[data-signin-code-slot]').hidden === true);
-    assert.match(panel.textContent, /You're #7 on the list for The Founder Program\.Your number can still move before launch as others join\.\nYour place is reserved until 11:59 pm Lagos time on the 30th day after launch\.\nSubscribe by then/);
+    assert.match(panel.textContent, /You're #7 on the list for The Founder Program\.As Founding Member #7 on the waitlist, your place is reserved until 11:59pm Lagos time on the 30th day after launch\.\nYou pay that founders price right from your first subscription/);
     assert.equal(q('#si-link').value, ME.link);
     assert.match(panel.textContent, /2 friends joined with your link/);
 
