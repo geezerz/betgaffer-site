@@ -3,13 +3,13 @@
     "lagos_day": "2026-12-22",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-21T21:10:02Z",
-    "grades_as_of": "2026-12-22T03:10:46Z",
+    "grades_as_of": "2026-12-22T05:11:46Z",
     "prev_hash": "sha256:d41b54a405992601500dd4cd97b020dec9606d7a125caabb1e724edbd5e6c7fb",
-    "picks_hash": "sha256:9138133be96da1d79cdb79ea9214a8524952cfbb3b89344690de12f48a7fc618",
+    "picks_hash": "sha256:eb3eec45c16b2184137f9a510600be03fb9f1a8af368f8b5cc8549abd55adf05",
     "counts": {
         "fixtures": 70,
         "priced": 70,
-        "recommended": 63,
+        "recommended": 64,
         "markets_per_fixture": 100
     },
     "accuracy": {
@@ -289,6 +289,24 @@
             "withdrawn": false,
             "state": "pick",
             "grade": "pending",
+            "score": null
+        },
+        {
+            "fx": 1637295,
+            "api_fx": 1644987,
+            "ko": "2026-12-22T11:00:00Z",
+            "comp": "Ligue 1 (Congo-DR)",
+            "home": "Malole",
+            "away": "Saint Eloi Lupopo",
+            "home_id": 1063994,
+            "away_id": 752251,
+            "status": "NS",
+            "pick": null,
+            "frozen_at": null,
+            "pre_ko": false,
+            "withdrawn": false,
+            "state": "coming",
+            "grade": null,
             "score": null
         },
         {
@@ -692,24 +710,6 @@
             "score": null
         },
         {
-            "fx": 1637295,
-            "api_fx": 1644987,
-            "ko": "2026-12-22T13:00:00Z",
-            "comp": "Ligue 1 (Congo-DR)",
-            "home": "Malole",
-            "away": "Saint Eloi Lupopo",
-            "home_id": 1063994,
-            "away_id": 752251,
-            "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
-            "withdrawn": false,
-            "state": "coming",
-            "grade": null,
-            "score": null
-        },
-        {
             "fx": 1646033,
             "api_fx": 1645740,
             "ko": "2026-12-22T13:00:00Z",
@@ -953,31 +953,6 @@
             "score": null
         },
         {
-            "fx": 1195674,
-            "api_fx": 1598790,
-            "ko": "2026-12-22T14:00:00Z",
-            "comp": "Liga Revelação U23 (Portugal)",
-            "home": "Santa Clara U23",
-            "away": "Rio Ave U23",
-            "home_id": 585794,
-            "away_id": 585798,
-            "status": "NS",
-            "pick": {
-                "market": "ah_home_plus_1_5",
-                "label": "AH Home +1.5",
-                "pct": 82,
-                "price": 1.14,
-                "price_est": false,
-                "why": "Projected margin against the line"
-            },
-            "frozen_at": "2026-12-21T21:10:02Z",
-            "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
-            "score": null
-        },
-        {
             "fx": 1821442,
             "api_fx": 1642229,
             "ko": "2026-12-22T14:00:00Z",
@@ -1187,12 +1162,19 @@
             "home_id": 585787,
             "away_id": 585796,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "home_win_either_half",
+                "label": "Home Win Either Half",
+                "pct": 81,
+                "price": 1.22,
+                "price_est": false,
+                "why": "Half-by-half scoring pattern"
+            },
+            "frozen_at": "2026-12-22T05:11:46Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
@@ -1237,6 +1219,31 @@
                 "price": 1.16,
                 "price_est": false,
                 "why": "Attacking output vs both defenses"
+            },
+            "frozen_at": "2026-12-21T21:10:02Z",
+            "pre_ko": true,
+            "withdrawn": false,
+            "state": "pick",
+            "grade": "pending",
+            "score": null
+        },
+        {
+            "fx": 1195674,
+            "api_fx": 1598790,
+            "ko": "2026-12-22T15:00:00Z",
+            "comp": "Liga Revelação U23 (Portugal)",
+            "home": "Santa Clara U23",
+            "away": "Rio Ave U23",
+            "home_id": 585794,
+            "away_id": 585798,
+            "status": "NS",
+            "pick": {
+                "market": "ah_home_plus_1_5",
+                "label": "AH Home +1.5",
+                "pct": 82,
+                "price": 1.14,
+                "price_est": false,
+                "why": "Projected margin against the line"
             },
             "frozen_at": "2026-12-21T21:10:02Z",
             "pre_ko": true,
@@ -1379,7 +1386,7 @@
             "away": "Felgueiras 1932",
             "home_id": 3942,
             "away_id": 3784,
-            "status": "NS",
+            "status": "PST",
             "pick": {
                 "market": "over_0_5_2h",
                 "label": "Over 0.5 Goals (2H)",
@@ -1392,7 +1399,7 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
+            "grade": "void",
             "score": null
         },
         {
