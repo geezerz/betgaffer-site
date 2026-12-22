@@ -53,7 +53,8 @@ export function welcomeEmail({ place, link }) {
   // "What happens next" in short lines (operator 12-22), opening with the member's own place; the full rule is the terms' CLAIM_RULE (#founding).
   // Past WAITLIST_PLACES the person is invited too but gets a place only if one comes free.
   const rule = place <= WAITLIST_PLACES
-    ? [`Your place is reserved until 11:59 pm Lagos time on the ${CLAIM_DAYS}th day after launch.`,
+    ? ['Your number can still move before launch as others join.',
+      `Your place is reserved until 11:59 pm Lagos time on the ${CLAIM_DAYS}th day after launch.`,
       'Subscribe by then, using the email you joined with and a verified phone number.',
       'You pay the Founder price from your first payment.',
       'That first payment confirms your Founder status.']

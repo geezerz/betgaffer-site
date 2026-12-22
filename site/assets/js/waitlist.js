@@ -31,7 +31,8 @@ export const MEMBER = Object.freeze({
   // = the welcome email's "What happens next" lines after its opener (functions/_lib/mail.js, operator 12-22; a test holds them equal).
   // Past `places` the person is invited too and gets a place only if one comes free.
   rule: (places, days, place) => (place <= places
-    ? [`Your place is reserved until 11:59 pm Lagos time on the ${days}th day after launch.`,
+    ? ['Your number can still move before launch as others join.',
+      `Your place is reserved until 11:59 pm Lagos time on the ${days}th day after launch.`,
       'Subscribe by then, using the email you joined with and a verified phone number.',
       'You pay the Founder price from your first payment.',
       'That first payment confirms your Founder status.']
