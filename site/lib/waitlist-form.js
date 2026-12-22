@@ -63,7 +63,7 @@ export function waitlistForm({ idPrefix = 'wl', places = true, signin = false } 
     : '';
   const [action, attr, submit] = signin
     ? ['/api/signin/request', 'data-signin-email', 'Send my code']
-    : ['/api/waitlist', 'data-waitlist', 'Join the founding waitlist'];
+    : ['/api/waitlist', 'data-waitlist', 'Join The Founder Program'];
   return `<form class="bg-wl" method="post" action="${action}" ${attr}>
 ${placesLine}<div class="bg-wl__field">
 <label class="bg-wl__label" for="${id('email')}">Email address</label>
@@ -88,7 +88,7 @@ ${placesLine}<div class="bg-wl__field">
 const RESULTS = Object.freeze({
   thanks: Object.freeze({
     title: 'Check your email',
-    description: 'Your code to join the BetGaffer founders list is on its way.',
+    description: 'Your code to join The Founder Program at BetGaffer is on its way.',
     heading: 'Check your email.',
     lines: Object.freeze([THANKS_MESSAGE]),
     link: Object.freeze(['/signin/', 'Go to the sign-in page']),
@@ -150,7 +150,7 @@ export function waitlistResultPage(kind) {
   const form = r.form ? `\n${waitlistForm({ idPrefix: 'wl-retry', places: false })}` : '';
   const link = r.link ? `\n<p class="t-b"><a href="${r.link[0]}">${escHtml(r.link[1])}</a></p>` : '';
   return `<section class="bg-wl-result" aria-labelledby="wl-result-h">
-<p class="t-lbl">Founding waitlist</p>
+<p class="t-lbl">The Founder Program</p>
 <h1 class="t-d2" id="wl-result-h">${escHtml(r.heading)}</h1>
 ${lines}${link}${form}
 <p class="bg-wl-result__back"><a href="/">Back to today's predictions</a> · <a href="/features/">About Bet Gaffer</a></p>

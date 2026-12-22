@@ -4,7 +4,7 @@
 // (banner.js is a module and runs only after parsing). founding.css hides [data-banner] under
 // html.fd-hidden. Key and value are banner.js's STORAGE_KEY / HIDDEN_VALUE, its class HIDDEN_CLASS
 // (tests/layout.test.js runs this file against them). Blocked or missing storage: the card shows.
-// A device on the founders list (bg_fl_h=1, set by a join: functions/_lib/gate.js) is never asked again.
+// A device on the list for The Founder Program (bg_fl_h=1, set by a join: functions/_lib/gate.js) is never asked again.
 (function () {
   if (/(?:^|;\s*)bg_fl_h=1(?:;|$)/.test(document.cookie)) {
     document.documentElement.classList.add('fd-hidden');

@@ -22,18 +22,18 @@ import {
 
 export const META = Object.freeze({
   path: '/waitlist/',
-  title: 'Founding members',
-  description: `${fmtInt(TOTAL_PLACES)} founding places. ${DISCOUNT_PCT}% off subscription payments while you `
+  title: 'The Founder Program',
+  description: `${fmtInt(TOTAL_PLACES)} Founder places. ${DISCOUNT_PCT}% off subscription payments while you `
     + `stay subscribed, ${PLAN_CREDITS_PCT}% more plan Credits, early access to new features and priority support.`,
 });
 
-const LEDE = `${fmtInt(TOTAL_PLACES)} places. Founding members get ${DISCOUNT_PCT}% off subscription payments `
+const LEDE = `${fmtInt(TOTAL_PLACES)} places. Founders get ${DISCOUNT_PCT}% off subscription payments `
   + `while they stay subscribed, plus ${PLAN_CREDITS_PCT}% more plan Credits, early access to new features and priority support.`;
 
-const FULL_LINE = `All ${fmtInt(TOTAL_PLACES)} founding places are reserved. Join anyway and we'll email you if one comes free.`;
+const FULL_LINE = `All ${fmtInt(TOTAL_PLACES)} Founder places are reserved. Join anyway and we'll email you if one comes free.`;
 
 const STEPS = Object.freeze([
-  ['Join the waitlist.', `The first ${fmtInt(WAITLIST_PLACES)} people reserve a founding place.`],
+  ['Join the waitlist.', `The first ${fmtInt(WAITLIST_PLACES)} people reserve a Founder place.`],
   ['Claim it at launch.', `We'll email your invite. Start any paid plan within ${CLAIM_DAYS} days of it and the place `
     + 'is yours. Places not claimed in time go to the earliest-paying subscribers without a place.'],
   ['Keep it while you subscribe.', `If your subscription lapses, you have ${GRACE_DAYS} days to come back and keep `
@@ -42,7 +42,7 @@ const STEPS = Object.freeze([
 
 export const QUEUE_LINE = 'Join the waitlist, and move up as friends join with your link.';
 const QUEUE_ANSWER = 'Your place is your sign-up order, and friends who join with your link move you up, up to a limit. '
-  + `The first ${fmtInt(WAITLIST_PLACES)} at invite time can claim a founding place by subscribing. A referral counts only when the friend's address is new.`;
+  + `The first ${fmtInt(WAITLIST_PLACES)} at invite time can claim a Founder place by subscribing. A referral counts only when the friend's address is new.`;
 
 const QUESTIONS = Object.freeze([
   ['When does Bet Gaffer launch?',
@@ -51,10 +51,10 @@ const QUESTIONS = Object.freeze([
     'Your place goes to the earliest-paying subscriber without a place. If a place is still free when you subscribe, '
     + "you'll get it."],
   ['Does the free account or a free trial count?',
-    'No. Founding status starts with your first paid subscription. A first payment that is refunded or reversed '
+    'No. Founder status starts with your first paid subscription. A first payment that is refunded or reversed '
     + "doesn't count."],
   ['Can I give my place to someone else?',
-    "No. Founding places are personal and can't be transferred or exchanged for anything. Claiming a place needs a "
+    "No. Founder places are personal and can't be transferred or exchanged for anything. Claiming a place needs a "
     + 'verified phone number — one place per number.'],
   [`Does the ${DISCOUNT_PCT}% combine with other discounts?`,
     'No. If another percentage discount applies, you get whichever saves you more.'],
@@ -145,12 +145,12 @@ export function render(cfg, { waitlistHtml } = {}) {
   }
   return `<article class="bg-fd">
 <header class="bg-fd__hero">
-<p class="t-lbl">Founding members</p>
-<h1 class="t-d1 bg-fd__title">Become a founding member</h1>
+<p class="t-lbl">Founders</p>
+<h1 class="t-d1 bg-fd__title">Become a Founder</h1>
 <p class="bg-fd__lede" data-figure="offer">${escHtml(LEDE)}</p>
 </header>
 <section class="bg-fd__counts" aria-labelledby="fd-counts-h">
-<h2 class="vh" id="fd-counts-h">Founding places</h2>
+<h2 class="vh" id="fd-counts-h">Founder places</h2>
 <div class="bg-fd__tile bg-fd__tile--waitlist">
 <p class="t-lbl t-lbl--quiet">Waitlist places</p>
 <p class="bg-fd__count mono" data-waitlist-places>${escHtml(`${fmtInt(WAITLIST_PLACES)} places`)}</p>
@@ -163,14 +163,14 @@ export function render(cfg, { waitlistHtml } = {}) {
 </div>
 </section>
 <section class="bg-fd__join" aria-labelledby="fd-join-h">
-<h2 class="vh" id="fd-join-h">Join the founding waitlist</h2>
+<h2 class="vh" id="fd-join-h">Join The Founder Program</h2>
 <p class="bg-fd__full" data-waitlist-full hidden>${escHtml(FULL_LINE)}</p>
 <p class="t-b">${escHtml(QUEUE_LINE)}</p>
 ${waitlistHtml}
 </section>
 ${gafferAside()}
 <section class="bg-fd__sec" aria-labelledby="fd-benefits-h">
-<h2 class="t-d2" id="fd-benefits-h">What founding members get</h2>
+<h2 class="t-d2" id="fd-benefits-h">What Founders get</h2>
 <ul class="bg-fd__benefits" role="list">
 ${BENEFITS.map(benefitCard).join('\n')}
 </ul>
@@ -187,7 +187,7 @@ ${STEPS.map(step).join('\n')}
 ${QUESTIONS.map(question).join('\n')}
 </div>
 </section>
-<p class="bg-fd__rules"><a href="/terms/#founding">Read the full programme rules</a></p>
+<p class="bg-fd__rules"><a href="/terms/#founding">Read the full Founder Program rules</a></p>
 </article>`;
 }
 
@@ -215,7 +215,7 @@ export function foundingCard(variantIndex) {
     const cls = ['bg-fd-card__dot', i === variantIndex ? ' on' : '', isNear(i, variantIndex, VARIANTS.length) ? ' near' : ''].join('');
     return `<button type="button" class="${cls}" aria-label="Show message ${i + 1} of ${VARIANTS.length}" aria-pressed="${i === variantIndex ? 'true' : 'false'}"></button>`;
   }).join('');
-  return `<aside class="bg-wrap bg-fd-slot" aria-label="Founding members" data-banner data-variant="${variantIndex}">
+  return `<aside class="bg-wrap bg-fd-slot" aria-label="Founders" data-banner data-variant="${variantIndex}">
 <div class="bg-fd-card">
 <div class="bg-fd-card__row">
 <div class="bg-fd-card__body">
@@ -224,11 +224,11 @@ export function foundingCard(variantIndex) {
 </div>
 <div class="bg-fd-card__cta-col">
 <p class="bg-fd-card__teaser">${CTA_TEASER.map(segmentHtml).join('')}</p>
-<a class="bg-btn bg-btn--primary bg-btn--glow bg-fd-card__cta" href="/waitlist/">See the founding benefits</a>
+<a class="bg-btn bg-btn--primary bg-btn--glow bg-fd-card__cta" href="/waitlist/">See the Founder benefits</a>
 </div>
 </div>
 <div class="bg-fd-card__dots" data-fd-dots role="group" aria-label="Choose a message">${dots}</div>
-<button type="button" class="bg-fd-card__x" data-banner-close aria-label="Hide the founding card" hidden>×</button>
+<button type="button" class="bg-fd-card__x" data-banner-close aria-label="Hide the Founder Program card" hidden>×</button>
 </div>
 </aside>`;
 }

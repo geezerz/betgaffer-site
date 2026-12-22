@@ -7,7 +7,7 @@
 // runbook). No DPO, no SCCs, no self-service tool is claimed, because none exists.
 // Teaser v2 (spec §9, §13): the waitlist purpose is the founding invite, its claim window and matching
 // the address to the account opened with it (the waitlist consent line says the same); at launch a phone
-// number is verified to claim a founding place and used for the founding-members WhatsApp community,
+// number is verified to claim a Founder place and used for the Founders' WhatsApp community,
 // which WhatsApp (Meta) runs under its own terms (not our processor).
 
 import { escHtml } from '../lib/esc.js';
@@ -50,7 +50,7 @@ function sections(op) {
 <ul>
 <li><strong>Account details</strong>: your email address and a display name.</li>
 <li><strong>Google sign-in</strong>, if you choose it: your name, email address and profile picture. We get no access to any other Google data: not your email, files or contacts. We use it only to create your account and sign you in. We do not share it, and we delete it when you close your account.</li>
-<li><strong>A phone number</strong>, which you'll verify to claim a founding place and which we'll use if you join the founding-members WhatsApp community.</li>
+<li><strong>A phone number</strong>, which you'll verify to claim a Founder place and which we'll use if you join the Founders' WhatsApp community.</li>
 <li><strong>Payment data</strong>, processed by Paystack. Your card details never reach us; we receive a payment reference and whether the payment succeeded.</li>
 <li><strong>Your Credits balance and history</strong>, and the plan you are on.</li>
 <li><strong>Your notification preferences.</strong></li>
@@ -61,7 +61,7 @@ function sections(op) {
     {
       id: 'cookies-and-analytics',
       title: 'Cookies and analytics',
-      now: `<p>We set two cookies when you join the founders list (or enter the address you joined with): <strong>bg_fl</strong> and <strong>bg_fl_h</strong>. They remember on this device that you're on the list, so the full streak boards open and we stop asking you to join. bg_fl holds only an expiry date and a signature, never your email address; bg_fl_h holds only the value 1. Both last 180 days. They're strictly necessary for what you asked for, so we don't ask first. We set no analytics or advertising cookies.</p>
+      now: `<p>We set two cookies when you join the list for The Founder Program (or enter the address you joined with): <strong>bg_fl</strong> and <strong>bg_fl_h</strong>. They remember on this device that you're on the list, so the full streak boards open and we stop asking you to join. bg_fl holds only an expiry date and a signature, never your email address; bg_fl_h holds only the value 1. Both last 180 days. They're strictly necessary for what you asked for, so we don't ask first. We set no analytics or advertising cookies.</p>
 <p><strong>bg_sess</strong> is set when you sign in. It keeps you signed in on this device for 30 days, and each visit while signed in extends that by 30 days. It holds a random value; we keep only a scrambled form of it. It's strictly necessary for the sign-in you asked for, so we don't ask first. Signing out ends it; "Sign out on every device" ends all of them.</p>
 <p>If Cloudflare's security check challenges your connection, Cloudflare may set one strictly necessary cookie (cf_clearance) to remember that you passed.</p>
 <p>We use Cloudflare Web Analytics, which is cookieless: it counts page views in aggregate without identifying individual visitors and without following you across other sites.</p>`,
@@ -72,7 +72,7 @@ function sections(op) {
       id: 'why-and-lawful-basis',
       title: 'Why we use it, and our lawful basis',
       now: `<ul>
-<li><strong>Your waitlist address</strong> is used only to send your invite and to match it to the account you open with it. If you are among the first ${WAITLIST_PLACES} people to join, your invite offers you a founding place, which you claim by starting a paid subscription in the ${CLAIM_DAYS} days after the invite. Lawful basis: your <strong>consent</strong>, given when you submit the form. You can withdraw it at any time.</li>
+<li><strong>Your waitlist address</strong> is used only to send your invite and to match it to the account you open with it. If you are among the first ${WAITLIST_PLACES} people to join, your invite offers you a Founder place, which you claim by starting a paid subscription in the ${CLAIM_DAYS} days after the invite. Lawful basis: your <strong>consent</strong>, given when you submit the form. You can withdraw it at any time.</li>
 <li><strong>Security and abuse prevention.</strong> To stop automated abuse of the waitlist, the form counts sign-up attempts from each IP address (for IPv6, each /56 network) using a keyed one-way hash of that address, held only in Cloudflare's short-term cache for up to an hour, never stored with your email address. Lawful basis: our <strong>legitimate interest</strong> in keeping the site and the waitlist working.</li>
 <li><strong>Emails you send us</strong> are used to answer you. Lawful basis: legitimate interest.</li>
 </ul>
@@ -82,7 +82,7 @@ function sections(op) {
 <li><strong>Contract</strong>: to provide your account, your plan and the features you use.</li>
 <li><strong>Legal obligation</strong>: to keep the payment and tax records the law requires.</li>
 <li><strong>Legitimate interest</strong>: security, fraud prevention and improving the service.</li>
-<li><strong>Consent</strong>: marketing messages, optional notifications and joining the founding-members WhatsApp community, which you can switch off at any time.</li>
+<li><strong>Consent</strong>: marketing messages, optional notifications and joining the Founders' WhatsApp community, which you can switch off at any time.</li>
 </ul>
 <p>We will still not sell personal data.</p>`,
     },
@@ -101,14 +101,14 @@ function sections(op) {
 <li><strong>Sign-in</strong>: Google, if you choose Google sign-in.</li>
 <li><strong>Email delivery</strong>: named here before launch.</li>
 </ul>
-<p>If you choose to join the founding-members WhatsApp community, WhatsApp (Meta) handles your phone number under its own terms and privacy policy, and other members of the community may see it.</p>`,
+<p>If you choose to join the Founders' WhatsApp community, WhatsApp (Meta) handles your phone number under its own terms and privacy policy, and other members of the community may see it.</p>`,
     },
     {
       // Legal 11-12 (via 6c): ships now, gate marker dropped. Advertising the community is fine; no join link, QR
       // code or number collection before launch (tests/content.test.js holds that).
       id: 'founding-community',
-      title: 'Founding-members community',
-      now: `<p>If you choose to join our founding-members WhatsApp community, other members and our team can see your WhatsApp name and phone number, and WhatsApp (Meta) handles the messages under its own privacy policy. We use your number there only to add you, to remove you when you leave the founding programme, close your account or self-exclude, and to read what you post. Joining is optional.</p>`,
+      title: "Founders' community",
+      now: `<p>If you choose to join our Founders' WhatsApp community, other members and our team can see your WhatsApp name and phone number, and WhatsApp (Meta) handles the messages under its own privacy policy. We use your number there only to add you, to remove you when you leave The Founder Program, close your account or self-exclude, and to read what you post. Joining is optional.</p>`,
       launch: SAME,
     },
     {

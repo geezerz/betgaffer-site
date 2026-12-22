@@ -25,7 +25,7 @@ test('every printed offer percentage is derived from DISCOUNT_PCT / TOPUP_BONUS_
   // No literal "<digits>%" in the module's code: B1's title, SUMMARY and the sentences use the constants.
   assert.deepEqual(code.match(/\d+%/g) ?? [], []);
   assert.ok(F.BENEFITS[0].title.startsWith(`${F.DISCOUNT_PCT}% off`));
-  assert.ok(F.SUMMARY.startsWith(`Founding members get ${F.DISCOUNT_PCT}% off`));
+  assert.ok(F.SUMMARY.startsWith(`Founders get ${F.DISCOUNT_PCT}% off`));
 });
 
 test('Legal addendum 2 + D322: no variant says "every payment", "double" or "% more Credits" without "plan"; the Features summary is variant 0\'s line', () => {
@@ -58,7 +58,7 @@ test('the waitlist cap in config is the founding waitlist cap', () => {
 
 test('CTA_TEASER: the subtle benefit line under every variant\'s CTA (operator, 2026-10-19)', () => {
   assert.ok(Object.isFrozen(F.CTA_TEASER));
-  assert.equal(md(F.CTA_TEASER), 'Founding members: **30% off** while subscribed, **25% more plan Credits**, early access.');
+  assert.equal(md(F.CTA_TEASER), 'Founders: **30% off** while subscribed, **25% more plan Credits**, early access.');
   assert.equal(F.CTA_TEASER.filter((s) => s.offer).length, 2, 'only the two percentages are tagged offer');
 });
 
@@ -84,7 +84,7 @@ test('benefits: five, in programme order, each with a title and one sentence', (
   // Legal addendum 5 (11-12): exact cards.
   const [b1, b2, , b5] = F.BENEFITS;
   assert.equal(b1.title, '30% off while you stay subscribed');
-  assert.equal(b1.text, 'Founding members get 30% off their subscription payments while they stay subscribed. When it starts depends on how you got your place: see the Subscription Terms.');
+  assert.equal(b1.text, 'Founders get 30% off their subscription payments while they stay subscribed. When it starts depends on how you got your place: see the Subscription Terms.');
   assert.equal(b2.title, '25% more plan Credits');
   assert.equal(b2.text, "Your plan's monthly Credit allowance gets 25% more, on any paid plan.");
   assert.equal(b5.text, "New features reach you at least 72 hours before everyone else, and you help shape them while they're built. Fixes, security updates and legally required changes go to everyone at once.");
@@ -102,15 +102,15 @@ test('plans are the operator-decided prices (2026-10-08)', () => {
 // Typed out from the spec table on purpose (never derived from founding.js): **bold** marks the words
 // the card highlights (bold, in the accent colour).
 const SPEC_VARIANTS = Object.freeze([
-  ['Be one of our **500 founding members.**', 'Founding members get **30% off** subscription payments while they stay subscribed · **25% more plan Credits** · **20% extra** on top-ups · **early access** to new features · **priority support**'],
-  ['**30% off** while you stay subscribed', 'Founding members get **30%** off their subscription payments while they stay subscribed. There are **500 founding places**.'],
-  ['Reserve your **founding place**', 'The first **500** people on the waitlist get a founding place, claimed with a paid subscription within **30 days** of launch. Joining the waitlist is **free**.'],
-  ["Your plan's Credits, **25% more**", 'Founding members get **25% more plan Credits** every month on any paid plan, and **20% extra** Credits on every top-up.'],
-  ['See new features **before everyone else**', "Founding members get **early access** to new features and help **shape them** while they're built."],
-  ['Help when you need it, **first**', '**Priority support** on any paid plan, plus a founding-members **WhatsApp community** with our team.'],
-  ['Only **500 founding places**', 'The first **500** people on the waitlist reserve them. Any not claimed in time go to the first subscribers at launch.'],
-  ['Founding benefits that **stay with you**', 'Stay subscribed and keep your **30% off**, **25% more plan Credits** and **priority support**.'],
-  ['Get the **founding member** badge', 'A **founding badge**, **30% off** and **25% more plan Credits**, for our **500 founding members**.'],
+  ['Be one of our **500 Founders.**', 'Founders get **30% off** subscription payments while they stay subscribed · **25% more plan Credits** · **20% extra** on top-ups · **early access** to new features · **priority support**'],
+  ['**30% off** while you stay subscribed', 'Founders get **30%** off their subscription payments while they stay subscribed. There are **500 Founder places**.'],
+  ['Reserve your **Founder place**', 'The first **500** people on the waitlist get a Founder place, claimed with a paid subscription within **30 days** of launch. Joining the waitlist is **free**.'],
+  ["Your plan's Credits, **25% more**", 'Founders get **25% more plan Credits** every month on any paid plan, and **20% extra** Credits on every top-up.'],
+  ['See new features **before everyone else**', "Founders get **early access** to new features and help **shape them** while they're built."],
+  ['Help when you need it, **first**', "**Priority support** on any paid plan, plus a Founders' **WhatsApp community** with our team."],
+  ['Only **500 Founder places**', 'The first **500** people on the waitlist reserve them. Any not claimed in time go to the first subscribers at launch.'],
+  ['Founder benefits that **stay with you**', 'Stay subscribed and keep your **30% off**, **25% more plan Credits** and **priority support**.'],
+  ['Get the **Founder** badge', 'A **Founder badge**, **30% off** and **25% more plan Credits**, for our **500 Founders**.'],
   ['Coming at launch: **the Ticket Builder**', "You'll be able to set your stake and target odds and get a ticket built from our model's rated picks, to your rules."],
 ]);
 /** Segments -> the spec's **markdown** form. */
@@ -127,7 +127,7 @@ describe('VARIANTS: the founding card copy (spec §16.5)', () => {
   });
 
   test('variants 4 and 9 carry the corrected spec copy (plan C amendments)', () => {
-    assert.equal(md(F.VARIANTS[3].line), 'Founding members get **25% more plan Credits** every month on any paid plan, and **20% extra** Credits on every top-up.');
+    assert.equal(md(F.VARIANTS[3].line), 'Founders get **25% more plan Credits** every month on any paid plan, and **20% extra** Credits on every top-up.');
     assert.equal(md(F.VARIANTS[7].line), 'Stay subscribed and keep your **30% off**, **25% more plan Credits** and **priority support**.');
   });
 
@@ -156,8 +156,8 @@ describe('VARIANTS: the founding card copy (spec §16.5)', () => {
 
   test('the place counts track the constants (D363: 500, never 1,000)', () => {
     const text = (v) => [...v.heading, ...v.line].map((s) => s.t).join('');
-    assert.match(text(F.VARIANTS[0]), /500 founding members/);
-    assert.match(text(F.VARIANTS[6]), /^Only 500 founding placesThe first 500 people on the waitlist reserve them\./);
+    assert.match(text(F.VARIANTS[0]), /500 Founders/);
+    assert.match(text(F.VARIANTS[6]), /^Only 500 Founder placesThe first 500 people on the waitlist reserve them\./);
     assert.ok(F.VARIANTS.every((v) => !/1,?000|launch places/.test(text(v))), 'never 1,000, never a launch pool');
   });
 
@@ -176,10 +176,10 @@ describe('VARIANTS: the founding card copy (spec §16.5)', () => {
       const t = `<p>${md(v.heading)}</p><p>${md(v.line)}</p>`.replace(/\*\*/g, '');
       assert.deepEqual(findBanned(t), [], `variant ${i + 1}`);
       // Variant 3 (index 2) carries the one approved claim window (Legal addendum 2); no other card may commit to a time.
-      assert.deepEqual(commitmentSentences(t), i === 2 ? ['the first 500 people on the waitlist get a founding place, claimed with a paid subscription within 30 days of launch.'] : [], `variant ${i + 1}`);
+      assert.deepEqual(commitmentSentences(t), i === 2 ? ['the first 500 people on the waitlist get a founder place, claimed with a paid subscription within 30 days of launch.'] : [], `variant ${i + 1}`);
     }
     // Premise: both scans fire on this kind of copy.
-    assert.deepEqual(findBanned('<p>A sure bet for founding members.</p>'), ['sure bet']);
+    assert.deepEqual(findBanned('<p>A sure bet for Founders.</p>'), ['sure bet']);
     assert.equal(commitmentSentences('<p>Priority support within 12 hours.</p>').length, 1);
   });
 });
@@ -205,7 +205,7 @@ describe('variantFor(path): the static variant of a page', () => {
     const map = F.PAGE_VARIANTS;
     assert.ok(Object.isFrozen(map));
     assert.equal(map['/'], 0, "operator's pick (2026-10-08): the home page leads with variant 1");
-    assert.equal(F.VARIANTS[F.variantFor('/')].heading.map((x) => x.t).join(''), 'Be one of our 500 founding members.');
+    assert.equal(F.VARIANTS[F.variantFor('/')].heading.map((x) => x.t).join(''), 'Be one of our 500 Founders.');
     const values = Object.values(map);
     assert.ok(values.every((i) => Number.isInteger(i) && i >= 0 && i < F.VARIANTS.length), String(values));
     assert.equal(new Set(values).size, values.length, `distinct: ${JSON.stringify(map)}`);

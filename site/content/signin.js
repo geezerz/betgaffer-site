@@ -7,17 +7,17 @@ import { CLAIM_DAYS, WAITLIST_PLACES } from '../lib/founding.js';
 export const META = Object.freeze({
   path: '/signin/',
   title: 'Sign in',
-  description: 'Sign in with the email you joined the founders list with to see your place and your link.',
+  description: 'Sign in with the email you joined The Founder Program with to see your place and your link.',
   noindex: true,
 });
 
 export function render() {
   return `<section class="bg-wl-result bg-si" data-signin data-places="${WAITLIST_PLACES}" data-claim-days="${CLAIM_DAYS}" aria-labelledby="si-h">
-<p class="t-lbl">Founders list</p>
-<h1 class="t-d2" id="si-h">Sign in to your founding place</h1>
+<p class="t-lbl">The Founder Program</p>
+<h1 class="t-d2" id="si-h">Sign in to your Founder place</h1>
 <noscript><p class="t-b">Signing in needs JavaScript. You can still join on the <a href="/waitlist/">founders page</a>.</p></noscript>
 <div data-signin-step="email">
-<p class="t-b">${escHtml("Enter the email you joined with. We'll send you a 6-digit code. New here? The same step puts you on the founders list.")}</p>
+<p class="t-b">${escHtml("Enter the email you joined with. We'll send you a 6-digit code. New here? The same step puts you on the list for The Founder Program.")}</p>
 ${waitlistForm({ idPrefix: 'si', places: false, signin: true })}
 </div>
 <div data-signin-code-slot hidden></div>

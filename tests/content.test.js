@@ -320,7 +320,7 @@ test('privacy: NDPA 2023 content, the Cloudflare transfer, retention, rights, br
     'Nigeria Data Protection Act 2023',
     'Nigeria Data Protection Commission',
     'your email address and the time you submitted it',
-    'We set two cookies when you join the founders list',
+    'We set two cookies when you join the list for The Founder Program',
     'Cloudflare Web Analytics',
     'cookieless',
     'Cloudflare, Inc.',
@@ -536,19 +536,19 @@ describe('policy pages (Plan A Task 7, spec §4 and §9)', () => {
     assert.equal(terms.LAST_UPDATED, '2026-12-16');
   });
 
-  test('terms: a "Founding Member Programme" section, id="founding", right after subscriptions, in the contents', () => {
+  test('terms: a "The Founder Program (FP)" section, id="founding", right after subscriptions, in the contents', () => {
     const html = renderPage('terms');
     const ids = [...html.matchAll(/<section class="ct-sec" id="([a-z0-9-]+)"/g)].map((m) => m[1]);
     assert.equal(ids[ids.indexOf('subscriptions') + 1], 'founding', `order: ${ids.join(', ')}`);
-    assert.ok(terms.SECTION_TITLES.includes('Founding Member Programme'));
-    assert.match(section(html, 'founding'), /<h2 class="ct-sec__h" id="founding-h">.*Founding Member Programme<\/h2>/);
+    assert.ok(terms.SECTION_TITLES.includes('The Founder Program (FP)'));
+    assert.match(section(html, 'founding'), /<h2 class="ct-sec__h" id="founding-h">.*The Founder Program \(FP\)<\/h2>/);
     assert.ok(html.includes('href="#founding"'), 'contents link');
   });
 
   test('terms #founding: the Now column is the spec §4 text', () => {
     const { now } = cols(section(renderPage('terms'), 'founding'));
-    assert.equal(now, `Now (this site) Joining the founding waitlist reserves one of ${F.WAITLIST_PLACES} waitlist places for the first `
-      + `${F.WAITLIST_PLACES} people to join. It costs nothing and creates no account. Founding status itself starts only when you `
+    assert.equal(now, `Now (this site) Joining the waitlist for The Founder Program reserves one of ${F.WAITLIST_PLACES} waitlist places for the first `
+      + `${F.WAITLIST_PLACES} people to join. It costs nothing and creates no account. Founder status itself starts only when you `
       + 'start a paid subscription after launch.');
   });
 
@@ -556,7 +556,7 @@ describe('policy pages (Plan A Task 7, spec §4 and §9)', () => {
     const sec = section(renderPage('terms'), 'founding');
     const { launch } = cols(sec);
     for (const s of [
-      `${n(F.TOTAL_PLACES)} founding places`,
+      `${n(F.TOTAL_PLACES)} Founder places`,
       `within ${F.CLAIM_DAYS} days of the invite`, `${F.GRACE_DAYS} days' grace`, `at least ${F.EARLY_ACCESS_HOURS} hours`,
       `within ${F.SUPPORT_REPLY_HOURS} hours`, `${F.DISCOUNT_PCT}% off`, `${F.TOPUP_BONUS_PCT}% extra`, '25% more plan Credits',
       "the plan's monthly Credit allowance plus 25%",
@@ -577,7 +577,7 @@ describe('policy pages (Plan A Task 7, spec §4 and §9)', () => {
       `The total is always ${n(F.TOTAL_PLACES)}.`,
       'first come, first served by the date of their first paid subscription',
       'subscribing before the invite arrives also claims it',
-      `There are ${n(F.TOTAL_PLACES)} founding places in total, all of them waitlist places.`,
+      `There are ${n(F.TOTAL_PLACES)} Founder places in total, all of them waitlist places.`,
       `People who join after the first ${n(F.WAITLIST_PLACES)} stay on the waitlist and are invited too. They get a place only if one comes free.`,
       'Free trials and the free account never count.',
       'refunded (including the 7-day cooling-off refund) or charged back does not count, and any place it earned is released',
@@ -586,13 +586,13 @@ describe('policy pages (Plan A Task 7, spec §4 and §9)', () => {
       'not transferable',
       'no cash value',
       "It doesn't combine with other percentage discounts, such as a challenge reward: the bigger one applies to that payment.",
-      'We will not reduce your founding benefits while you hold the status.',
-      'founding members get an equal or better replacement, with 30 days\' notice',
+      'We will not reduce your Founder benefits while you hold the status.',
+      'Founders get an equal or better replacement, with 30 days\' notice',
       'It also ends if you close your account, or if we close it for a breach of these terms or fraud',
       `you have ${F.GRACE_DAYS} days' grace from the end of that period`,
       'Turning off auto-renewal is not a lapse while your paid period runs.',
       'ranked highest by how early they first paid, how consistently they have subscribed and how much they have spent',
-      'Founding members can give us feedback on what we build, by email to support@betgaffer.com or, if they choose to join it, in the founding-members WhatsApp community. Early access to new features starts when it launches.',
+      "Founders can give us feedback on what we build, by email to support@betgaffer.com or, if they choose to join it, in the Founders' WhatsApp community. Early access to new features starts when it launches.",
     ]) assert.ok(launch.includes(s), `founding launch column says: ${s}`);
   });
 
@@ -603,16 +603,16 @@ describe('policy pages (Plan A Task 7, spec §4 and §9)', () => {
       'Waitlist places not claimed in time go to the earliest-paying subscriber without a place: first come, first served by the date of their first paid subscription.',
       'A place released later passes as set out under "When it ends".',
       // 5
-      'Founding status starts with the first paid subscription that claims a place: a successful payment for a paid plan.',
+      'Founder status starts with the first paid subscription that claims a place: a successful payment for a paid plan.',
       // 6
-      `founding members get an equal or better replacement, with ${F.NOTICE_DAYS} days' notice.`,
-      // 8 (operator decision): claiming a founding place requires a verified phone number.
+      `Founders get an equal or better replacement, with ${F.NOTICE_DAYS} days' notice.`,
+      // 8 (operator decision): claiming a Founder place requires a verified phone number.
       'claiming a place requires a verified phone number',
       // 9
       `25% more plan Credits means the plan's monthly Credit allowance plus 25%, every month, and the limit on how many plan Credits you can hold rises by 25% too. As for every member, new plan Credits aren't added while you're at that limit. Top-ups get ${F.TOPUP_BONUS_PCT}% extra Credits instead.`,
     ]) assert.ok(launch.includes(s), `founding launch column says: ${s}`);
     for (const gone of ['and any place released later, go to', 'a verified phone number is checked', 'never double',
-      'Founding status starts with your first paid subscription']) {
+      'Founder status starts with your first paid subscription']) {
       assert.ok(!launch.includes(gone), `no longer says: ${gone}`);
     }
     // The release sentence points at a section part that exists.
@@ -643,7 +643,7 @@ describe('policy pages (Plan A Task 7, spec §4 and §9)', () => {
     const { now } = cols(section(renderPage('privacy'), 'why-and-lawful-basis'));
     for (const s of [
       'Your waitlist address is used only to send your invite and to match it to the account you open with it.',
-      `If you are among the first ${F.WAITLIST_PLACES} people to join, your invite offers you a founding place, which you claim by starting a paid subscription in the ${F.CLAIM_DAYS} days after the invite.`,
+      `If you are among the first ${F.WAITLIST_PLACES} people to join, your invite offers you a Founder place, which you claim by starting a paid subscription in the ${F.CLAIM_DAYS} days after the invite.`,
     ]) assert.ok(now.includes(s), `privacy says: ${s}`);
     const t = visibleText(renderPage('privacy'));
     assert.doesNotMatch(t, /used only to tell you when your invite is ready/, 'old purpose gone');
@@ -651,9 +651,9 @@ describe('policy pages (Plan A Task 7, spec §4 and §9)', () => {
     assert.doesNotMatch(t, /At launch we use your address only/, 'no restatement of the purpose');
   });
 
-  test('privacy: the launch column adds the phone number verified to claim a founding place (operator decision)', () => {
+  test('privacy: the launch column adds the phone number verified to claim a Founder place (operator decision)', () => {
     const { now, launch } = cols(section(renderPage('privacy'), 'what-we-collect'));
-    assert.ok(launch.includes("A phone number, which you'll verify to claim a founding place and which we'll use if you join the founding-members WhatsApp community."), launch);
+    assert.ok(launch.includes("A phone number, which you'll verify to claim a Founder place and which we'll use if you join the Founders' WhatsApp community."), launch);
     assert.ok(now.includes('no phone number'), 'today: still no phone number');
   });
 
@@ -665,10 +665,10 @@ describe('policy pages (Plan A Task 7, spec §4 and §9)', () => {
     assert.ok(processors.includes('Paystack'), 'premise: this is the processors list');
     assert.doesNotMatch(processors, /WhatsApp/, 'WhatsApp is not a processor');
     assert.ok(sec.indexOf('WhatsApp') > sec.indexOf('</ul>'), 'the WhatsApp line follows the list');
-    assert.ok(launch.includes('If you choose to join the founding-members WhatsApp community, WhatsApp (Meta) handles your phone number '
+    assert.ok(launch.includes("If you choose to join the Founders' WhatsApp community, WhatsApp (Meta) handles your phone number "
       + 'under its own terms and privacy policy, and other members of the community may see it.'), launch);
     const basis = cols(section(html, 'why-and-lawful-basis')).launch;
-    assert.ok(basis.includes('Consent: marketing messages, optional notifications and joining the founding-members WhatsApp community'), basis);
+    assert.ok(basis.includes("Consent: marketing messages, optional notifications and joining the Founders' WhatsApp community"), basis);
   });
 
   test('privacy: consent is asked before any other use of waitlist addresses', () => {
@@ -928,16 +928,16 @@ describe('features (teaser copy spec 2026-11-12, section A)', () => {
     assert.ok(sec, 'a founding section');
     const offer = find(sec, (n) => n.attrs['data-figure'] === 'offer');
     assert.ok(offer, 'the summary is an offer figure');
-    assert.equal(textOf(offer), 'Founding members get 30% off subscription payments while they stay subscribed · 25% more plan Credits · 20% extra on top-ups · early access to new features · priority support');
+    assert.equal(textOf(offer), 'Founders get 30% off subscription payments while they stay subscribed · 25% more plan Credits · 20% extra on top-ups · early access to new features · priority support');
     assert.equal(TOTAL_PLACES, 500, 'premise (D363): the heading prints 500');
-    assert.equal(textOf(find(sec, (n) => n.tag === 'h2')), 'Be one of our 500 founding members.');
+    assert.equal(textOf(find(sec, (n) => n.tag === 'h2')), 'Be one of our 500 Founders.');
     const terms = findAll(sec, (n) => n.tag === 'a' && n.attrs.href === '/terms/#founding');
     assert.equal(terms.length, 1);
     assert.equal(textOf(terms[0]), 'When each benefit starts: Subscription Terms');
     const btn = findAll(sec, (n) => n.tag === 'a' && cls(n, 'bg-btn--primary'));
     assert.equal(btn.length, 1);
     assert.equal(btn[0].attrs.href, '/waitlist/');
-    assert.equal(textOf(btn[0]), 'Join the founding waitlist');
+    assert.equal(textOf(btn[0]), 'Join The Founder Program');
     assert.deepEqual(percentagesOutsideOffers(html), []);
     // Order: the features, then pricing, then the founding summary.
     const at = (c) => html.indexOf(`class="ct-fsec ${c}`);
@@ -947,7 +947,7 @@ describe('features (teaser copy spec 2026-11-12, section A)', () => {
   test('the embedded waitlist form is gone (the form lives on /waitlist/)', () => {
     const plain = features.render(cfg());
     assert.doesNotMatch(plain, /<form\b|data-waitlist|action="\/api\/waitlist"/);
-    assert.ok(!/Founding waitlist<\/h2>/.test(plain));
+    assert.ok(!/The Founder Program<\/h2>/.test(plain));
     assert.equal(features.render.length, 1, 'render(cfg): no options argument left over from the embedded form');
   });
 
@@ -975,7 +975,7 @@ describe('features (teaser copy spec 2026-11-12, section A)', () => {
 
 test('Terms: priority support is stated as Legal cleared it (Addendum 3, c976fd471)', () => {
   const html = terms.render(cfg());
-  assert.ok(html.includes("<p>Priority support means a first reply from a person within 24 hours of a message to support@betgaffer.com, every day, while you're a founding member on a paid plan. A first reply isn't always a full answer.</p>"));
+  assert.ok(html.includes("<p>Priority support means a first reply from a person within 24 hours of a message to support@betgaffer.com, every day, while you're a Founder on a paid plan. A first reply isn't always a full answer.</p>"));
   assert.doesNotMatch(html, /Priority support covers messages/);
 });
 
@@ -987,12 +987,12 @@ test('Terms: the discount line is Legal addendum 6 (4df74b3fc), the source rule'
 
 test("Terms: the founding-members community as Legal cleared it (882ef16fc, operator R-214 community = yes)", () => {
   const html = terms.render(cfg());
-  assert.ok(html.includes("<p>You can choose to join a founding-members WhatsApp community with our team. Joining is optional. Other members of the community can see your WhatsApp name and phone number, and WhatsApp's own terms apply there. We remove you if you lose your founding place, close your account or self-exclude. The community is for feedback and news about BetGaffer; we don't sell picks or take bets there.</p>"));
+  assert.ok(html.includes("<p>You can choose to join a Founders' WhatsApp community with our team. Joining is optional. Other members of the community can see your WhatsApp name and phone number, and WhatsApp's own terms apply there. We remove you if you lose your Founder place, close your account or self-exclude. The community is for feedback and news about BetGaffer; we don't sell picks or take bets there.</p>"));
 });
 
 test('Privacy: the founding-members community section as Legal cleared it, with no way to join before launch', () => {
   const html = privacy.render(cfg());
-  assert.ok(privacy.SECTION_TITLES.includes('Founding-members community'));
-  assert.ok(html.includes("If you choose to join our founding-members WhatsApp community, other members and our team can see your WhatsApp name and phone number, and WhatsApp (Meta) handles the messages under its own privacy policy. We use your number there only to add you, to remove you when you leave the founding programme, close your account or self-exclude, and to read what you post. Joining is optional."));
+  assert.ok(privacy.SECTION_TITLES.includes("Founders' community"));
+  assert.ok(html.includes("If you choose to join our Founders' WhatsApp community, other members and our team can see your WhatsApp name and phone number, and WhatsApp (Meta) handles the messages under its own privacy policy. We use your number there only to add you, to remove you when you leave The Founder Program, close your account or self-exclude, and to read what you post. Joining is optional."));
   assert.doesNotMatch(html, /chat\.whatsapp\.com|wa\.me\/|whatsapp\.com\/channel|qr/i, 'Legal: no join link or QR code before launch');
 });

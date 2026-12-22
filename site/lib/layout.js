@@ -20,7 +20,7 @@ export const NAV = Object.freeze([
   Object.freeze({ href: '/', label: 'Predictions' }),
   Object.freeze({ href: '/our-record/', label: 'Our Record' }),
   Object.freeze({ href: '/features/', label: 'Features' }),
-  Object.freeze({ href: '/waitlist/', label: 'Founding', cls: 'bg-topbar__founding', section: true }),
+  Object.freeze({ href: '/waitlist/', label: 'Founders', cls: 'bg-topbar__founding', section: true }),
 ]);
 
 const BLOG_NAV = Object.freeze({ href: '/blog/', label: 'Blog', section: true });

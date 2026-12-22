@@ -4,7 +4,7 @@
 // no board.json, no pages. A bad file throws and fails the build, exactly as a bad day file does.
 //
 // The rows past the free ones are never in this HTML: streaks/gated.json is AES-GCM ciphertext that
-// the build copies unchanged, and functions/api/gate.js opens it for a visitor on the founders list.
+// the build copies unchanged, and functions/api/gate.js opens it for a visitor on the list for The Founder Program.
 
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -142,9 +142,9 @@ const OFFER = `${DISCOUNT_PCT}% off subscription payments while they stay subscr
 
 function ctaHtml(id, formPrefix = 'sk') {
   return `<section class="sk-cta" aria-labelledby="cta-${id}">
-<p class="t-lbl">Founding members · ${fmtInt(TOTAL_PLACES)} places</p>
+<p class="t-lbl">Founders · ${fmtInt(TOTAL_PLACES)} places</p>
 <h2 id="cta-${id}">Be one of our first ${fmtInt(TOTAL_PLACES)} members</h2>
-<p data-figure="offer">Founding members get ${OFFER}, early access to new features and priority support.</p>
+<p data-figure="offer">Founders get ${OFFER}, early access to new features and priority support.</p>
 ${waitlistForm({ idPrefix: formPrefix, places: false })}
 </section>`;
 }
@@ -152,12 +152,12 @@ ${waitlistForm({ idPrefix: formPrefix, places: false })}
 function lockHtml(id, headline, gated) {
   // Without gated.json no join opens the board (DROP 1: the unlock ships with the D1 waitlist), so the card promises nothing it can't do.
   const open = gated
-    ? `<h2 id="lk-${id}">Join the founders list to see the full board</h2>
-<p data-figure="offer">The board opens straight away on this device. Founding members also get ${OFFER}.</p>
+    ? `<h2 id="lk-${id}">Join The Founder Program to see the full board</h2>
+<p data-figure="offer">The board opens straight away on this device. Founders also get ${OFFER}.</p>
 ${waitlistForm({ idPrefix: 'sk', places: false })}
 <p class="sk-lock__alt">Already on the list? Enter the same email and the board opens.</p>`
-    : `<h2 id="lk-${id}">Join the founders list</h2>
-<p data-figure="offer">Founding members get ${OFFER}.</p>
+    : `<h2 id="lk-${id}">Join The Founder Program</h2>
+<p data-figure="offer">Founders get ${OFFER}.</p>
 ${waitlistForm({ idPrefix: 'sk', places: false })}`;
   return `<section class="sk-lock sk-gated" data-lock aria-labelledby="lk-${id}">
 <p class="sk-lock__n">${LOCK_ICON}${escHtml(headline)}</p>

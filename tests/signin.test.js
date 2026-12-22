@@ -461,12 +461,12 @@ test('welcome and code emails: plain text + HTML twin, the place, the rule, the 
   for (const part of [w.text, `${w.html.replace(/<[^>]+>/g, '')} ${w.html}`.replace(/&#39;/g, "'")]) {
     for (const want of ['Welcome to The Founder Program (FP) 🎉', "You're one of the very first people to believe in BetGaffer", '#7',
       // D691: the first 500 PAID members; the place is reserved for 30 days from the launch invite (Subscription Terms "Places", founding.confirm_days)
-      "Founding places go to our first 500 paid members, and yours is reserved. When we launch, we'll email you an invite: start a paid subscription within 30 days of that email and the place is yours. After 30 days, an unclaimed place passes to the next paying member.",
+      "Founder places go to our first 500 paid members, and yours is reserved. When we launch, we'll email you an invite: start a paid subscription within 30 days of that email and the place is yours. After 30 days, an unclaimed place passes to the next paying member.",
       // D695 (#1372): the four founder lines, no wider than the terms
       "🚀 You're invited to try new features before everyone else and review them while they're built. We read every review.",
       '🗳️ Founder polls: from time to time we ask you to vote on choices about BetGaffer, and your vote carries extra weight.',
       '🎟️ When we hold BetGaffer events, you get extra access, such as early booking or members-only sessions.',
-      "💬 You can join the FP WhatsApp community with our team, for your feedback and our news.",
+      "💬 You can join the Founders' WhatsApp community with our team, for your feedback and our news.",
       "On the Elite plan, a BetGaffer Founder pack comes to you once, after your place is active and the refund window on that payment has closed. We tell you what's in it and confirm your delivery address before we send it.",
       '30% off your subscription payments while you stay subscribed', '25% more plan Credits on any paid plan', '20% extra on every Credit top-up',
       'betgaffer.com/terms/#founding', link, 'betgaffer.com/signin/', 'The BetGaffer team 💚', "We're not a bookmaker"]) {

@@ -53,15 +53,15 @@ export function welcomeEmail({ place, link }) {
   // D691: the place is reserved for the first WAITLIST_PLACES; it is claimed with a paid subscription within CLAIM_DAYS of the launch invite
   // (Subscription Terms "Places"; founding.confirm_days = 30). Past them, the person is invited too but gets a place only if one comes free.
   const rule = place <= WAITLIST_PLACES
-    ? `Founding places go to our first ${TOTAL_PLACES} paid members, and yours is reserved. When we launch, we'll email you an invite: start a paid subscription within ${CLAIM_DAYS} days of that email and the place is yours. After ${CLAIM_DAYS} days, an unclaimed place passes to the next paying member.`
-    : `Founding places go to our first ${TOTAL_PLACES} paid members, and the first ${WAITLIST_PLACES} on the list are reserved. We'll email you an invite at launch too: any reserved place not claimed within ${CLAIM_DAYS} days goes to the earliest paying member without one.`;
+    ? `Founder places go to our first ${TOTAL_PLACES} paid members, and yours is reserved. When we launch, we'll email you an invite: start a paid subscription within ${CLAIM_DAYS} days of that email and the place is yours. After ${CLAIM_DAYS} days, an unclaimed place passes to the next paying member.`
+    : `Founder places go to our first ${TOTAL_PLACES} paid members, and the first ${WAITLIST_PLACES} on the list are reserved. We'll email you an invite at launch too: any reserved place not claimed within ${CLAIM_DAYS} days goes to the earliest paying member without one.`;
   const hello = "You're one of the very first people to believe in BetGaffer, before anyone else did. That trust means the world to us, and you'll always hold a special place in our hearts. 💚";
   // Each line exists in the Subscription Terms (#founding, incl. the D695 founder lines) or on /pricing/; no promise lives only here.
   const shape = [
     "🚀 You're invited to try new features before everyone else and review them while they're built. We read every review.",
     '🗳️ Founder polls: from time to time we ask you to vote on choices about BetGaffer, and your vote carries extra weight.',
     '🎟️ When we hold BetGaffer events, you get extra access, such as early booking or members-only sessions.',
-    '💬 You can join the FP WhatsApp community with our team, for your feedback and our news.',
+    "💬 You can join the Founders' WhatsApp community with our team, for your feedback and our news.",
     '⚡ Priority support from a person on our team, every day.',
   ];
   const perks = [

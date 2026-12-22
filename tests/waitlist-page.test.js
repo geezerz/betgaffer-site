@@ -27,23 +27,23 @@ import { commitmentSentences, commitmentViolations } from '../site/lib/commitmen
 const NOW = Date.parse('2026-10-07T22:30:00Z');
 
 // ── spec copy (§2, §3; amendments "Task 4 additions") ──────────────────────────────────────────
-const LEDE = '500 places. Founding members get 30% off subscription payments while they stay subscribed, plus 25% more plan Credits, early access to new features and priority support.';
-const FULL_LINE = "All 500 founding places are reserved. Join anyway and we'll email you if one comes free.";
+const LEDE = '500 places. Founders get 30% off subscription payments while they stay subscribed, plus 25% more plan Credits, early access to new features and priority support.';
+const FULL_LINE = "All 500 Founder places are reserved. Join anyway and we'll email you if one comes free.";
 const STEPS = [
-  ['Join the waitlist.', 'The first 500 people reserve a founding place.'],
+  ['Join the waitlist.', 'The first 500 people reserve a Founder place.'],
   ['Claim it at launch.', "We'll email your invite. Start any paid plan within 30 days of it and the place is yours. Places not claimed in time go to the earliest-paying subscribers without a place."],
   ['Keep it while you subscribe.', 'If your subscription lapses, you have 90 days to come back and keep everything. After that, the place passes to the next member in line.'],
 ];
 const QUESTIONS = [
   ['When does Bet Gaffer launch?', "Invites go out in batches. Join the waitlist and we'll email you when yours is ready."],
   ['What if I miss the 30 days?', "Your place goes to the earliest-paying subscriber without a place. If a place is still free when you subscribe, you'll get it."],
-  ['Does the free account or a free trial count?', "No. Founding status starts with your first paid subscription. A first payment that is refunded or reversed doesn't count."],
-  ['Can I give my place to someone else?', "No. Founding places are personal and can't be transferred or exchanged for anything. Claiming a place needs a verified phone number — one place per number."],
+  ['Does the free account or a free trial count?', "No. Founder status starts with your first paid subscription. A first payment that is refunded or reversed doesn't count."],
+  ['Can I give my place to someone else?', "No. Founder places are personal and can't be transferred or exchanged for anything. Claiming a place needs a verified phone number — one place per number."],
   ['Does the 30% combine with other discounts?', 'No. If another percentage discount applies, you get whichever saves you more.'],
-  ['How does the queue work?', "Your place is your sign-up order, and friends who join with your link move you up, up to a limit. The first 500 at invite time can claim a founding place by subscribing. A referral counts only when the friend's address is new."],
+  ['How does the queue work?', "Your place is your sign-up order, and friends who join with your link move you up, up to a limit. The first 500 at invite time can claim a Founder place by subscribing. A referral counts only when the friend's address is new."],
   ['What if I cancel?', 'You have 90 days after your last paid period ends to subscribe again and keep everything. After that, the place passes to the next member in line.'],
 ];
-const META_DESCRIPTION = '500 founding places. 30% off subscription payments while you stay subscribed, 25% more plan Credits, early access to new features and priority support.';
+const META_DESCRIPTION = '500 Founder places. 30% off subscription payments while you stay subscribed, 25% more plan Credits, early access to new features and priority support.';
 // Join with a code (operator 12-21): the no-JS thanks page sends the visitor to /signin/ for the emailed code.
 const THANKS = 'Check your email for a 6-digit code. To finish joining, enter the same email and the code on the sign-in page. It works for ten minutes.';
 
@@ -87,9 +87,9 @@ const exists = (p) => access(p).then(() => true, () => false);
 // ── the module, without a build ────────────────────────────────────────────────────────────────
 
 describe('site/content/waitlist.js', () => {
-  test('META: /waitlist/, title "Founding members", the spec §3 description', () => {
+  test('META: /waitlist/, title "The Founder Program", the spec §3 description', () => {
     assert.equal(waitlist.META.path, '/waitlist/');
-    assert.equal(waitlist.META.title, 'Founding members');
+    assert.equal(waitlist.META.title, 'The Founder Program');
     assert.equal(waitlist.META.description, META_DESCRIPTION);
   });
 
@@ -120,7 +120,7 @@ describe('site/content/waitlist.js', () => {
       const [slot] = slots;
       assert.equal(slot.tag, 'aside', `variant ${i}`);
       assert.ok(has(slot, 'bg-wrap') && has(slot, 'bg-fd-slot'), `variant ${i}: in the page column`);
-      assert.equal(slot.attrs['aria-label'], 'Founding members');
+      assert.equal(slot.attrs['aria-label'], 'Founders');
       assert.equal(slot.attrs['data-variant'], String(i));
       const cards = findAll(slot, (n) => has(n, 'bg-fd-card'));
       assert.equal(cards.length, 1, `variant ${i}: one card`);
@@ -144,7 +144,7 @@ describe('site/content/waitlist.js', () => {
       // The subtle teaser line under the CTA (operator, 2026-10-19): same on every variant.
       const teaser = find(slot, (n) => has(n, 'bg-fd-card__teaser'));
       assert.equal(teaser.tag, 'p', `variant ${i}: teaser`);
-      assert.equal(textOf(teaser), 'Founding members: 30% off while subscribed, 25% more plan Credits, early access.', `variant ${i}`);
+      assert.equal(textOf(teaser), 'Founders: 30% off while subscribed, 25% more plan Credits, early access.', `variant ${i}`);
       assert.deepEqual(findAll(teaser, (n) => n.tag === 'strong').map((n) => [n.attrs.class, textOf(n)]),
         [['fd-hl', '30% off'], ['fd-hl', '25% more plan Credits']], `variant ${i}: teaser highlights`);
       assert.equal(find(teaser, (n) => n.attrs['data-figure'] === 'offer') && textOf(find(teaser, (n) => n.attrs['data-figure'] === 'offer')),
@@ -164,7 +164,7 @@ describe('site/content/waitlist.js', () => {
       });
       // The button and the close control.
       const a = findAll(slot, (n) => n.tag === 'a');
-      assert.deepEqual(a.map((n) => [n.attrs.href, textOf(n)]), [['/waitlist/', 'See the founding benefits']]);
+      assert.deepEqual(a.map((n) => [n.attrs.href, textOf(n)]), [['/waitlist/', 'See the Founder benefits']]);
       assert.ok(has(a[0], 'bg-btn') && has(a[0], 'bg-btn--primary') && has(a[0], 'bg-btn--glow') && has(a[0], 'bg-fd-card__cta'));
       // Scoped past the dots: carousel buttons too, same tag, a different control (checked below).
       const x = findAll(slot, (n) => n.tag === 'button' && !has(n, 'bg-fd-card__dot'));
@@ -172,7 +172,7 @@ describe('site/content/waitlist.js', () => {
       assert.equal(x[0].attrs.type, 'button');
       assert.ok(x[0].attrs['data-banner-close'] !== undefined, 'data-banner-close');
       assert.ok(x[0].attrs.hidden !== undefined, 'hidden until banner.js runs');
-      assert.equal(x[0].attrs['aria-label'], 'Hide the founding card');
+      assert.equal(x[0].attrs['aria-label'], 'Hide the Founder Program card');
       assert.equal(findAll(slot, (n) => /^h[1-6]$/.test(n.tag)).length, 0, 'no heading element');
       assert.match(html, /^<aside\b/, 'a single top-level element');
       assert.ok(html.trimEnd().endsWith('</aside>'));
@@ -186,7 +186,7 @@ describe('site/content/waitlist.js', () => {
       const html = waitlist.foundingCard(i);
       assert.deepEqual(claimViolations(wrap(html)), [], `variant ${i}`);
       assert.deepEqual(findBanned(html), [], `variant ${i}`);
-      assert.deepEqual(commitmentSentences(html), i === 2 ? ['the first 500 people on the waitlist get a founding place, claimed with a paid subscription within 30 days of launch.'] : [], `variant ${i}: no unapproved time commitment (index 2: the approved claim window)`);
+      assert.deepEqual(commitmentSentences(html), i === 2 ? ['the first 500 people on the waitlist get a founder place, claimed with a paid subscription within 30 days of launch.'] : [], `variant ${i}: no unapproved time commitment (index 2: the approved claim window)`);
       assert.deepEqual(commitmentViolations(html), { unapproved: [], refundable: [] }, `variant ${i}`);
     }
     // Premise: each scan fires on a card.
@@ -221,7 +221,7 @@ describe('/waitlist/ and the founding card in the built site', () => {
 
   test('dist/waitlist/index.html exists; title, description and og tags are the spec\'s', async () => {
     assert.ok(await exists(join(ws.out, 'waitlist/index.html')));
-    assert.match(page, /<title>Founding members — BetGaffer<\/title>/);
+    assert.match(page, /<title>The Founder Program — BetGaffer<\/title>/);
     const meta = (k, v) => find(doc, (n) => n.tag === 'meta' && n.attrs[k] === v)?.attrs.content;
     assert.equal(meta('name', 'description'), META_DESCRIPTION);
     assert.equal(meta('property', 'og:description'), META_DESCRIPTION);
@@ -248,7 +248,7 @@ describe('/waitlist/ and the founding card in the built site', () => {
     const main = find(doc, (n) => n.tag === 'main');
     const h1 = findAll(main, (n) => n.tag === 'h1');
     assert.equal(h1.length, 1);
-    assert.equal(textOf(h1[0]), 'Become a founding member');
+    assert.equal(textOf(h1[0]), 'Become a Founder');
     const preorder = findAll(main, () => true); // every element, in document order
     const at = (pred, what) => {
       const hit = find(main, pred);
@@ -284,7 +284,7 @@ describe('/waitlist/ and the founding card in the built site', () => {
     const hero = find(doc, (n) => n.tag === 'header' && has(n, 'bg-fd__hero'));
     assert.ok(hero, 'the hero header');
     const eyebrow = find(hero, (n) => n.tag === 'p' && has(n, 't-lbl'));
-    assert.equal(textOf(eyebrow), 'Founding members');
+    assert.equal(textOf(eyebrow), 'Founders');
     const lede = find(hero, (n) => textOf(n) === LEDE && n.tag === 'p');
     assert.equal(lede.attrs['data-figure'], 'offer');
   });
@@ -310,13 +310,13 @@ describe('/waitlist/ and the founding card in the built site', () => {
     assert.ok(has(apps, 'bg-fd__count') && has(apps, 'mono'));
   });
 
-  test('the form: the shared waitlist form, button "Join the founding waitlist", the hidden "places taken" line above it', () => {
+  test('the form: the shared waitlist form, button "Join The Founder Program", the hidden "places taken" line above it', () => {
     const form = find(doc, (n) => n.tag === 'form' && n.attrs['data-waitlist'] !== undefined);
     assert.equal(form.attrs.action, '/api/waitlist');
     assert.equal(form.attrs.method, 'post');
     const btn = findAll(form, (n) => n.tag === 'button' && n.attrs.type === 'submit');
     assert.equal(btn.length, 1);
-    assert.equal(textOf(btn[0]), 'Join the founding waitlist');
+    assert.equal(textOf(btn[0]), 'Join The Founder Program');
     const full = findAll(doc, (n) => n.attrs['data-waitlist-full'] !== undefined);
     assert.equal(full.length, 1);
     assert.ok(full[0].attrs.hidden !== undefined, 'hidden until JS sees places_left === 0');
@@ -337,7 +337,7 @@ describe('/waitlist/ and the founding card in the built site', () => {
       assert.ok(textOf(c).includes(b.text), `${b.id} sentence verbatim`);
       if (/%/.test(`${b.title} ${b.text}`)) assert.equal(c.attrs['data-figure'], 'offer', `${b.id} offer figure`);
     });
-    assert.ok(find(doc, (n) => n.tag === 'h2' && textOf(n) === 'What founding members get'));
+    assert.ok(find(doc, (n) => n.tag === 'h2' && textOf(n) === 'What Founders get'));
   });
 
   test('how it works: three numbered steps, verbatim', () => {
@@ -363,10 +363,10 @@ describe('/waitlist/ and the founding card in the built site', () => {
     assert.ok(q5 && /30%/.test(textOf(q5)));
   });
 
-  test('the rules link reads "Read the full programme rules" and the Terms carry that anchor', async () => {
+  test('the rules link reads "Read the full Founder Program rules" and the Terms carry that anchor', async () => {
     const a = findAll(doc, (n) => n.tag === 'a' && n.attrs.href === '/terms/#founding');
     assert.equal(a.length, 1);
-    assert.equal(textOf(a[0]), 'Read the full programme rules');
+    assert.equal(textOf(a[0]), 'Read the full Founder Program rules');
     assert.match(await read('terms/index.html'), /id="founding"/);
   });
 
@@ -444,7 +444,7 @@ describe('/waitlist/ and the founding card in the built site', () => {
       ['We guarantee a better slip.', 'guarantee'], ['Make sure every leg is right.', 'sure'],
       ['See the edge on every leg.', 'edge'], ['Spot value in every market.', 'value'],
       ['Each answer costs Credits.', 'credits'], ['Each answer costs ₦50.', '₦'], ['Right 9 times in 10.', '\\d'],
-      ['Our price beats the market.', 'prices'], ['Free for founding members.', 'free'],
+      ['Our price beats the market.', 'prices'], ['Free for Founders.', 'free'],
     ]) {
       const v = gafferViolations(plant(s));
       assert.ok(v.some((x) => x.includes(hit)), `"${s}" -> ${JSON.stringify(v)}`);
@@ -522,7 +522,7 @@ describe('/waitlist/ and the founding card in the built site', () => {
     assert.equal(loads, 1);
   });
 
-  test('a device on the founders list (bg_fl_h=1) is never asked again: every form becomes the on-the-list note; a join switches them all', async () => {
+  test('a device on the list for The Founder Program (bg_fl_h=1) is never asked again: every form becomes the on-the-list note; a join switches them all', async () => {
     const run = async (cookie) => {
       const d = fakeDocument(page);
       d.cookie = cookie;
@@ -557,7 +557,7 @@ describe('/waitlist/ and the founding card in the built site', () => {
     assert.ok(find(d, (n) => n.tag === 'form' && n.attrs.action === '/api/signin/request' && n.attrs['data-signin-email'] !== undefined));
     assert.ok(find(d, (n) => n.tag === 'input' && n.attrs.name === 'adult' && n.attrs.required !== undefined), '18+ box');
     assert.ok(find(d, (n) => n.attrs['data-signin-code-slot'] !== undefined && n.attrs.hidden !== undefined), 'the code step is built in place once a code is sent');
-    assert.match(visibleText(html), /Enter the email you joined with\. We'll send you a 6-digit code\. New here\? The same step puts you on the founders list\./);
+    assert.match(visibleText(html), /Enter the email you joined with\. We'll send you a 6-digit code\. New here\? The same step puts you on the list for The Founder Program\./);
   });
 
   test('/signin/ flow: email → code → the member panel; a wrong code shows the server\'s line; /api/me only on a joined device', async () => {
@@ -631,7 +631,7 @@ describe('/waitlist/ and the founding card in the built site', () => {
     assert.equal(s.calls[2][1], 'email=ada%40example.com&code=123456');
     const panel = q('[data-member]');
     assert.ok(panel && q('[data-signin-member]').hidden === false && q('[data-signin-code-slot]').hidden === true);
-    assert.match(panel.textContent, /You're number 7 on the founders list\.Founding places go to our first 500 paid members, and yours is reserved\. When we launch, we'll email you an invite: start a paid subscription within 30 days of that email and the place is yours\./);
+    assert.match(panel.textContent, /You're #7 on the list for The Founder Program\.Founder places go to our first 500 paid members, and yours is reserved\. When we launch, we'll email you an invite: start a paid subscription within 30 days of that email and the place is yours\./);
     assert.equal(q('#si-link').value, ME.link);
     assert.match(panel.textContent, /2 friends joined with your link/);
 
@@ -671,7 +671,7 @@ describe('/waitlist/ and the founding card in the built site', () => {
     const step = d.querySelector('form[data-signin-code]');
     const code = step && step.querySelector('input[name="code"]');
     assert.ok(code, 'the code step opens under the form');
-    assert.equal(step.querySelector('.bg-code__go').textContent, 'Join the founders list');
+    assert.equal(step.querySelector('.bg-code__go').textContent, 'Join The Founder Program');
     assert.equal(d.querySelectorAll('[data-waitlist-onlist]').length, 0, 'not on the list before the code');
     code.value = '123456';
     fire(code, 'input');

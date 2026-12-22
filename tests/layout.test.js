@@ -211,11 +211,11 @@ test('the wordmark is HTML text Bet<em>Gaffer</em> linking home with an accessib
 
 test('the nav carries Predictions, Our Record, Features, Founding in order (spec §2)', () => {
   assert.deepEqual(NAV.map((n) => [n.href, n.label]),
-    [['/', 'Predictions'], ['/our-record/', 'Our Record'], ['/features/', 'Features'], ['/waitlist/', 'Founding']]);
+    [['/', 'Predictions'], ['/our-record/', 'Our Record'], ['/features/', 'Features'], ['/waitlist/', 'Founders']]);
   const html = base();
   const nav = html.match(/<nav class="bg-topbar__nav"[\s\S]*?<\/nav>/)[0];
   const links = [...nav.matchAll(/<a ([^>]*)>([^<]+)<\/a>/g)];
-  assert.deepEqual(links.map((m) => m[2]), ['Predictions', 'Our Record', 'Features', 'Founding']);
+  assert.deepEqual(links.map((m) => m[2]), ['Predictions', 'Our Record', 'Features', 'Founders']);
   // Only the Founding item carries the accent class.
   assert.deepEqual(links.map((m) => /class="bg-topbar__founding"/.test(m[1])), [false, false, false, true]);
   assert.match(links[3][1], /href="\/waitlist\/"/);
@@ -234,11 +234,11 @@ test('aria-current="page" is on the active nav item only', () => {
   }
 });
 
-test('Founding is the current nav item on /waitlist/ and every page under it', () => {
+test('Founders is the current nav item on /waitlist/ and every page under it', () => {
   for (const path of ['/waitlist/', '/waitlist/thanks/', '/waitlist/invalid/', '/waitlist/a/b/']) {
     const current = base({ path }).match(/<a [^>]*aria-current[^>]*>[^<]*<\/a>/g) || [];
     assert.equal(current.length, 1, `exactly one aria-current on ${path}`);
-    assert.match(current[0], /href="\/waitlist\/"[^>]*aria-current="page"[^>]*>Founding</, path);
+    assert.match(current[0], /href="\/waitlist\/"[^>]*aria-current="page"[^>]*>Founders</, path);
   }
   // Sub-pages count only for the Founding item: a page under /our-record/ does not light Our Record.
   assert.doesNotMatch(base({ path: '/our-record/x/' }), /aria-current/);
@@ -320,15 +320,15 @@ test('the card is on by default: directly after the header, before <main>, once;
   assert.ok(slot, 'a [data-banner] slot');
   assert.equal(slot.tag, 'aside');
   assert.equal(slot.attrs.class, 'bg-wrap bg-fd-slot');
-  assert.equal(slot.attrs['aria-label'], 'Founding members');
-  assert.match(html, /<\/header>\n<aside class="bg-wrap bg-fd-slot" aria-label="Founding members" data-banner data-variant="\d">/);
+  assert.equal(slot.attrs['aria-label'], 'Founders');
+  assert.match(html, /<\/header>\n<aside class="bg-wrap bg-fd-slot" aria-label="Founders" data-banner data-variant="\d">/);
   assert.ok(html.indexOf('data-banner') < html.indexOf('<main'), 'before <main>');
   assert.equal((html.match(/\bdata-banner\b(?!-)/g) || []).length, 1, 'one card');
   assert.equal((html.match(/class="bg-fd-card"/g) || []).length, 1, 'one card');
   assert.doesNotMatch(html, /bg-banner|See the benefits →|Hide the founding banner/, 'no slim-banner markup');
   // The CTA: the green primary button to the founding page.
   const links = findAll(slot, (n) => n.tag === 'a');
-  assert.deepEqual(links.map((a) => [a.attrs.href, textOf(a)]), [['/waitlist/', 'See the founding benefits']]);
+  assert.deepEqual(links.map((a) => [a.attrs.href, textOf(a)]), [['/waitlist/', 'See the Founder benefits']]);
 });
 
 test('the static variant is the page path\'s (variantFor), so no-JS readers see different copy on different pages', () => {
@@ -361,7 +361,7 @@ test('the close button is hidden in the static HTML (no JS: the card shows and c
   const [b] = buttons;
   assert.equal(b.attrs.type, 'button');
   assert.equal(b.attrs.class, 'bg-fd-card__x');
-  assert.equal(b.attrs['aria-label'], 'Hide the founding card');
+  assert.equal(b.attrs['aria-label'], 'Hide the Founder Program card');
   assert.ok(b.attrs['data-banner-close'] !== undefined, 'data-banner-close');
   assert.ok(b.attrs.hidden !== undefined, 'hidden');
   assert.equal(textOf(b), '×');
@@ -435,7 +435,7 @@ test('early.js: a remembered dismissal (banner.js\'s own key and value) marks <h
   }
 });
 
-test('early.js: a device on the founders list (bg_fl_h=1) never paints the card, whatever storage holds', () => {
+test('early.js: a device on the list for The Founder Program (bg_fl_h=1) never paints the card, whatever storage holds', () => {
   for (const c of ['bg_fl_h=1', 'a=1; bg_fl_h=1']) {
     for (const s of [undefined, 'throws', { getItem: () => null }]) assert.equal(runEarly(s, c).classList.contains(HIDDEN_CLASS), true, `${c} ${String(s)}`);
   }
@@ -737,7 +737,7 @@ test('founding.css: the stand-out card — green border, accent gradient, 44px c
 // shortcut: one rendering pass at the five step widths, not the original ten-variant dual-scrollbar
 // sweep across every intermediate width (2026-10-08, see git history) -- each min-height below is the
 // tallest reading + a flat 8px margin instead of a tight, per-width +3/-30px budget.
-const CARD_LONGEST = Object.freeze({ 320: 387.28, 360: 347.28, 480: 324.78, 520: 275.89, 1024: 191.19 });
+const CARD_LONGEST = Object.freeze({ 320: 369.78, 360: 347.28, 480: 279.78, 520: 258.39, 1024: 191.19 });
 // What those measurements depend on. ANY change here invalidates them: re-measure every width above
 // (founding.css header says how), then update CARD_LONGEST, the header comment and these pins together.
 const CARD_PAINT_ONLY = new Set(['color', 'background', 'background-color', 'border-color', 'box-shadow', 'transition', 'cursor',
@@ -747,7 +747,7 @@ const CARD_RULES_PINNED = [
   [null, 'html.fd-hidden [data-banner]', ['display:none']],
   [null, '.bg-fd-slot', ['padding-top:14px']],
   [null, '.bg-fd-card', ['position:relative', 'display:flex', 'flex-direction:column', 'justify-content:space-between', 'gap:16px',
-    'min-height:396px', 'padding:18px 16px 16px', 'border:1px solid var(--accent)', 'border-radius:var(--r-2)', 'overflow-wrap:anywhere']],
+    'min-height:378px', 'padding:18px 16px 16px', 'border:1px solid var(--accent)', 'border-radius:var(--r-2)', 'overflow-wrap:anywhere']],
   [null, '.bg-fd-card__row', ['display:flex', 'flex-direction:column', 'gap:16px']],
   [null, '.bg-fd-card__body', ['display:flex', 'flex-direction:column', 'gap:6px', 'min-width:0']],
   [null, '.bg-fd-card__title', ['margin:0', 'font-family:var(--font-display)', 'font-size:22px', 'font-weight:800', 'line-height:1.2',
@@ -769,8 +769,8 @@ const CARD_RULES_PINNED = [
   [null, '.bg-fd-card__x:hover', []],
   [null, '.bg-fd-card__x[hidden]', ['display:none']],
   ['(min-width:360px)', '.bg-fd-card', ['min-height:356px']],
-  ['(min-width:480px)', '.bg-fd-card', ['min-height:333px']],
-  ['(min-width:520px)', '.bg-fd-card', ['min-height:284px']],
+  ['(min-width:480px)', '.bg-fd-card', ['min-height:288px']],
+  ['(min-width:520px)', '.bg-fd-card', ['min-height:267px']],
   ['(min-width:640px)', '.bg-fd-card__cta', ['width:auto']],
   ['(min-width:1024px)', '.bg-fd-slot', ['padding-top:20px']],
   ['(min-width:1024px)', '.bg-fd-card', ['min-height:200px', 'padding:20px 64px 20px 24px']],
@@ -804,7 +804,7 @@ const CARD_BASE_PINNED = [
   ['(max-width:399.98px)', '.bg-btn', ['white-space:normal', 'text-align:center']],
 ];
 // The ten rendered cards (copy, highlights, classes, the CTA label, the teaser, the dots) and the two font files.
-const CARD_MARKUP_SHA256 = '65f212b12c65f2dc9075e8c45794615dc7ca9070f6f8cbec08256f0bba69efa0'; // 2026-12-16 D363: 500 places (variants 1, 2, 7, 9), re-measured at every step width, tallest unchanged (variant 7 at 320: 342.28px, was 297.28px). Before: 2026-12-10 D322: '25% more plan Credits' copy, re-measured at every step width, tallest unchanged. Before: 2026-11-15: 'A bigger say' variant removed (no voting feature, Legal); measured heights unchanged, the tallest-variant reservation only gets looseruilder: #10 still shorter than #0 at every width
+const CARD_MARKUP_SHA256 = '4c6582ab7104323f83460e7ed3db2ee55ace8a8c0fe973d292300ec65299e1f1'; // 2026-12-22 D697: The Founder Program rename, re-measured at every step width (320/480/520 shrank). Before: 2026-12-16 D363: 500 places (variants 1, 2, 7, 9), re-measured at every step width, tallest unchanged (variant 7 at 320: 342.28px, was 297.28px). Before: 2026-12-10 D322: '25% more plan Credits' copy, re-measured at every step width, tallest unchanged. Before: 2026-11-15: 'A bigger say' variant removed (no voting feature, Legal); measured heights unchanged, the tallest-variant reservation only gets looseruilder: #10 still shorter than #0 at every width
 const FONT_SHA256 = Object.freeze({
   'inter-latin.woff2': '3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62',
   'jetbrains-mono-latin.woff2': '18be452724bfdc236c074ca94a249a7f41a86752c7d04ab258ce9ed5651f6a7e',
@@ -934,7 +934,7 @@ function valueOf(rules, sel, prop, media = null) {
 // R-214(2): the large-screen layout lives only under (min-width:1100px). Every other rule of every stylesheet is as it
 // was before it, so a phone or tablet renders exactly as today. Adding a rule outside that media fails the hash.
 const BIG = '(min-width:1100px)';
-const NON_BIG_SHA256 = '0bada8105c8aea0fd2f9853e4c91688da22ecbfa3d68e2d6df9d5b2649d2b7f2';
+const NON_BIG_SHA256 = 'ea86c9c52d6018a355b554999765f7a84cd32a63a70ccdb59f684865f47e5872'; // 2026-12-22 D697: the founding card's re-measured min-heights (378/288/267px)
 test('large-screen layout: only (min-width:1100px) rules were added; every other rule is unchanged', () => {
   const byFile = CSS_ORDER.map((f) => [f, cssRules(f)]);
   const rest = byFile.map(([, rs]) => rs.filter((r) => r.media !== BIG));
@@ -1185,7 +1185,7 @@ test('the inactive Founding tab is green with an accent dot, never the current t
 });
 
 test('navCurrent: exact match, or a section item (href ending in "/") over every page under it', () => {
-  const founding = NAV.find((n) => n.label === 'Founding');
+  const founding = NAV.find((n) => n.label === 'Founders');
   assert.equal(navCurrent(founding, '/waitlist/'), true);
   assert.equal(navCurrent(founding, '/waitlist/thanks/'), true);
   assert.equal(navCurrent(founding, '/waitlisted/'), false);

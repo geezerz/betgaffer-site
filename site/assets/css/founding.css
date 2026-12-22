@@ -24,15 +24,18 @@
    tallest reading taken; each min-height is that tallest reading + a flat
    8px margin.
      width   min-height   tallest variant
-      320       396px        387.28px   (re-measured 2026-11-12: Legal addendum 3 copy)
-      360       356px        347.28px   (re-measured 2026-11-12)
-      480       333px        324.78px   (re-measured 2026-11-12)
-      520       284px        275.89px   (re-measured 2026-11-12)
-     1024       200px        191.19px   (re-measured 2026-11-12)
+      320       378px        369.78px   (re-measured 2026-12-22: D697 rename)
+      360       356px        347.28px   (re-measured 2026-12-22)
+      480       288px        279.78px   (re-measured 2026-12-22)
+      520       267px        258.39px   (re-measured 2026-12-22)
+     1024       200px        191.19px   (re-measured 2026-12-22)
    2026-12-10 (D322, "25% more plan Credits"): every variant re-measured at
    each step width against the old copy, same method: tallest unchanged.
    2026-12-16 (D363, 500 places): re-measured the same way, tallest
    unchanged at every width (387.28 / 347.28 / 324.78 / 275.89 / 191.19).
+   2026-12-22 (D697, The Founder Program rename: shorter copy): re-measured the same
+   way; tallest 369.78 / 347.28 / 279.78 / 258.39 / 191.19, so the min-heights at
+   320, 480 and 520 drop to 378 / 288 / 267px (tallest + 8px).
    shortcut: one scrollbar/rendering pass, not the dual-scrollbar sweep across
    every intermediate width the original ten-variant table used (2026-10-08,
    see git history) -- the margin above is wider (8px, not 3-30px) to cover
@@ -51,7 +54,7 @@ html.fd-hidden [data-banner]{ display:none; }
 .bg-fd-card{
   position:relative;
   display:flex; flex-direction:column; justify-content:space-between; gap:16px;
-  min-height:396px;
+  min-height:378px;
   padding:18px 16px 16px;
   border:1px solid var(--accent); border-radius:var(--r-2);
   background:
@@ -109,8 +112,8 @@ html.fd-hidden [data-banner]{ display:none; }
 /* The reservation steps (measured; see the table above). 244px holds from 520px
    to 1023px: at 640px only the button's own width changes (auto, still centered). */
 @media (min-width:360px){ .bg-fd-card{ min-height:356px; } }
-@media (min-width:480px){ .bg-fd-card{ min-height:333px; } }
-@media (min-width:520px){ .bg-fd-card{ min-height:284px; } }
+@media (min-width:480px){ .bg-fd-card{ min-height:288px; } }
+@media (min-width:520px){ .bg-fd-card{ min-height:267px; } }
 @media (min-width:640px){
   .bg-fd-card__cta{ width:auto; }
 }

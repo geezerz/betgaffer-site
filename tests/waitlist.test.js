@@ -739,7 +739,7 @@ test('waitlistForm(): a no-JS POST form with email, required 18+ box, honeypot, 
   assert.match(html, /<p class="bg-wl__consent">[^<]*Nigerian law does\. We also set a cookie that opens the full board on this device\. <a href="\/privacy\/">[^<]+<\/a>\.?<\/p>/);
   assert.ok(html.includes(escHtml(CONSENT_TEXT)));
   assert.match(html, /<a href="\/privacy\/">[^<]+<\/a>/);
-  assert.match(html, /<button\b[^>]*type="submit"[^>]*class="bg-btn bg-btn--primary"[^>]*>Join the founding waitlist<\/button>/);
+  assert.match(html, /<button\b[^>]*type="submit"[^>]*class="bg-btn bg-btn--primary"[^>]*>Join The Founder Program<\/button>/);
   assert.match(html, /role="status"/);
   assert.match(html, /aria-live="polite"/);
   // The form's own places line asks the script for the long wording (the line has no tile label).
@@ -877,8 +877,8 @@ test('messageFor: the server message when it is a sane string, else a status fal
 
 test('the signed-in panel carries Legal\'s exact lines (D681, cleared 12-21; share labels from F136 set AA)', () => {
   // D691: the panel says what the welcome email says, word for word (first 500 PAID members, 30 days from the launch invite)
-  assert.equal(`${MEMBER.place(14)} ${MEMBER.rule(500, 30, 14)}`, "You're number 14 on the founders list. Founding places go to our first 500 paid members, and yours is reserved. When we launch, we'll email you an invite: start a paid subscription within 30 days of that email and the place is yours. After 30 days, an unclaimed place passes to the next paying member.");
-  assert.match(MEMBER.rule(500, 30, 612), /^Founding places go to our first 500 paid members, and the first 500 on the list are reserved\./, 'above 500: never a reserved-place promise');
+  assert.equal(`${MEMBER.place(14)} ${MEMBER.rule(500, 30, 14)}`, "You're #14 on the list for The Founder Program. Founder places go to our first 500 paid members, and yours is reserved. When we launch, we'll email you an invite: start a paid subscription within 30 days of that email and the place is yours. After 30 days, an unclaimed place passes to the next paying member.");
+  assert.match(MEMBER.rule(500, 30, 612), /^Founder places go to our first 500 paid members, and the first 500 on the list are reserved\./, 'above 500: never a reserved-place promise');
   for (const n of [14, 500, 501, 612]) assert.ok(welcomeEmail({ place: n, link: 'https://betgaffer.com/join/0123456789' }).text.includes(`Your place: #${n}\n\nWhat happens next\n\n${MEMBER.rule(500, 30, n)}`), `the email and the panel agree at ${n}`);
   assert.equal(MEMBER.share, 'Share your link: friends who join with it move you up, up to 20.');
   assert.deepEqual([MEMBER.friends(0), MEMBER.friends(1), MEMBER.friends(12)], ['0 friends joined with your link', '1 friend joined with your link', '12 friends joined with your link']);
@@ -886,9 +886,9 @@ test('the signed-in panel carries Legal\'s exact lines (D681, cleared 12-21; sha
     ['Your link', 'Share on WhatsApp', 'Share on X', 'Copy link', 'Shared. Your place updates when a friend joins.', 'Sign out', 'Sign out on every device']);
   const link = 'https://betgaffer.com/join/0123456789';
   const wa = decodeURIComponent(shareUrl('whatsapp', link).split('text=')[1]);
-  assert.equal(wa, `I'm on the BetGaffer founding waitlist, a sport prediction platform with Gaffer, an AI assistant that reads your ticket before you stake. Join with my link and I move up: ${link} (18+)`);
+  assert.equal(wa, `I've joined The Founder Program waitlist at BetGaffer, a sport prediction platform with Gaffer, an AI assistant that reads your ticket before you stake. Join with my link and I move up: ${link} (18+)`);
   const x = decodeURIComponent(shareUrl('x', link).split('text=')[1]);
-  assert.equal(x, `On the founding waitlist for @BetGaffer: recommended picks graded in public, and Gaffer reads your ticket before you stake. Join with my link and I move up: ${link} 18+`);
+  assert.equal(x, `On The Founder Program waitlist for @BetGaffer: recommended picks graded in public, and Gaffer reads your ticket before you stake. Join with my link and I move up: ${link} 18+`);
   assert.ok(shareUrl('whatsapp', link).startsWith('https://wa.me/?text='));
   assert.ok(shareUrl('x', link).startsWith('https://twitter.com/intent/tweet?text='));
 });

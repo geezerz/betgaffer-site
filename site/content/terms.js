@@ -29,7 +29,7 @@ const COPY = String.fromCharCode(0xa9);
 const offer = (html) => html.replace(/\d+%(?: (?:off|extra|more))?/g,(m) => `<span data-figure="offer">${m}</span>`);
 
 /**
- * The Founding Member Programme (spec §4): the programme rules §1-§3 in plain sentences, every number
+ * The Founder Program (FP) (spec §4): the programme rules §1-§3 in plain sentences, every number
  * from site/lib/founding.js. Programme §5 is deliberately not printed. Benefits B1-B6 are the public
  * benefit cards, word for word, followed by the rules that make them exact.
  */
@@ -39,33 +39,33 @@ function founding() {
   const benefits = BENEFITS.map((b) => `<li><strong>${offer(escHtml(b.title))}.</strong> ${offer(escHtml(b.text))}</li>`).join('\n');
   return {
     id: 'founding',
-    title: 'Founding Member Programme',
-    now: `<p>Joining the founding waitlist reserves one of ${waitlist} waitlist places for the first ${waitlist} people to join. It costs nothing and creates no account. Founding status itself starts only when you start a paid subscription after launch.</p>`,
-    launch: `<p><strong>Places.</strong> There are ${total} founding places in total, all of them waitlist places. The total is always ${total}.</p>
+    title: 'The Founder Program (FP)',
+    now: `<p>Joining the waitlist for The Founder Program reserves one of ${waitlist} waitlist places for the first ${waitlist} people to join. It costs nothing and creates no account. Founder status itself starts only when you start a paid subscription after launch.</p>`,
+    launch: `<p><strong>Places.</strong> There are ${total} Founder places in total, all of them waitlist places. The total is always ${total}.</p>
 <ul>
-<li>Waitlist places go to the first ${waitlist} people to join the founding waitlist (18 or over, one per person), in the order their sign-ups were received, after removing duplicates and addresses whose owners asked us to delete them. At launch we email each of them an invite. A paid subscription started within ${CLAIM_DAYS} days of the invite claims the place; subscribing before the invite arrives also claims it.</li>
+<li>Waitlist places go to the first ${waitlist} people to join the waitlist for The Founder Program (18 or over, one per person), in the order their sign-ups were received, after removing duplicates and addresses whose owners asked us to delete them. At launch we email each of them an invite. A paid subscription started within ${CLAIM_DAYS} days of the invite claims the place; subscribing before the invite arrives also claims it.</li>
 <li>People who join after the first ${waitlist} stay on the waitlist and are invited too. They get a place only if one comes free.</li>
 <li>Waitlist places not claimed in time go to the earliest-paying subscriber without a place: first come, first served by the date of their first paid subscription. A place released later passes as set out under "When it ends".</li>
 </ul>
-<p><strong>What counts.</strong> Founding status starts with the first paid subscription that claims a place: a successful payment for a paid plan. Free trials and the free account never count. A first payment that is refunded (including the 7-day cooling-off refund) or charged back does not count, and any place it earned is released.</p>
+<p><strong>What counts.</strong> Founder status starts with the first paid subscription that claims a place: a successful payment for a paid plan. Free trials and the free account never count. A first payment that is refunded (including the 7-day cooling-off refund) or charged back does not count, and any place it earned is released.</p>
 <p><strong>Matching.</strong> A waitlist place belongs to the email address that joined, matched to the account opened with the same address (letter case is ignored).</p>
-<p><strong>One place per person.</strong> Founding places are personal: they are not transferable, cannot be sold or exchanged, and have no cash value. Sign-ups by one person under more than one address, including aliases such as +tags or Gmail dots, hold one place; claiming a place requires a verified phone number.</p>
-<p><strong>Benefits.</strong> While you hold founding status, which means while you have an active paid subscription, on any paid plan:</p>
+<p><strong>One place per person.</strong> Founder places are personal: they are not transferable, cannot be sold or exchanged, and have no cash value. Sign-ups by one person under more than one address, including aliases such as +tags or Gmail dots, hold one place; claiming a place requires a verified phone number.</p>
+<p><strong>Benefits.</strong> While you hold Founder status, which means while you have an active paid subscription, on any paid plan:</p>
 <ul>
 ${benefits}
 </ul>
 <p>The discount is ${offer(`${DISCOUNT_PCT}% off`)} the plan's price at every subscription payment made after your place is given to you, while you keep it and for as long as BetGaffer offers subscriptions. It doesn't combine with other percentage discounts, such as a challenge reward: the bigger one applies to that payment.</p>
 <p>${offer(`${PLAN_CREDITS_PCT}% more plan Credits means the plan's monthly Credit allowance plus ${PLAN_CREDITS_PCT}%, every month, and the limit on how many plan Credits you can hold rises by ${PLAN_CREDITS_PCT}% too.`)} As for every member, new plan Credits aren't added while you're at that limit. Top-ups get ${offer(`${TOPUP_BONUS_PCT}% extra`)} Credits instead.</p>
-<p>Founding members can give us feedback on what we build, by email to support@betgaffer.com or, if they choose to join it, in the founding-members WhatsApp community. Early access to new features starts when it launches.</p>
-<p>Priority support means a first reply from a person within ${SUPPORT_REPLY_HOURS} hours of a message to support@betgaffer.com, every day, while you're a founding member on a paid plan. A first reply isn't always a full answer.</p>
-<p>You can choose to join a founding-members WhatsApp community with our team. Joining is optional. Other members of the community can see your WhatsApp name and phone number, and WhatsApp's own terms apply there. We remove you if you lose your founding place, close your account or self-exclude. The community is for feedback and news about BetGaffer; we don't sell picks or take bets there.</p>
-<p><strong>Feature previews and reviews.</strong> We invite founding members to try new features before everyone else and to review them while they're being built. We read every review; what we build stays our decision.</p>
-<p><strong>Founder polls.</strong> From time to time we ask founding members to vote on choices about BetGaffer. Founding members' votes carry extra weight when we decide. A poll doesn't bind us and gives no say in how BetGaffer is run.</p>
-<p><strong>Events.</strong> When we hold BetGaffer events, founding members get extra access, such as early booking or members-only sessions. We say what the access is for each event before booking opens.</p>
-<p><strong>Founder pack (Elite only).</strong> A founding member on the Elite plan gets a BetGaffer Founder pack, once, after their founding place becomes active and the refund window on that payment has closed. We tell you what's in it and confirm your delivery address before we send it. It isn't sent to founding members on other plans.</p>
-<p><strong>No downgrades.</strong> We will not reduce your founding benefits while you hold the status. If plans, Credits or support channels change, founding members get an equal or better replacement, with ${NOTICE_DAYS} days' notice.</p>
+<p>Founders can give us feedback on what we build, by email to support@betgaffer.com or, if they choose to join it, in the Founders' WhatsApp community. Early access to new features starts when it launches.</p>
+<p>Priority support means a first reply from a person within ${SUPPORT_REPLY_HOURS} hours of a message to support@betgaffer.com, every day, while you're a Founder on a paid plan. A first reply isn't always a full answer.</p>
+<p>You can choose to join a Founders' WhatsApp community with our team. Joining is optional. Other members of the community can see your WhatsApp name and phone number, and WhatsApp's own terms apply there. We remove you if you lose your Founder place, close your account or self-exclude. The community is for feedback and news about BetGaffer; we don't sell picks or take bets there.</p>
+<p><strong>Feature previews and reviews.</strong> We invite Founders to try new features before everyone else and to review them while they're being built. We read every review; what we build stays our decision.</p>
+<p><strong>Founder polls.</strong> From time to time we ask Founders to vote on choices about BetGaffer. Founders' votes carry extra weight when we decide. A poll doesn't bind us and gives no say in how BetGaffer is run.</p>
+<p><strong>Events.</strong> When we hold BetGaffer events, Founders get extra access, such as early booking or members-only sessions. We say what the access is for each event before booking opens.</p>
+<p><strong>Founder pack (Elite only).</strong> A Founder on the Elite plan gets a BetGaffer Founder pack, once, after their Founder place becomes active and the refund window on that payment has closed. We tell you what's in it and confirm your delivery address before we send it. It isn't sent to Founders on other plans.</p>
+<p><strong>No downgrades.</strong> We will not reduce your Founder benefits while you hold the status. If plans, Credits or support channels change, Founders get an equal or better replacement, with ${NOTICE_DAYS} days' notice.</p>
 <p><strong>Keeping it.</strong> Turning off auto-renewal is not a lapse while your paid period runs. If your last paid period ends without renewal (a cancelled renewal, a failed payment that is not recovered, or a move to the free account), you have ${GRACE_DAYS} days' grace from the end of that period. Subscribe to any paid plan in those ${GRACE_DAYS} days and everything is restored. During grace your benefits pause, and they resume when you come back.</p>
-<p><strong>When it ends.</strong> After ${GRACE_DAYS} days without a paid subscription, founding status ends for good. It also ends if you close your account, or if we close it for a breach of these terms or fraud. Either way, the place passes to the next member in line: the paying member without a place ranked highest by how early they first paid, how consistently they have subscribed and how much they have spent. Until that ranking is published, it goes to the earliest-paying subscriber without a place.</p>`,
+<p><strong>When it ends.</strong> After ${GRACE_DAYS} days without a paid subscription, Founder status ends for good. It also ends if you close your account, or if we close it for a breach of these terms or fraud. Either way, the place passes to the next member in line: the paying member without a place ranked highest by how early they first paid, how consistently they have subscribed and how much they have spent. Until that ranking is published, it goes to the earliest-paying subscriber without a place.</p>`,
   };
 }
 

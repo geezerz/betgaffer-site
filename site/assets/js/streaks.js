@@ -1,4 +1,4 @@
-// Streaks pages (browser module): a row leaves the board at kick-off, and a visitor on the founders list
+// Streaks pages (browser module): a row leaves the board at kick-off, and a visitor on the list for The Founder Program
 // (the bg_fl_h=1 cookie the waitlist sets) gets the full board from GET /api/gate. Rows are built with
 // createElement/textContent, never innerHTML. Runs on load and when the tab becomes visible again; it
 // never polls, and asks the gate at most once per page view. Any failure leaves the lock card.
@@ -8,7 +8,7 @@
 import { checkRow, initials, whenText } from './lib/streak-row.js';
 
 const ENDPOINT = '/api/gate';
-const OPEN_NOTE = "You're on the founders list, so the full board is open on this device.";
+const OPEN_NOTE = "You're on the list for The Founder Program, so the full board is open on this device.";
 
 function el(doc, tag, cls, text) {
   const e = doc.createElement(tag);
