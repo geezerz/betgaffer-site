@@ -454,19 +454,26 @@ test('welcome: a failed send still signs in and logs fixed text only', async () 
   assert.deepEqual(logs, ['signin: welcome email failed']);
 });
 
-test('welcome and code emails: plain text + HTML twin, the place, the rule, the perks and the link; no image, no tracking, escaped', () => {
+test('welcome and code emails: plain text + HTML twin, the place, the rule, the perks and the link; one static image, no tracking, escaped', () => {
   const link = 'https://betgaffer.com/join/0123456789';
   const w = welcomeEmail({ place: 7, link });
-  assert.equal(w.subject, "Congratulations, you're on the BetGaffer founders list");
+  assert.equal(w.subject, 'Welcome to the BetGaffer founders 💚');
   for (const part of [w.text, `${w.html.replace(/<[^>]+>/g, '')} ${w.html}`.replace(/&#39;/g, "'")]) {
-    for (const want of ["you're on the founders list", "You're number 7", 'The first 500 get a founding place, claimed with a paid subscription within 30 days of launch.',
-      '30% off subscription payments while you stay subscribed. When it starts depends on how you got your place; see the Subscription Terms',
-      '25% more plan Credits on any paid plan (and the same increase in how many plan Credits you can hold)', '20% extra on every Credit top-up',
-      "Bonus Credits once you've subscribed: 50, 150 or 600 depending on your plan", 'betgaffer.com/terms/#founding', link, 'betgaffer.com/signin/', "We're not a bookmaker"]) {
-      assert.ok(part.includes(want) || part.includes(want.replace("You're number 7", 'No. 7')), want);
+    for (const want of ['Welcome to the founders 🎉', "You're one of the very first people to believe in BetGaffer", 'No. 7',
+      // D691: the first 500 PAID members; the place is reserved for 30 days from the launch invite (Subscription Terms "Places", founding.confirm_days)
+      "Founding places go to our first 500 paid members, and yours is reserved. When we launch, we'll email you an invite: start a paid subscription within 30 days of that email and the place is yours. After 30 days, an unclaimed place passes to the next paying member.",
+      "🚀 New features reach you before everyone else, and you help shape them while they're built.", "💬 You can join our founders' WhatsApp community with the team, for your feedback and our news.",
+      '30% off your subscription payments while you stay subscribed', '25% more plan Credits on any paid plan', '20% extra on every Credit top-up',
+      'betgaffer.com/terms/#founding', link, 'betgaffer.com/signin/', 'The BetGaffer team 💚', "We're not a bookmaker"]) {
+      assert.ok(part.includes(want), want);
     }
+    // D691 items 5-7: gone from both twins
+    assert.doesNotMatch(part, /When it starts depends|same increase in how many|Bonus Credits|waiting list|waitlist place/i);
   }
-  assert.doesNotMatch(w.html, /<img|<script|track|utm_/i);
+  assert.ok(welcomeEmail({ place: 501, link }).text.includes('the first 500 on the list are reserved'), 'past 500: invited too, a place only if one comes free');
+  assert.deepEqual([...w.html.matchAll(/<img [^>]*src="([^"]*)"/g)].map((m) => m[1]), ['https://betgaffer.com/assets/img/founders-welcome-v1.gif'], 'one image, one static URL for everyone');
+  assert.equal(welcomeEmail({ place: 300, link: 'https://betgaffer.com/join/9999999999' }).html.match(/<img[^>]*>/)[0], w.html.match(/<img[^>]*>/)[0], 'the image tag never varies by person');
+  assert.doesNotMatch(w.html, /<script|track|utm_|\.gif\?/i);
   assert.doesNotMatch(w.text, /72 hours|24 hours/, 'only the benefits the Pricing page shows (Legal 12-21)');
   assert.ok(!welcomeEmail({ place: 1, link: 'https://betgaffer.com/join/<b>' }).html.includes('<b>'), 'escaped');
   const c = codeEmail('012345');

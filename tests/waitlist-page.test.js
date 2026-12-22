@@ -690,6 +690,9 @@ describe('/waitlist/ and the founding card in the built site', () => {
       const page = await read(`${path.replace(/^\//, '')}index.html`);
       if (id) assert.match(page, new RegExp(`id="${id}"`), `${path}#${id}`);
     }
+    const imgs = [...html.matchAll(/<img [^>]*src="https:\/\/betgaffer\.com\/([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(imgs, ['assets/img/founders-welcome-v1.gif'], 'premise: the welcome image is checked');
+    for (const f of imgs) assert.equal((await readFile(join(ws.out, f))).subarray(0, 6).toString('latin1'), 'GIF89a', `${f} ships as a GIF`);
   });
 
   test('/features/ has no form and does not load waitlist.js', async () => {
