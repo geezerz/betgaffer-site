@@ -877,7 +877,7 @@ test('messageFor: the server message when it is a sane string, else a status fal
 
 test('the signed-in panel carries Legal\'s exact lines (D681, cleared 12-21; share labels from F136 set AA)', () => {
   // D691: the panel says what the welcome email says, word for word (first 500 PAID members, 30 days from the launch invite)
-  assert.equal(`${MEMBER.place(14)} ${MEMBER.rule(500, 30, 14)}`, "You're #14 on the list for The Founder Program. Founder places go to our first 500 paid members, and yours is reserved. When we launch, we'll email you an invite: start a paid subscription within 30 days of that email and the place is yours. After 30 days, an unclaimed place passes to the next paying member.");
+  assert.equal(`${MEMBER.place(14)} ${MEMBER.rule(500, 30, 14)}`, "You're #14 on the list for The Founder Program. If you're among the first 500 on the Founder list, your place is reserved until 11:59 pm Lagos time on the 30th day after launch. It's yours when your first paid subscription payment succeeds by then, made from the same email address with a verified phone number, at the Founder price. A place not claimed by then passes to the earliest-paying subscriber without a place.");
   assert.match(MEMBER.rule(500, 30, 612), /^Founder places go to our first 500 paid members, and the first 500 on the list are reserved\./, 'above 500: never a reserved-place promise');
   for (const n of [14, 500, 501, 612]) assert.ok(welcomeEmail({ place: n, link: 'https://betgaffer.com/join/0123456789' }).text.includes(`Your place: #${n}\n\nWhat happens next\n\n${MEMBER.rule(500, 30, n)}`), `the email and the panel agree at ${n}`);
   assert.equal(MEMBER.share, 'Share your link: friends who join with it move you up, up to 20.');

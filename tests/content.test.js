@@ -557,7 +557,7 @@ describe('policy pages (Plan A Task 7, spec §4 and §9)', () => {
     const { launch } = cols(sec);
     for (const s of [
       `${n(F.TOTAL_PLACES)} Founder places`,
-      `within ${F.CLAIM_DAYS} days of the invite`, `${F.GRACE_DAYS} days' grace`, `at least ${F.EARLY_ACCESS_HOURS} hours`,
+      `on the ${F.CLAIM_DAYS}th day after launch`, `${F.GRACE_DAYS} days' grace`,
       `within ${F.SUPPORT_REPLY_HOURS} hours`, `${F.DISCOUNT_PCT}% off`, `${F.TOPUP_BONUS_PCT}% extra`, '25% more plan Credits',
       "the plan's monthly Credit allowance plus 25%",
     ]) assert.ok(launch.includes(s), `founding launch column says: ${s}`);
@@ -574,10 +574,8 @@ describe('policy pages (Plan A Task 7, spec §4 and §9)', () => {
   test('terms #founding: the programme rules (§1-§3) in plain sentences', () => {
     const { launch } = cols(section(renderPage('terms'), 'founding'));
     for (const s of [
-      `The total is always ${n(F.TOTAL_PLACES)}.`,
       'first come, first served by the date of their first paid subscription',
-      'subscribing before the invite arrives also claims it',
-      `There are ${n(F.TOTAL_PLACES)} Founder places in total, all of them waitlist places.`,
+      F.PLACES_RULE, F.CLAIM_RULE, // FP W3 + W1, pinned word for word in founding.test.js
       `People who join after the first ${n(F.WAITLIST_PLACES)} stay on the waitlist and are invited too. They get a place only if one comes free.`,
       'Free trials and the free account never count.',
       'refunded (including the 7-day cooling-off refund) or charged back does not count, and any place it earned is released',
@@ -987,7 +985,7 @@ test('Terms: the discount line is Legal addendum 6 (4df74b3fc), the source rule'
 
 test("Terms: the founding-members community as Legal cleared it (882ef16fc, operator R-214 community = yes)", () => {
   const html = terms.render(cfg());
-  assert.ok(html.includes("<p>You can choose to join a Founders' WhatsApp community with our team. Joining is optional. Other members of the community can see your WhatsApp name and phone number, and WhatsApp's own terms apply there. We remove you if you lose your Founder place, close your account or self-exclude. The community is for feedback and news about BetGaffer; we don't sell picks or take bets there.</p>"));
+  assert.ok(html.includes("<p>You can choose to join a Founders' WhatsApp community with our team. Joining is optional. Other members of the community can see your WhatsApp name and phone number, and WhatsApp's own terms apply there. We remove you if you lose your Founder place or close your account. The community is for feedback and news about BetGaffer; we don't sell picks or take bets there.</p>"));
 });
 
 test('Privacy: the founding-members community section as Legal cleared it, with no way to join before launch', () => {

@@ -1,7 +1,7 @@
 // The teaser's emails, through Resend's HTTP API (D273: Resend only): the sign-in code and the congratulatory email
 // sent once an address joins. Plain text with a simple HTML twin: one static image (the same for everyone), no tracking pixels, no links but the
 // site's own and the member's share links. RESEND_API_KEY is a Pages secret; MAIL_FROM a plain variable.
-import { CLAIM_DAYS, DISCOUNT_PCT, PLAN_CREDITS_PCT, TOPUP_BONUS_PCT, TOTAL_PLACES, WAITLIST_PLACES } from '../../site/lib/founding.js';
+import { CLAIM_DAYS, CLAIM_RULE, DISCOUNT_PCT, PLAN_CREDITS_PCT, TOPUP_BONUS_PCT, TOTAL_PLACES, WAITLIST_PLACES } from '../../site/lib/founding.js';
 
 const SITE = 'https://betgaffer.com';
 const FOOT = "BetGaffer, betgaffer.com. 18+. We're not a bookmaker.";
@@ -53,7 +53,7 @@ export function welcomeEmail({ place, link }) {
   // D691: the place is reserved for the first WAITLIST_PLACES; it is claimed with a paid subscription within CLAIM_DAYS of the launch invite
   // (Subscription Terms "Places"; founding.confirm_days = 30). Past them, the person is invited too but gets a place only if one comes free.
   const rule = place <= WAITLIST_PLACES
-    ? `Founder places go to our first ${TOTAL_PLACES} paid members, and yours is reserved. When we launch, we'll email you an invite: start a paid subscription within ${CLAIM_DAYS} days of that email and the place is yours. After ${CLAIM_DAYS} days, an unclaimed place passes to the next paying member.`
+    ? CLAIM_RULE
     : `Founder places go to our first ${TOTAL_PLACES} paid members, and the first ${WAITLIST_PLACES} on the list are reserved. We'll email you an invite at launch too: any reserved place not claimed within ${CLAIM_DAYS} days goes to the earliest paying member without one.`;
   const hello = "You're one of the very first people to believe in BetGaffer, before anyone else did. That trust means the world to us, and you'll always hold a special place in our hearts. 💚";
   // Each line exists in the Subscription Terms (#founding, incl. the D695 founder lines) or on /pricing/; no promise lives only here.

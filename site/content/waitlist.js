@@ -17,7 +17,7 @@
 import { escHtml } from '../lib/esc.js';
 import { fmtInt } from '../lib/num.js';
 import {
-  BENEFITS, CLAIM_DAYS, CTA_TEASER, DISCOUNT_PCT, GRACE_DAYS, isNear, PLAN_CREDITS_PCT, TOTAL_PLACES, VARIANTS, WAITLIST_PLACES,
+  BENEFITS, CLAIM_DAYS, CLAIM_RULE, CTA_TEASER, DISCOUNT_PCT, GRACE_DAYS, isNear, PLACES_RULE, PLAN_CREDITS_PCT, TOTAL_PLACES, VARIANTS, WAITLIST_PLACES,
 } from '../lib/founding.js';
 
 export const META = Object.freeze({
@@ -33,9 +33,8 @@ const LEDE = `${fmtInt(TOTAL_PLACES)} places. Founders get ${DISCOUNT_PCT}% off 
 const FULL_LINE = `All ${fmtInt(TOTAL_PLACES)} Founder places are reserved. Join anyway and we'll email you if one comes free.`;
 
 const STEPS = Object.freeze([
-  ['Join the waitlist.', `The first ${fmtInt(WAITLIST_PLACES)} people reserve a Founder place.`],
-  ['Claim it at launch.', `We'll email your invite. Start any paid plan within ${CLAIM_DAYS} days of it and the place `
-    + 'is yours. Places not claimed in time go to the earliest-paying subscribers without a place.'],
+  ['Join the waitlist.', PLACES_RULE],
+  ['Claim it at launch.', CLAIM_RULE],
   ['Keep it while you subscribe.', `If your subscription lapses, you have ${GRACE_DAYS} days to come back and keep `
     + 'everything. After that, the place passes to the next member in line.'],
 ]);

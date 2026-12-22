@@ -8,7 +8,7 @@
 import { escHtml } from '../lib/esc.js';
 import { fmtInt } from '../lib/num.js';
 import {
-  BENEFITS, DISCOUNT_PCT, PLAN_CREDITS_PCT, TOPUP_BONUS_PCT, TOTAL_PLACES, WAITLIST_PLACES, CLAIM_DAYS, GRACE_DAYS, NOTICE_DAYS, SUPPORT_REPLY_HOURS,
+  BENEFITS, CLAIM_RULE, DISCOUNT_PCT, PLAN_CREDITS_PCT, TOPUP_BONUS_PCT, WAITLIST_PLACES, CLAIM_DAYS, GRACE_DAYS, NOTICE_DAYS, PLACES_RULE, SUPPORT_REPLY_HOURS,
 } from '../lib/founding.js';
 import { legalDoc, operatorOf, operatorLine, mailto, SAME } from './common.js';
 
@@ -34,16 +34,15 @@ const offer = (html) => html.replace(/\d+%(?: (?:off|extra|more))?/g,(m) => `<sp
  * benefit cards, word for word, followed by the rules that make them exact.
  */
 function founding() {
-  const total = fmtInt(TOTAL_PLACES);
   const waitlist = fmtInt(WAITLIST_PLACES);
   const benefits = BENEFITS.map((b) => `<li><strong>${offer(escHtml(b.title))}.</strong> ${offer(escHtml(b.text))}</li>`).join('\n');
   return {
     id: 'founding',
     title: 'The Founder Program (FP)',
     now: `<p>Joining the waitlist for The Founder Program reserves one of ${waitlist} waitlist places for the first ${waitlist} people to join. It costs nothing and creates no account. Founder status itself starts only when you start a paid subscription after launch.</p>`,
-    launch: `<p><strong>Places.</strong> There are ${total} Founder places in total, all of them waitlist places. The total is always ${total}.</p>
+    launch: `<p><strong>Places.</strong> ${PLACES_RULE}</p>
 <ul>
-<li>Waitlist places go to the first ${waitlist} people to join the waitlist for The Founder Program (18 or over, one per person), in the order their sign-ups were received, after removing duplicates and addresses whose owners asked us to delete them. At launch we email each of them an invite. A paid subscription started within ${CLAIM_DAYS} days of the invite claims the place; subscribing before the invite arrives also claims it.</li>
+<li>${CLAIM_RULE}</li>
 <li>People who join after the first ${waitlist} stay on the waitlist and are invited too. They get a place only if one comes free.</li>
 <li>Waitlist places not claimed in time go to the earliest-paying subscriber without a place: first come, first served by the date of their first paid subscription. A place released later passes as set out under "When it ends".</li>
 </ul>
@@ -58,7 +57,7 @@ ${benefits}
 <p>${offer(`${PLAN_CREDITS_PCT}% more plan Credits means the plan's monthly Credit allowance plus ${PLAN_CREDITS_PCT}%, every month, and the limit on how many plan Credits you can hold rises by ${PLAN_CREDITS_PCT}% too.`)} As for every member, new plan Credits aren't added while you're at that limit. Top-ups get ${offer(`${TOPUP_BONUS_PCT}% extra`)} Credits instead.</p>
 <p>Founders can give us feedback on what we build, by email to support@betgaffer.com or, if they choose to join it, in the Founders' WhatsApp community. Early access to new features starts when it launches.</p>
 <p>Priority support means a first reply from a person within ${SUPPORT_REPLY_HOURS} hours of a message to support@betgaffer.com, every day, while you're a Founder on a paid plan. A first reply isn't always a full answer.</p>
-<p>You can choose to join a Founders' WhatsApp community with our team. Joining is optional. Other members of the community can see your WhatsApp name and phone number, and WhatsApp's own terms apply there. We remove you if you lose your Founder place, close your account or self-exclude. The community is for feedback and news about BetGaffer; we don't sell picks or take bets there.</p>
+<p>You can choose to join a Founders' WhatsApp community with our team. Joining is optional. Other members of the community can see your WhatsApp name and phone number, and WhatsApp's own terms apply there. We remove you if you lose your Founder place or close your account. The community is for feedback and news about BetGaffer; we don't sell picks or take bets there.</p>
 <p><strong>Feature previews and reviews.</strong> We invite Founders to try new features before everyone else and to review them while they're being built. We read every review; what we build stays our decision.</p>
 <p><strong>Founder polls.</strong> From time to time we ask Founders to vote on choices about BetGaffer. Founders' votes carry extra weight when we decide. A poll doesn't bind us and gives no say in how BetGaffer is run.</p>
 <p><strong>Events.</strong> When we hold BetGaffer events, Founders get extra access, such as early booking or members-only sessions. We say what the access is for each event before booking opens.</p>

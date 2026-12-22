@@ -14,7 +14,7 @@ import { workspace, copyArtifact, testConfig } from './site-fixtures.js';
 import {
   APPROVED, APPROVED_SOURCES, commitmentSentences, refundableCredits, commitmentViolations, normalise, sentences,
 } from '../site/lib/commitments.js';
-import { BENEFITS, CLAIM_DAYS, EARLY_ACCESS_HOURS, SUPPORT_REPLY_HOURS } from '../site/lib/founding.js';
+import { BENEFITS, CLAIM_DAYS, SUPPORT_REPLY_HOURS } from '../site/lib/founding.js';
 
 /** Every route the guard covers (spec §9). */
 export const GUARDED_ROUTES = Object.freeze(['/privacy/', '/terms/', '/refunds/', '/waitlist/', '/features/']);
@@ -81,7 +81,7 @@ describe('commitments guard over the built policy pages (spec §9)', () => {
       assert.ok(scan[route].commitments.length > 0, `${route} has time commitments to check`);
     }
     // The approved founding promises are on the Terms page, so the scan sees them there.
-    for (const s of ['at least 72 hours', `within ${SUPPORT_REPLY_HOURS} hours`, 'within 30 days']) {
+    for (const s of [`within ${SUPPORT_REPLY_HOURS} hours`]) {
       assert.ok(scan['/terms/'].commitments.some((c) => c.includes(s)), `terms commitments include "${s}"`);
     }
   });
@@ -220,9 +220,8 @@ describe('APPROVED', () => {
     // Founding numbers (spec §11): 72 hours, 12 hours, 30 days — straight from the benefit cards.
     const b5 = BENEFITS.find((b) => b.id === 'B5').text;
     const b6 = BENEFITS.find((b) => b.id === 'B6').text;
-    assert.ok(has(b5.slice(0, b5.indexOf('built.') + 6)), 'B5');
+    assert.deepEqual(commitmentSentences(b5), [], 'B5: no early-access figure (FP W6, 12-22)');
     assert.ok(has(b6), 'B6');
-    assert.ok(APPROVED.some((a) => a.includes(`at least ${EARLY_ACCESS_HOURS} hours`)));
     assert.ok(APPROVED.some((a) => a.includes(`within ${SUPPORT_REPLY_HOURS} hours`)));
     assert.ok(APPROVED.some((a) => a.includes(`within ${CLAIM_DAYS} days`)));
     // Kept (spec §9): 30-day data-request replies, 72-hour breach notice, 5-business-day refund start,

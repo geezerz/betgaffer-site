@@ -12,10 +12,14 @@ test('founding numbers match the programme rules (founding-member-programme.md ย
   assert.equal(F.GRACE_DAYS, 90);
   assert.equal(F.DISCOUNT_PCT, 30);
   assert.equal(F.TOPUP_BONUS_PCT, 20);
-  assert.equal(F.EARLY_ACCESS_HOURS, 72);
   assert.equal(F.SUPPORT_REPLY_HOURS, 24);
   // Programme ยง2 "No downgrades": an equal or better replacement, with 30 days' notice.
   assert.equal(F.NOTICE_DAYS, 30);
+});
+
+test('FP consistency 12-22 (operator S527 #1374): who gets a place (W3) and how a reserved place is held (W1), word for word', () => {
+  assert.equal(F.PLACES_RULE, 'There are 500 Founder places. They go to our first 500 paid members, with places reserved for the Founder list in list order at launch. Your list position can change before launch.');
+  assert.equal(F.CLAIM_RULE, "If you're among the first 500 on the Founder list, your place is reserved until 11:59 pm Lagos time on the 30th day after launch. It's yours when your first paid subscription payment succeeds by then, made from the same email address with a verified phone number, at the Founder price. A place not claimed by then passes to the earliest-paying subscriber without a place.");
 });
 
 test('every printed offer percentage is derived from DISCOUNT_PCT / TOPUP_BONUS_PCT, never typed', async () => {
@@ -87,9 +91,9 @@ test('benefits: five, in programme order, each with a title and one sentence', (
   assert.equal(b1.text, 'Founders get 30% off their subscription payments while they stay subscribed. When it starts depends on how you got your place: see the Subscription Terms.');
   assert.equal(b2.title, '25% more plan Credits');
   assert.equal(b2.text, "Your plan's monthly Credit allowance gets 25% more, on any paid plan.");
-  assert.equal(b5.text, "New features reach you at least 72 hours before everyone else, and you help shape them while they're built. Fixes, security updates and legally required changes go to everyone at once.");
+  assert.equal(b5.text, "You're invited to try new features before everyone else. Fixes, security updates and legally required changes go to everyone at once.");
   assert.match(F.BENEFITS[4].text, /within 24 hours/);
-  assert.match(F.BENEFITS[3].text, /at least 72 hours/);
+  assert.doesNotMatch(F.BENEFITS[3].text, /d+ hours/, 'W6: no early-access figure');
 });
 
 test('plans are the operator-decided prices (2026-10-08)', () => {

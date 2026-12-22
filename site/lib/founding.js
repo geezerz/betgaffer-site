@@ -11,17 +11,21 @@ export const DISCOUNT_PCT = 30;
 export const TOPUP_BONUS_PCT = 20;
 export const PLAN_CREDITS_PCT = 25; // D322 (operator 12-10), founding plan Credits
 const MORE = `${PLAN_CREDITS_PCT}% more plan Credits`;
-export const EARLY_ACCESS_HOURS = 72;
 export const SUPPORT_REPLY_HOURS = 24; // operator R-214: option C (Legal addendum 4), staffed every day
 /** Notice before an equal-or-better replacement of a founding benefit (programme §2, "No downgrades"). */
 export const NOTICE_DAYS = 30;
+
+// FP consistency 12-22 (operator S527 #1374), word for word: W3 who gets a place, W1 how a reserved place is held.
+// W1 is also the /signin/ panel's and the welcome email's rule (assets/js/waitlist.js MEMBER.rule; a test holds them equal).
+export const PLACES_RULE = `There are ${TOTAL_PLACES} Founder places. They go to our first ${TOTAL_PLACES} paid members, with places reserved for the Founder list in list order at launch. Your list position can change before launch.`;
+export const CLAIM_RULE = `If you're among the first ${WAITLIST_PLACES} on the Founder list, your place is reserved until 11:59 pm Lagos time on the ${CLAIM_DAYS}th day after launch. It's yours when your first paid subscription payment succeeds by then, made from the same email address with a verified phone number, at the Founder price. A place not claimed by then passes to the earliest-paying subscriber without a place.`;
 
 /** Public benefit cards (spec §3.4), in programme order B1-B6. */
 export const BENEFITS = Object.freeze([
   { id: 'B1', title: `${DISCOUNT_PCT}% off while you stay subscribed`, text: `Founders get ${DISCOUNT_PCT}% off their subscription payments while they stay subscribed. When it starts depends on how you got your place: see the Subscription Terms.` },
   { id: 'B2', title: `${PLAN_CREDITS_PCT}% more plan Credits`, text: `Your plan's monthly Credit allowance gets ${PLAN_CREDITS_PCT}% more, on any paid plan.` },
   { id: 'B3', title: 'More from every top-up', text: `Every Credit top-up comes with ${TOPUP_BONUS_PCT}% extra.` },
-  { id: 'B5', title: 'First look at new features', text: `New features reach you at least ${EARLY_ACCESS_HOURS} hours before everyone else, and you help shape them while they're built. Fixes, security updates and legally required changes go to everyone at once.` },
+  { id: 'B5', title: 'First look at new features', text: `You're invited to try new features before everyone else. Fixes, security updates and legally required changes go to everyone at once.` },
   { id: 'B6', title: 'Priority support', text: `A first reply from a person within ${SUPPORT_REPLY_HOURS} hours of a message to support@betgaffer.com, every day.` },
 ].map(Object.freeze));
 

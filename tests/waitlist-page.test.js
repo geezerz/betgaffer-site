@@ -30,8 +30,8 @@ const NOW = Date.parse('2026-10-07T22:30:00Z');
 const LEDE = '500 places. Founders get 30% off subscription payments while they stay subscribed, plus 25% more plan Credits, early access to new features and priority support.';
 const FULL_LINE = "All 500 Founder places are reserved. Join anyway and we'll email you if one comes free.";
 const STEPS = [
-  ['Join the waitlist.', 'The first 500 people reserve a Founder place.'],
-  ['Claim it at launch.', "We'll email your invite. Start any paid plan within 30 days of it and the place is yours. Places not claimed in time go to the earliest-paying subscribers without a place."],
+  ['Join the waitlist.', 'There are 500 Founder places. They go to our first 500 paid members, with places reserved for the Founder list in list order at launch. Your list position can change before launch.'],
+  ['Claim it at launch.', "If you're among the first 500 on the Founder list, your place is reserved until 11:59 pm Lagos time on the 30th day after launch. It's yours when your first paid subscription payment succeeds by then, made from the same email address with a verified phone number, at the Founder price. A place not claimed by then passes to the earliest-paying subscriber without a place."],
   ['Keep it while you subscribe.', 'If your subscription lapses, you have 90 days to come back and keep everything. After that, the place passes to the next member in line.'],
 ];
 const QUESTIONS = [
@@ -631,7 +631,7 @@ describe('/waitlist/ and the founding card in the built site', () => {
     assert.equal(s.calls[2][1], 'email=ada%40example.com&code=123456');
     const panel = q('[data-member]');
     assert.ok(panel && q('[data-signin-member]').hidden === false && q('[data-signin-code-slot]').hidden === true);
-    assert.match(panel.textContent, /You're #7 on the list for The Founder Program\.Founder places go to our first 500 paid members, and yours is reserved\. When we launch, we'll email you an invite: start a paid subscription within 30 days of that email and the place is yours\./);
+    assert.match(panel.textContent, /You're #7 on the list for The Founder Program\.If you're among the first 500 on the Founder list, your place is reserved until 11:59 pm Lagos time on the 30th day after launch\. It's yours when your first paid subscription payment succeeds by then/);
     assert.equal(q('#si-link').value, ME.link);
     assert.match(panel.textContent, /2 friends joined with your link/);
 

@@ -31,7 +31,7 @@ export const MEMBER = Object.freeze({
   // = the welcome email's place rule (functions/_lib/mail.js, D691; a test holds them equal): the first `places` PAID members, a reserved place
   // claimed within `days` of the launch invite; past `places` the person is invited too and gets a place only if one comes free.
   rule: (places, days, place) => (place <= places
-    ? `Founder places go to our first ${places} paid members, and yours is reserved. When we launch, we'll email you an invite: start a paid subscription within ${days} days of that email and the place is yours. After ${days} days, an unclaimed place passes to the next paying member.`
+    ? `If you're among the first ${places} on the Founder list, your place is reserved until 11:59 pm Lagos time on the ${days}th day after launch. It's yours when your first paid subscription payment succeeds by then, made from the same email address with a verified phone number, at the Founder price. A place not claimed by then passes to the earliest-paying subscriber without a place.`
     : `Founder places go to our first ${places} paid members, and the first ${places} on the list are reserved. We'll email you an invite at launch too: any reserved place not claimed within ${days} days goes to the earliest paying member without one.`),
   share: 'Share your link: friends who join with it move you up, up to 20.',
   friends: (n) => `${n} ${n === 1 ? 'friend' : 'friends'} joined with your link`,
