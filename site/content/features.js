@@ -70,8 +70,8 @@ export const ROWS = [
     'Every recommended pick is graded in public after full time, month by month.'],
   ['Credits', "Some features you'll only want now and then.",
     'Monthly Credits on plans that include them, and top-ups on any plan.'],
-  ['Your account', 'Betting should stay fun, and that means staying in control of what you spend.',
-    'Profile, billing, notifications and limits on buying Credits, all in one place.'],
+  ['Your account', 'Your settings shouldn't be hard to find.',
+    'Your profile, billing and notifications, all in one place.'],
   ['Blog and Learn', 'Words like 1UP or GG on a ticket can be confusing.',
     'Plain guides to how bets work and settle.', LIVE_NOW, '/blog/'],
 ].map(([name, problem, answer, tag = AT_LAUNCH, href]) => ({ name, problem, answer, tag, href, hero: HEROES.has(name) }));
