@@ -70,7 +70,7 @@ export const ROWS = [
     'Every recommended pick is graded in public after full time, month by month.'],
   ['Credits', "Some features you'll only want now and then.",
     'Monthly Credits on plans that include them, and top-ups on any plan.'],
-  ['Your account', 'Your settings shouldn't be hard to find.',
+  ['Your account', "Your settings shouldn't be hard to find.",
     'Your profile, billing and notifications, all in one place.'],
   ['Blog and Learn', 'Words like 1UP or GG on a ticket can be confusing.',
     'Plain guides to how bets work and settle.', LIVE_NOW, '/blog/'],

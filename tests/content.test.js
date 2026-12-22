@@ -729,7 +729,7 @@ describe('features (teaser copy spec 2026-11-12, section A)', () => {
       'Every recommended pick is graded in public after full time, month by month.', 'At launch'],
     ['Credits', "Some features you'll only want now and then.",
       'Monthly Credits on plans that include them, and top-ups on any plan.', 'At launch'],
-    ['Your account', 'Your settings shouldn't be hard to find.',
+    ['Your account', "Your settings shouldn't be hard to find.",
       'Your profile, billing and notifications, all in one place.', 'At launch'],
     ['Blog and Learn', 'Words like 1UP or GG on a ticket can be confusing.',
       'Plain guides to how bets work and settle.', 'Live now'],
