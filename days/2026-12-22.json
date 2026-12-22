@@ -3,7 +3,7 @@
     "lagos_day": "2026-12-22",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-21T21:10:02Z",
-    "grades_as_of": "2026-12-22T22:57:46Z",
+    "grades_as_of": "2026-12-22T23:10:46Z",
     "prev_hash": "sha256:d41b54a405992601500dd4cd97b020dec9606d7a125caabb1e724edbd5e6c7fb",
     "picks_hash": "sha256:afd78f0717b6eef763c474553a4791091424ee6eea73ab27c8900e3742074d4b",
     "counts": {
@@ -13,11 +13,11 @@
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 49,
+        "won": 50,
         "lost": 6,
         "pushes": 2,
-        "graded": 55,
-        "pct": 89.09
+        "graded": 56,
+        "pct": 89.29
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -2170,7 +2170,7 @@
             "away": "Estoril",
             "home_id": 567,
             "away_id": 3511,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "home_win_either_half",
                 "label": "Home Win Either Half",
@@ -2183,8 +2183,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 3,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         }
     ]
 }

@@ -3,13 +3,13 @@
     "lagos_day": "2026-12-23",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-22T21:10:46Z",
-    "grades_as_of": "2026-12-22T22:57:46Z",
+    "grades_as_of": "2026-12-22T23:10:46Z",
     "prev_hash": "sha256:afd78f0717b6eef763c474553a4791091424ee6eea73ab27c8900e3742074d4b",
-    "picks_hash": "sha256:348eec290889e0144a6ddf3adffa3d9b944b197fe1dcc70da444bf22c447d600",
+    "picks_hash": "sha256:3ee7992c6de9ddbb152de1e4caed43786078a23feef7a8f3736013312647435f",
     "counts": {
         "fixtures": 100,
         "priced": 100,
-        "recommended": 67,
+        "recommended": 69,
         "markets_per_fixture": 100
     },
     "accuracy": {
@@ -319,12 +319,19 @@
             "home_id": 598820,
             "away_id": 598806,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "ah_home_plus_1_5",
+                "label": "AH Home +1.5",
+                "pct": 85,
+                "price": 1.11,
+                "price_est": false,
+                "why": "Projected margin against the line"
+            },
+            "frozen_at": "2026-12-22T23:10:46Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
@@ -1289,12 +1296,19 @@
             "home_id": 50512,
             "away_id": 50513,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "under_3_5",
+                "label": "Under 3.5 Goals",
+                "pct": 81,
+                "price": 1.16,
+                "price_est": false,
+                "why": "Attacking output vs both defenses"
+            },
+            "frozen_at": "2026-12-22T23:10:46Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
