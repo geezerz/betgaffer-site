@@ -28,7 +28,11 @@ const FALLBACK = Object.freeze({
 // The link is the member's own to share: two share intents and a copy button, no contact upload, no address book.
 export const MEMBER = Object.freeze({
   place: (n) => `You're number ${n} on the founders list.`,
-  rule: (places, days) => `The first ${places} get a founding place, claimed with a paid subscription within ${days} days of launch.`,
+  // = the welcome email's place rule (functions/_lib/mail.js, D691; a test holds them equal): the first `places` PAID members, a reserved place
+  // claimed within `days` of the launch invite; past `places` the person is invited too and gets a place only if one comes free.
+  rule: (places, days, place) => (place <= places
+    ? `Founding places go to our first ${places} paid members, and yours is reserved. When we launch, we'll email you an invite: start a paid subscription within ${days} days of that email and the place is yours. After ${days} days, an unclaimed place passes to the next paying member.`
+    : `Founding places go to our first ${places} paid members, and the first ${places} on the list are reserved. We'll email you an invite at launch too: any reserved place not claimed within ${days} days goes to the earliest paying member without one.`),
   share: 'Share your link: friends who join with it move you up, up to 20.',
   friends: (n) => `${n} ${n === 1 ? 'friend' : 'friends'} joined with your link`,
   label: 'Your link',
@@ -181,7 +185,7 @@ function el(doc, tag, props = {}, text = '') {
 /** The signed-in panel: place, link (share / copy), count, and the two sign-out buttons. */
 function memberPanel(doc, me, { places, days }, win, onSignOut) {
   const box = el(doc, 'section', { class: 'bg-wl-thanks', 'data-member': '', tabindex: '-1' });
-  box.append(el(doc, 'h2', { class: 't-d2' }, MEMBER.place(me.place)), el(doc, 'p', { class: 't-b' }, MEMBER.rule(places, days)),
+  box.append(el(doc, 'h2', { class: 't-d2' }, MEMBER.place(me.place)), el(doc, 'p', { class: 't-b' }, MEMBER.rule(places, days, me.place)),
     el(doc, 'p', { class: 't-b' }, MEMBER.share));
   box.append(el(doc, 'label', { class: 'bg-wl__label', for: 'si-link' }, MEMBER.label));
   const field = el(doc, 'input', { class: 'bg-wl__input', id: 'si-link', type: 'text', readonly: '', value: me.link });
