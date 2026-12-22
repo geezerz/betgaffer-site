@@ -460,8 +460,8 @@ test('welcome and code emails: plain text + HTML twin, the place, the rule, the 
   assert.equal(w.subject, 'Welcome to The Founder Program (FP) 💚');
   for (const part of [w.text, `${w.html.replace(/<[^>]+>/g, '')} ${w.html}`.replace(/&#39;/g, "'")]) {
     for (const want of ['Welcome to The Founder Program (FP) 🎉', "You're one of the very first people to believe in BetGaffer", '#7',
-      // D691: the first 500 PAID members; the place is reserved for 30 days from the launch invite (Subscription Terms "Places", founding.confirm_days)
-      "If you're among the first 500 on the Founder list, your place is reserved until 11:59 pm Lagos time on the 30th day after launch. It's yours when your first paid subscription payment succeeds by then, made from the same email address with a verified phone number, at the Founder price. A place not claimed by then passes to the earliest-paying subscriber without a place.",
+      // operator 12-22: "What happens next" in short lines, opening with the place; D691: the first 500 PAID members; the place is reserved for 30 days from the launch invite (Subscription Terms "Places", founding.confirm_days)
+      "You're Founder #7 on the list.", "Your place is reserved until 11:59 pm Lagos time on the 30th day after launch.", "Subscribe by then, using the email you joined with and a verified phone number.", "You pay the Founder price from your first payment.", "That first payment confirms your Founder status.",
       // D695 (#1372): the four founder lines, no wider than the terms
       "🚀 You're invited to try new features before everyone else and review them while they're built. We read every review.",
       '🗳️ Founder polls: from time to time we ask you to vote on choices about BetGaffer, and your vote carries extra weight.',

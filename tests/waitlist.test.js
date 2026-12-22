@@ -876,10 +876,10 @@ test('messageFor: the server message when it is a sane string, else a status fal
 });
 
 test('the signed-in panel carries Legal\'s exact lines (D681, cleared 12-21; share labels from F136 set AA)', () => {
-  // D691: the panel says what the welcome email says, word for word (first 500 PAID members, 30 days from the launch invite)
-  assert.equal(`${MEMBER.place(14)} ${MEMBER.rule(500, 30, 14)}`, "You're #14 on the list for The Founder Program. If you're among the first 500 on the Founder list, your place is reserved until 11:59 pm Lagos time on the 30th day after launch. It's yours when your first paid subscription payment succeeds by then, made from the same email address with a verified phone number, at the Founder price. A place not claimed by then passes to the earliest-paying subscriber without a place.");
-  assert.match(MEMBER.rule(500, 30, 612), /^Founder places go to our first 500 paid members, and the first 500 on the list are reserved\..*not claimed by 11:59 pm Lagos time on the 30th day after launch goes to/, 'above 500: never a reserved-place promise; the launch-based deadline (Legal 12-22)');
-  for (const n of [14, 500, 501, 612]) assert.ok(welcomeEmail({ place: n, link: 'https://betgaffer.com/join/0123456789' }).text.includes(`Your place: #${n}\n\nWhat happens next\n\n${MEMBER.rule(500, 30, n)}`), `the email and the panel agree at ${n}`);
+  // The panel says what the welcome email's "What happens next" says after its opener, word for word (operator 12-22: short lines)
+  assert.equal(`${MEMBER.place(14)} ${MEMBER.rule(500, 30, 14)}`, "You're #14 on the list for The Founder Program. Your place is reserved until 11:59 pm Lagos time on the 30th day after launch.\nSubscribe by then, using the email you joined with and a verified phone number.\nYou pay the Founder price from your first payment.\nThat first payment confirms your Founder status.");
+  assert.match(MEMBER.rule(500, 30, 612), /^Founder places go to our first 500 paid members, and the first 500 on the list are reserved\.\n[\s\S]*not claimed by 11:59 pm Lagos time on the 30th day after launch goes to/, 'above 500: never a reserved-place promise; the launch-based deadline (Legal 12-22)');
+  for (const n of [14, 500, 501, 612]) assert.ok(welcomeEmail({ place: n, link: 'https://betgaffer.com/join/0123456789' }).text.includes(`Your place: #${n}\n\nWhat happens next\n\nYou're ${n <= 500 ? 'Founder ' : ''}#${n} on the list.\n${MEMBER.rule(500, 30, n)}\n\n`), `the email and the panel agree at ${n}`);
   assert.equal(MEMBER.share, 'Share your link: friends who join with it move you up, up to 20.');
   assert.deepEqual([MEMBER.friends(0), MEMBER.friends(1), MEMBER.friends(12)], ['0 friends joined with your link', '1 friend joined with your link', '12 friends joined with your link']);
   assert.deepEqual([MEMBER.label, MEMBER.whatsapp, MEMBER.x, MEMBER.copy, MEMBER.shared, MEMBER.signOut, MEMBER.everywhere],

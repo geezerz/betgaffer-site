@@ -1,7 +1,7 @@
 // The teaser's emails, through Resend's HTTP API (D273: Resend only): the sign-in code and the congratulatory email
 // sent once an address joins. Plain text with a simple HTML twin: one static image (the same for everyone), no tracking pixels, no links but the
 // site's own and the member's share links. RESEND_API_KEY is a Pages secret; MAIL_FROM a plain variable.
-import { CLAIM_DAYS, CLAIM_RULE, DISCOUNT_PCT, PLAN_CREDITS_PCT, TOPUP_BONUS_PCT, TOTAL_PLACES, WAITLIST_PLACES, WELCOME_FIGURES } from '../../site/lib/founding.js';
+import { CLAIM_DAYS, DISCOUNT_PCT, PLAN_CREDITS_PCT, TOPUP_BONUS_PCT, TOTAL_PLACES, WAITLIST_PLACES, WELCOME_FIGURES } from '../../site/lib/founding.js';
 
 const SITE = 'https://betgaffer.com';
 const FOOT = "BetGaffer, betgaffer.com. 18+. We're not a bookmaker.";
@@ -50,11 +50,17 @@ export function codeEmail(code) {
 
 /** The congratulatory email (operator 12-21: the operator approves its words before it ships). */
 export function welcomeEmail({ place, link }) {
-  // D691: the place is reserved for the first WAITLIST_PLACES; it is claimed with a paid subscription within CLAIM_DAYS of the launch invite
-  // (Subscription Terms "Places"; founding.confirm_days = 30). Past them, the person is invited too but gets a place only if one comes free.
+  // "What happens next" in short lines (operator 12-22), opening with the member's own place; the full rule is the terms' CLAIM_RULE (#founding).
+  // Past WAITLIST_PLACES the person is invited too but gets a place only if one comes free.
   const rule = place <= WAITLIST_PLACES
-    ? CLAIM_RULE
-    : `Founder places go to our first ${TOTAL_PLACES} paid members, and the first ${WAITLIST_PLACES} on the list are reserved. We'll email you an invite at launch too: any reserved place not claimed by 11:59 pm Lagos time on the ${CLAIM_DAYS}th day after launch goes to the earliest paying member without one.`;
+    ? [`Your place is reserved until 11:59 pm Lagos time on the ${CLAIM_DAYS}th day after launch.`,
+      'Subscribe by then, using the email you joined with and a verified phone number.',
+      'You pay the Founder price from your first payment.',
+      'That first payment confirms your Founder status.']
+    : [`Founder places go to our first ${TOTAL_PLACES} paid members, and the first ${WAITLIST_PLACES} on the list are reserved.`,
+      "We'll email you an invite at launch too.",
+      `Any reserved place not claimed by 11:59 pm Lagos time on the ${CLAIM_DAYS}th day after launch goes to the earliest paying member without one.`];
+  const next = [`${place <= WAITLIST_PLACES ? "You're Founder" : "You're"} #${place} on the list.`, ...rule];
   const hello = "You're one of the very first people to believe in BetGaffer, before anyone else did. That trust means the world to us, and you'll always hold a special place in our hearts. 💚";
   // Each line exists in the Subscription Terms (#founding, incl. the D695 founder lines) or on /pricing/; no promise lives only here.
   const shape = [
@@ -79,7 +85,7 @@ export function welcomeEmail({ place, link }) {
     'Welcome to The Founder Program (FP) 🎉',
     `Your place: #${place}`,
     'What happens next',
-    rule,
+    next.join('\n'),
     hello,
     'What being in The Founder Program means',
     "Once you've claimed your place, you're one of the few who help us build BetGaffer as we grow:",
@@ -106,7 +112,7 @@ export function welcomeEmail({ place, link }) {
 <p style="margin:0 0 20px;color:#4a5563;">${esc(hello)}</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 22px;background:#0b0f14;border-radius:12px;"><tr><td style="padding:18px 20px;">
 <p style="margin:0 0 8px;font:700 13px/1 Arial,Helvetica,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#22c55e;">What happens next</p>
-<p style="margin:0;font:14px/1.5 Arial,Helvetica,sans-serif;color:#c5ced8;">${esc(rule)}</p>
+${next.map((t, i) => `<p style="margin:${i ? '8px' : '0'} 0 0;font:${i ? '' : '700 '}14px/1.5 Arial,Helvetica,sans-serif;color:${i ? '#c5ced8' : '#ffffff'};">${esc(t)}</p>`).join('\n')}
 </td></tr></table>
 ${h2('What being in The Founder Program means')}
 <p style="margin:0 0 10px;color:#4a5563;">Once you've claimed your place, you're one of the few who help us build BetGaffer as we grow:</p>

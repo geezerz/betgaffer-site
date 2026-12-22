@@ -28,11 +28,16 @@ const FALLBACK = Object.freeze({
 // The link is the member's own to share: two share intents and a copy button, no contact upload, no address book.
 export const MEMBER = Object.freeze({
   place: (n) => `You're #${n} on the list for The Founder Program.`,
-  // = the welcome email's place rule (functions/_lib/mail.js, D691; a test holds them equal): the first `places` PAID members, a reserved place
-  // claimed within `days` of the launch invite; past `places` the person is invited too and gets a place only if one comes free.
+  // = the welcome email's "What happens next" lines after its opener (functions/_lib/mail.js, operator 12-22; a test holds them equal).
+  // Past `places` the person is invited too and gets a place only if one comes free.
   rule: (places, days, place) => (place <= places
-    ? `If you're among the first ${places} on the Founder list, your place is reserved until 11:59 pm Lagos time on the ${days}th day after launch. It's yours when your first paid subscription payment succeeds by then, made from the same email address with a verified phone number, at the Founder price. A place not claimed by then passes to the earliest-paying subscriber without a place.`
-    : `Founder places go to our first ${places} paid members, and the first ${places} on the list are reserved. We'll email you an invite at launch too: any reserved place not claimed by 11:59 pm Lagos time on the ${days}th day after launch goes to the earliest paying member without one.`),
+    ? [`Your place is reserved until 11:59 pm Lagos time on the ${days}th day after launch.`,
+      'Subscribe by then, using the email you joined with and a verified phone number.',
+      'You pay the Founder price from your first payment.',
+      'That first payment confirms your Founder status.']
+    : [`Founder places go to our first ${places} paid members, and the first ${places} on the list are reserved.`,
+      "We'll email you an invite at launch too.",
+      `Any reserved place not claimed by 11:59 pm Lagos time on the ${days}th day after launch goes to the earliest paying member without one.`]).join('\n'),
   share: 'Share your link: friends who join with it move you up, up to 20.',
   friends: (n) => `${n} ${n === 1 ? 'friend' : 'friends'} joined with your link`,
   label: 'Your link',
