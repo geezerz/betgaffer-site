@@ -1,4 +1,4 @@
-// Cloudflare Pages Function: GET /api/gate?b=<board> -> {rows} for a visitor on the list for The Founder Program.
+// Cloudflare Pages Function: GET /api/gate?b=<board> -> {rows} for a visitor on the list for BetGaffer Founder Program.
 //
 // The rows past the free ones live in streaks/gated.json as AES-256-GCM ciphertext (public, like the
 // rest of the repo); this opens it with STREAKS_KEY for a request carrying a valid bg_fl cookie, which

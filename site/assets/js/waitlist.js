@@ -1,4 +1,4 @@
-// The Founder Program: progressive enhancement for form[data-waitlist] and the places counter (plan
+// BetGaffer Founder Program: progressive enhancement for form[data-waitlist] and the places counter (plan
 // Task 7; Plan A Task 4). Browser module, served alone (no imports) -- tests/waitlist.test.js
 // imports it directly from source (unlike predictions.js, which its own tests only import from a
 // built copy), so a real './lib/num.js' import would resolve against site/assets/js/lib/, which
@@ -27,7 +27,7 @@ const FALLBACK = Object.freeze({
 // The signed-in member panel (operator D681; Legal cleared 12-21, exact lines; the share labels are F136's AA set).
 // The link is the member's own to share: two share intents and a copy button, no contact upload, no address book.
 export const MEMBER = Object.freeze({
-  place: (n) => `You're #${n} on the list for The Founder Program.`,
+  place: (n) => `You're #${n} on the list for BetGaffer Founder Program.`,
   // = the welcome email's "What happens next" (functions/_lib/mail.js, the operator's wording 12-22; a test holds them equal; past
   // `places` the email adds its own "You're #N on the list." opener). Past `places` a place comes only if one comes free.
   rule: (places, days, place) => (place <= places
@@ -47,17 +47,17 @@ export const MEMBER = Object.freeze({
   everywhere: 'Sign out on every device',
 });
 export const SIGN_IN_LINK = 'Sign in to see your place and your link';
-/** A device on the list for The Founder Program (operator 12-21, Legal cleared): every form becomes this, never a second ask. */
+/** A device on the list for BetGaffer Founder Program (operator 12-21, Legal cleared): every form becomes this, never a second ask. */
 export const ON_LIST = Object.freeze({
-  title: "You're on the list for The Founder Program.",
+  title: "You're on the list for BetGaffer Founder Program.",
   body: "We'll email your invite when we launch. The full streak boards are open on this device.",
 });
 /** bg_fl_h=1: set with the HttpOnly bg_fl by every successful join (functions/_lib/gate.js); holds no identity. */
 export const isJoined = (doc) => /(?:^|;\s*)bg_fl_h=1(?:;|$)/.test(doc.cookie ?? '');
 
 const SHARE_TEXT = Object.freeze({
-  whatsapp: (link) => `I've joined The Founder Program waitlist at BetGaffer, a sport prediction platform with Gaffer, an AI assistant that reads your ticket before you stake. Join with my link and I move up: ${link} (18+)`,
-  x: (link) => `On The Founder Program waitlist for @BetGaffer: recommended picks graded in public, and Gaffer reads your ticket before you stake. Join with my link and I move up: ${link} 18+`,
+  whatsapp: (link) => `I've joined the BetGaffer Founder Program waitlist. BetGaffer is a sport prediction platform with Gaffer, an AI assistant that reads your ticket before you stake. Join with my link and I move up: ${link} (18+)`,
+  x: (link) => `On the @BetGaffer Founder Program waitlist: recommended picks graded in public, and Gaffer reads your ticket before you stake. Join with my link and I move up: ${link} 18+`,
 });
 
 /** The share intent URL for 'whatsapp' or 'x'. */
@@ -288,7 +288,7 @@ function enhance(form, win = typeof window === 'undefined' ? null : window, fetc
 }
 
 const RESEND_AFTER_S = 60;
-const JOIN_SUBMIT = 'Join The Founder Program';
+const JOIN_SUBMIT = 'Join BetGaffer Founder Program';
 const CODE_RE = /^\d{6}$/;
 const CODE_STEP = Object.freeze({
   lead: 'Enter the 6-digit code we sent. It works for ten minutes.',

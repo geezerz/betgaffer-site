@@ -361,7 +361,7 @@ test('the close button is hidden in the static HTML (no JS: the card shows and c
   const [b] = buttons;
   assert.equal(b.attrs.type, 'button');
   assert.equal(b.attrs.class, 'bg-fd-card__x');
-  assert.equal(b.attrs['aria-label'], 'Hide the Founder Program card');
+  assert.equal(b.attrs['aria-label'], 'Hide the BetGaffer Founder Program card');
   assert.ok(b.attrs['data-banner-close'] !== undefined, 'data-banner-close');
   assert.ok(b.attrs.hidden !== undefined, 'hidden');
   assert.equal(textOf(b), '×');
@@ -435,7 +435,7 @@ test('early.js: a remembered dismissal (banner.js\'s own key and value) marks <h
   }
 });
 
-test('early.js: a device on the list for The Founder Program (bg_fl_h=1) never paints the card, whatever storage holds', () => {
+test('early.js: a device on the list for BetGaffer Founder Program (bg_fl_h=1) never paints the card, whatever storage holds', () => {
   for (const c of ['bg_fl_h=1', 'a=1; bg_fl_h=1']) {
     for (const s of [undefined, 'throws', { getItem: () => null }]) assert.equal(runEarly(s, c).classList.contains(HIDDEN_CLASS), true, `${c} ${String(s)}`);
   }
@@ -804,7 +804,7 @@ const CARD_BASE_PINNED = [
   ['(max-width:399.98px)', '.bg-btn', ['white-space:normal', 'text-align:center']],
 ];
 // The ten rendered cards (copy, highlights, classes, the CTA label, the teaser, the dots) and the two font files.
-const CARD_MARKUP_SHA256 = '4c6582ab7104323f83460e7ed3db2ee55ace8a8c0fe973d292300ec65299e1f1'; // 2026-12-22 D697: The Founder Program rename, re-measured at every step width (320/480/520 shrank). Before: 2026-12-16 D363: 500 places (variants 1, 2, 7, 9), re-measured at every step width, tallest unchanged (variant 7 at 320: 342.28px, was 297.28px). Before: 2026-12-10 D322: '25% more plan Credits' copy, re-measured at every step width, tallest unchanged. Before: 2026-11-15: 'A bigger say' variant removed (no voting feature, Legal); measured heights unchanged, the tallest-variant reservation only gets looseruilder: #10 still shorter than #0 at every width
+const CARD_MARKUP_SHA256 = '475c06e085dcf1c6c2740ea971e6ea5343c5a12969f236013de71944e2e54017'; // 2026-12-22 D713: 'BetGaffer Founder Program' in the close button's label, re-measured at every step width, tallest unchanged. Before: 2026-12-22 D697: The Founder Program rename, re-measured at every step width (320/480/520 shrank). Before: 2026-12-16 D363: 500 places (variants 1, 2, 7, 9), re-measured at every step width, tallest unchanged (variant 7 at 320: 342.28px, was 297.28px). Before: 2026-12-10 D322: '25% more plan Credits' copy, re-measured at every step width, tallest unchanged. Before: 2026-11-15: 'A bigger say' variant removed (no voting feature, Legal); measured heights unchanged, the tallest-variant reservation only gets looseruilder: #10 still shorter than #0 at every width
 const FONT_SHA256 = Object.freeze({
   'inter-latin.woff2': '3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62',
   'jetbrains-mono-latin.woff2': '18be452724bfdc236c074ca94a249a7f41a86752c7d04ab258ce9ed5651f6a7e',

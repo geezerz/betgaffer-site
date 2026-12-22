@@ -320,7 +320,7 @@ test('privacy: NDPA 2023 content, the Cloudflare transfer, retention, rights, br
     'Nigeria Data Protection Act 2023',
     'Nigeria Data Protection Commission',
     'your email address and the time you submitted it',
-    'We set two cookies when you join the list for The Founder Program',
+    'We set two cookies when you join the list for BetGaffer Founder Program',
     'Cloudflare Web Analytics',
     'cookieless',
     'Cloudflare, Inc.',
@@ -536,12 +536,12 @@ describe('policy pages (Plan A Task 7, spec §4 and §9)', () => {
     assert.equal(terms.LAST_UPDATED, '2026-12-16');
   });
 
-  test('terms: a "The Founder Program (FP)" section, id="founding", right after subscriptions, in the contents', () => {
+  test('terms: a "BetGaffer Founder Program (FP)" section, id="founding", right after subscriptions, in the contents', () => {
     const html = renderPage('terms');
     const ids = [...html.matchAll(/<section class="ct-sec" id="([a-z0-9-]+)"/g)].map((m) => m[1]);
     assert.equal(ids[ids.indexOf('subscriptions') + 1], 'founding', `order: ${ids.join(', ')}`);
-    assert.ok(terms.SECTION_TITLES.includes('The Founder Program (FP)'));
-    assert.match(section(html, 'founding'), /<h2 class="ct-sec__h" id="founding-h">.*The Founder Program \(FP\)<\/h2>/);
+    assert.ok(terms.SECTION_TITLES.includes('BetGaffer Founder Program (FP)'));
+    assert.match(section(html, 'founding'), /<h2 class="ct-sec__h" id="founding-h">.*BetGaffer Founder Program \(FP\)<\/h2>/);
     assert.ok(html.includes('href="#founding"'), 'contents link');
   });
 
@@ -934,7 +934,7 @@ describe('features (teaser copy spec 2026-11-12, section A)', () => {
     const btn = findAll(sec, (n) => n.tag === 'a' && cls(n, 'bg-btn--primary'));
     assert.equal(btn.length, 1);
     assert.equal(btn[0].attrs.href, '/waitlist/');
-    assert.equal(textOf(btn[0]), 'Join The Founder Program');
+    assert.equal(textOf(btn[0]), 'Join BetGaffer Founder Program');
     assert.deepEqual(percentagesOutsideOffers(html), []);
     // Order: the features, then pricing, then the founding summary.
     const at = (c) => html.indexOf(`class="ct-fsec ${c}`);
@@ -944,7 +944,7 @@ describe('features (teaser copy spec 2026-11-12, section A)', () => {
   test('the embedded waitlist form is gone (the form lives on /waitlist/)', () => {
     const plain = features.render(cfg());
     assert.doesNotMatch(plain, /<form\b|data-waitlist|action="\/api\/waitlist"/);
-    assert.ok(!/The Founder Program<\/h2>/.test(plain));
+    assert.ok(!/BetGaffer Founder Program<\/h2>/.test(plain));
     assert.equal(features.render.length, 1, 'render(cfg): no options argument left over from the embedded form');
   });
 
@@ -990,6 +990,6 @@ test("Terms: the founding-members community as Legal cleared it (882ef16fc, oper
 test('Privacy: the founding-members community section as Legal cleared it, with no way to join before launch', () => {
   const html = privacy.render(cfg());
   assert.ok(privacy.SECTION_TITLES.includes("Founders' community"));
-  assert.ok(html.includes("If you choose to join our Founders' WhatsApp community, other members and our team can see your WhatsApp name and phone number, and WhatsApp (Meta) handles the messages under its own privacy policy. We use your number there only to add you, to remove you when you leave The Founder Program or close your account, and to read what you post. Joining is optional."));
+  assert.ok(html.includes("If you choose to join our Founders' WhatsApp community, other members and our team can see your WhatsApp name and phone number, and WhatsApp (Meta) handles the messages under its own privacy policy. We use your number there only to add you, to remove you when you leave BetGaffer Founder Program or close your account, and to read what you post. Joining is optional."));
   assert.doesNotMatch(html, /chat\.whatsapp\.com|wa\.me\/|whatsapp\.com\/channel|qr/i, 'Legal: no join link or QR code before launch');
 });

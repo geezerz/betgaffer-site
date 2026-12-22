@@ -76,8 +76,8 @@ export function welcomeEmail({ place, link }) {
   ];
   const pack = "On the Elite plan, a BetGaffer Founder pack comes to you once, after your place is active and the refund window on that payment has closed. We tell you what's in it and confirm your delivery address before we send it.";
   const share = 'Friends who join with your link move you up the list, up to 20.';
-  const wa = `https://wa.me/?text=${encodeURIComponent(`I've joined the list for The Founder Program (FP) at BetGaffer. Join with my link: ${link} (18+)`)}`;
-  const why = "You're getting this email because you joined the list for The Founder Program (FP) at betgaffer.com.";
+  const wa = `https://wa.me/?text=${encodeURIComponent(`I've joined the list for BetGaffer Founder Program (FP). Join with my link: ${link} (18+)`)}`;
+  const why = "You're getting this email because you joined the list for BetGaffer Founder Program (FP) at betgaffer.com.";
   const bye = "We can't wait to build BetGaffer with you.";
   const text = [
     'Welcome to BetGaffer Founder Program (FP) 🎉',
@@ -85,13 +85,13 @@ export function welcomeEmail({ place, link }) {
     'What happens next',
     next.join('\n'),
     hello,
-    'What being in The Founder Program means',
+    'What being in BetGaffer Founder Program means',
     "Once you've claimed your place, you're one of the few who help us build BetGaffer as we grow:",
     ...shape.map((t) => `- ${t}`),
     'And your FP benefits, while you stay subscribed:',
     ...perks.map((t) => `- ${t}`),
     `🎁 A Founder pack for Elite members. ${pack}`,
-    `The full details are in the Subscription Terms (${SITE}/terms/) and the Founder Program terms: ${SITE}/terms/#founding`,
+    `The full details are in the Subscription Terms (${SITE}/terms/) and the BetGaffer Founder Program terms: ${SITE}/terms/#founding`,
     `Bring your friends. ${share}`,
     `Your link: ${link}`,
     `See your place any time: ${SITE}/signin/`,
@@ -112,7 +112,7 @@ export function welcomeEmail({ place, link }) {
 <p style="margin:0 0 8px;font:700 13px/1 Arial,Helvetica,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#22c55e;">What happens next</p>
 ${next.map((t, i) => `<p style="margin:${i ? '8px' : '0'} 0 0;font:${i ? '' : '700 '}14px/1.5 Arial,Helvetica,sans-serif;color:${i ? '#c5ced8' : '#ffffff'};">${esc(t)}</p>`).join('\n')}
 </td></tr></table>
-${h2('What being in The Founder Program means')}
+${h2('What being in BetGaffer Founder Program means')}
 <p style="margin:0 0 10px;color:#4a5563;">Once you've claimed your place, you're one of the few who help us build BetGaffer as we grow:</p>
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 18px;">${shape.map((t) => `<tr><td style="padding:4px 0;">${esc(t)}</td></tr>`).join('')}</table>
 ${h2('And your FP benefits, while you stay subscribed')}

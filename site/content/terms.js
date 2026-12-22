@@ -29,7 +29,7 @@ const COPY = String.fromCharCode(0xa9);
 const offer = (html) => html.replace(/\d+%(?: (?:off|extra|more))?/g,(m) => `<span data-figure="offer">${m}</span>`);
 
 /**
- * The Founder Program (FP) (spec §4): the programme rules §1-§3 in plain sentences, every number
+ * BetGaffer Founder Program (FP) (spec §4): the programme rules §1-§3 in plain sentences, every number
  * from site/lib/founding.js. Programme §5 is deliberately not printed. Benefits B1-B6 are the public
  * benefit cards, word for word, followed by the rules that make them exact.
  */
@@ -38,7 +38,7 @@ function founding() {
   const benefits = BENEFITS.map((b) => `<li><strong>${offer(escHtml(b.title))}.</strong> ${offer(escHtml(b.text))}</li>`).join('\n');
   return {
     id: 'founding',
-    title: 'The Founder Program (FP)',
+    title: 'BetGaffer Founder Program (FP)',
     now: `<p>${LIST_RULE} It costs nothing and creates no account. Founder status itself starts only when you start a paid subscription after launch.</p>`,
     launch: `<p><strong>Places.</strong> ${PLACES_RULE}</p>
 <ul>

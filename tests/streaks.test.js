@@ -136,7 +136,7 @@ describe('build of the fixture board', () => {
     for (const rel of gatedPages) {
       const html = await read(ws, `${rel}index.html`);
       assert.match(html, /class="sk-lock__n">.*\d+ more teams? on /, rel);
-      assert.match(html, /<h2 id="lk-[^"]+">Join The Founder Program<\/h2>/, rel);
+      assert.match(html, /<h2 id="lk-[^"]+">Join BetGaffer Founder Program<\/h2>/, rel);
       assert.match(html, /<form class="bg-wl" method="post" action="\/api\/waitlist" data-waitlist>/, rel);
       assert.doesNotMatch(html, /board opens|see the full board/, rel);
     }
@@ -148,7 +148,7 @@ describe('build of the fixture board', () => {
     assert.match(over, /<h1 class="t-d1">Over 1\.5 goals: teams on a run<\/h1>/);
     assert.match(over, /How to read this board/);
     assert.match(over, /2 more teams on today&#39;s Over 1\.5 goals board/);
-    assert.match(over, /Join The Founder Program to see the full board/);
+    assert.match(over, /Join BetGaffer Founder Program to see the full board/);
     assert.match(over, /Already on the list\? Enter the same email and the board opens\./);
     assert.match(over, /<form class="bg-wl" method="post" action="\/api\/waitlist" data-waitlist>/);
     assert.ok(over.indexOf('How to read') < over.indexOf('class="sk-list"') && over.indexOf('class="sk-list"') < over.indexOf('sk-lock'));
@@ -287,7 +287,7 @@ describe('variants of the board', () => {
     }, async (ws) => {
       const html = await read(ws, `${LIVE_DAY}index.html`);
       assert.match(html, /<div data-finished hidden>/);
-      assert.match(html, /Join The Founder Program to see the full board/);
+      assert.match(html, /Join BetGaffer Founder Program to see the full board/);
     }],
     ['a day with no free rows is live and says the board goes up this morning', (b) => {
       b.series[0].rows = [];
@@ -447,7 +447,7 @@ describe('streaks.js on the real pages', () => {
     assert.equal(calls[0][1].credentials, 'same-origin');
     assert.equal(koCount(doc), 3, 'PSV, Inter and the 17:30Z Northgate Rovers; Westbury Town (15:00Z) is past and filtered out');
     assert.equal(doc.querySelector('[data-lock]').hidden, true);
-    assert.match(doc.querySelector('.sk-open').textContent, /^You're on the list for The Founder Program, so the full board is open on this device\.$/);
+    assert.match(doc.querySelector('.sk-open').textContent, /^You're on the list for BetGaffer Founder Program, so the full board is open on this device\.$/);
     assert.match(serialize(doc.querySelector('[data-rows]')), /Northgate Rovers/);
   });
 

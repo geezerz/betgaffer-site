@@ -61,7 +61,7 @@ function sections(op) {
     {
       id: 'cookies-and-analytics',
       title: 'Cookies and analytics',
-      now: `<p>We set two cookies when you join the list for The Founder Program (or enter the address you joined with): <strong>bg_fl</strong> and <strong>bg_fl_h</strong>. They remember on this device that you're on the list, so the full streak boards open and we stop asking you to join. bg_fl holds only an expiry date and a signature, never your email address; bg_fl_h holds only the value 1. Both last 180 days. They're strictly necessary for what you asked for, so we don't ask first. We set no analytics or advertising cookies.</p>
+      now: `<p>We set two cookies when you join the list for BetGaffer Founder Program (or enter the address you joined with): <strong>bg_fl</strong> and <strong>bg_fl_h</strong>. They remember on this device that you're on the list, so the full streak boards open and we stop asking you to join. bg_fl holds only an expiry date and a signature, never your email address; bg_fl_h holds only the value 1. Both last 180 days. They're strictly necessary for what you asked for, so we don't ask first. We set no analytics or advertising cookies.</p>
 <p><strong>bg_sess</strong> is set when you sign in. It keeps you signed in on this device for 30 days, and each visit while signed in extends that by 30 days. It holds a random value; we keep only a scrambled form of it. It's strictly necessary for the sign-in you asked for, so we don't ask first. Signing out ends it; "Sign out on every device" ends all of them.</p>
 <p>If Cloudflare's security check challenges your connection, Cloudflare may set one strictly necessary cookie (cf_clearance) to remember that you passed.</p>
 <p>We use Cloudflare Web Analytics, which is cookieless: it counts page views in aggregate without identifying individual visitors and without following you across other sites.</p>`,
@@ -108,7 +108,7 @@ function sections(op) {
       // code or number collection before launch (tests/content.test.js holds that).
       id: 'founding-community',
       title: "Founders' community",
-      now: `<p>If you choose to join our Founders' WhatsApp community, other members and our team can see your WhatsApp name and phone number, and WhatsApp (Meta) handles the messages under its own privacy policy. We use your number there only to add you, to remove you when you leave The Founder Program or close your account, and to read what you post. Joining is optional.</p>`,
+      now: `<p>If you choose to join our Founders' WhatsApp community, other members and our team can see your WhatsApp name and phone number, and WhatsApp (Meta) handles the messages under its own privacy policy. We use your number there only to add you, to remove you when you leave BetGaffer Founder Program or close your account, and to read what you post. Joining is optional.</p>`,
       launch: SAME,
     },
     {

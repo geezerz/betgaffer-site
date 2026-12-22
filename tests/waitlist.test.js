@@ -739,7 +739,7 @@ test('waitlistForm(): a no-JS POST form with email, required 18+ box, honeypot, 
   assert.match(html, /<p class="bg-wl__consent">[^<]*Nigerian law does\. We also set a cookie that opens the full board on this device\. <a href="\/privacy\/">[^<]+<\/a>\.?<\/p>/);
   assert.ok(html.includes(escHtml(CONSENT_TEXT)));
   assert.match(html, /<a href="\/privacy\/">[^<]+<\/a>/);
-  assert.match(html, /<button\b[^>]*type="submit"[^>]*class="bg-btn bg-btn--primary"[^>]*>Join The Founder Program<\/button>/);
+  assert.match(html, /<button\b[^>]*type="submit"[^>]*class="bg-btn bg-btn--primary"[^>]*>Join BetGaffer Founder Program<\/button>/);
   assert.match(html, /role="status"/);
   assert.match(html, /aria-live="polite"/);
   // The form's own places line asks the script for the long wording (the line has no tile label).
@@ -886,9 +886,9 @@ test('the signed-in panel carries Legal\'s exact lines (D681, cleared 12-21; sha
     ['Your link', 'Share on WhatsApp', 'Share on X', 'Copy link', 'Shared. Your place updates when a friend joins.', 'Sign out', 'Sign out on every device']);
   const link = 'https://betgaffer.com/join/0123456789';
   const wa = decodeURIComponent(shareUrl('whatsapp', link).split('text=')[1]);
-  assert.equal(wa, `I've joined The Founder Program waitlist at BetGaffer, a sport prediction platform with Gaffer, an AI assistant that reads your ticket before you stake. Join with my link and I move up: ${link} (18+)`);
+  assert.equal(wa, `I've joined the BetGaffer Founder Program waitlist. BetGaffer is a sport prediction platform with Gaffer, an AI assistant that reads your ticket before you stake. Join with my link and I move up: ${link} (18+)`);
   const x = decodeURIComponent(shareUrl('x', link).split('text=')[1]);
-  assert.equal(x, `On The Founder Program waitlist for @BetGaffer: recommended picks graded in public, and Gaffer reads your ticket before you stake. Join with my link and I move up: ${link} 18+`);
+  assert.equal(x, `On the @BetGaffer Founder Program waitlist: recommended picks graded in public, and Gaffer reads your ticket before you stake. Join with my link and I move up: ${link} 18+`);
   assert.ok(shareUrl('whatsapp', link).startsWith('https://wa.me/?text='));
   assert.ok(shareUrl('x', link).startsWith('https://twitter.com/intent/tweet?text='));
 });

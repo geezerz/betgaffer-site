@@ -1,4 +1,4 @@
-// The Founder Program (FP) in numbers and words — the ONE source every page and test reads.
+// BetGaffer Founder Program (FP) in numbers and words — the ONE source every page and test reads.
 // Authority: the operator-approved founding programme rules (2026-10-08). Change a number here only
 // together with those rules.
 import { fmtInt } from './num.js';

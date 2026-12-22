@@ -87,9 +87,9 @@ const exists = (p) => access(p).then(() => true, () => false);
 // ── the module, without a build ────────────────────────────────────────────────────────────────
 
 describe('site/content/waitlist.js', () => {
-  test('META: /waitlist/, title "The Founder Program", the spec §3 description', () => {
+  test('META: /waitlist/, title "BetGaffer Founder Program", the spec §3 description', () => {
     assert.equal(waitlist.META.path, '/waitlist/');
-    assert.equal(waitlist.META.title, 'The Founder Program');
+    assert.equal(waitlist.META.title, 'BetGaffer Founder Program');
     assert.equal(waitlist.META.description, META_DESCRIPTION);
   });
 
@@ -172,7 +172,7 @@ describe('site/content/waitlist.js', () => {
       assert.equal(x[0].attrs.type, 'button');
       assert.ok(x[0].attrs['data-banner-close'] !== undefined, 'data-banner-close');
       assert.ok(x[0].attrs.hidden !== undefined, 'hidden until banner.js runs');
-      assert.equal(x[0].attrs['aria-label'], 'Hide the Founder Program card');
+      assert.equal(x[0].attrs['aria-label'], 'Hide the BetGaffer Founder Program card');
       assert.equal(findAll(slot, (n) => /^h[1-6]$/.test(n.tag)).length, 0, 'no heading element');
       assert.match(html, /^<aside\b/, 'a single top-level element');
       assert.ok(html.trimEnd().endsWith('</aside>'));
@@ -221,7 +221,7 @@ describe('/waitlist/ and the founding card in the built site', () => {
 
   test('dist/waitlist/index.html exists; title, description and og tags are the spec\'s', async () => {
     assert.ok(await exists(join(ws.out, 'waitlist/index.html')));
-    assert.match(page, /<title>The Founder Program — BetGaffer<\/title>/);
+    assert.match(page, /<title>BetGaffer Founder Program \(FP\)<\/title>/, 'D713: the name already carries the brand, so no " — BetGaffer" suffix');
     const meta = (k, v) => find(doc, (n) => n.tag === 'meta' && n.attrs[k] === v)?.attrs.content;
     assert.equal(meta('name', 'description'), META_DESCRIPTION);
     assert.equal(meta('property', 'og:description'), META_DESCRIPTION);
@@ -310,13 +310,13 @@ describe('/waitlist/ and the founding card in the built site', () => {
     assert.ok(has(apps, 'bg-fd__count') && has(apps, 'mono'));
   });
 
-  test('the form: the shared waitlist form, button "Join The Founder Program", the hidden "places taken" line above it', () => {
+  test('the form: the shared waitlist form, button "Join BetGaffer Founder Program", the hidden "places taken" line above it', () => {
     const form = find(doc, (n) => n.tag === 'form' && n.attrs['data-waitlist'] !== undefined);
     assert.equal(form.attrs.action, '/api/waitlist');
     assert.equal(form.attrs.method, 'post');
     const btn = findAll(form, (n) => n.tag === 'button' && n.attrs.type === 'submit');
     assert.equal(btn.length, 1);
-    assert.equal(textOf(btn[0]), 'Join The Founder Program');
+    assert.equal(textOf(btn[0]), 'Join BetGaffer Founder Program');
     const full = findAll(doc, (n) => n.attrs['data-waitlist-full'] !== undefined);
     assert.equal(full.length, 1);
     assert.ok(full[0].attrs.hidden !== undefined, 'hidden until JS sees places_left === 0');
@@ -363,10 +363,10 @@ describe('/waitlist/ and the founding card in the built site', () => {
     assert.ok(q5 && /30%/.test(textOf(q5)));
   });
 
-  test('the rules link reads "Read the full Founder Program rules" and the Terms carry that anchor', async () => {
+  test('the rules link reads "Read the full BetGaffer Founder Program rules" and the Terms carry that anchor', async () => {
     const a = findAll(doc, (n) => n.tag === 'a' && n.attrs.href === '/terms/#founding');
     assert.equal(a.length, 1);
-    assert.equal(textOf(a[0]), 'Read the full Founder Program rules');
+    assert.equal(textOf(a[0]), 'Read the full BetGaffer Founder Program rules');
     assert.match(await read('terms/index.html'), /id="founding"/);
   });
 
@@ -522,7 +522,7 @@ describe('/waitlist/ and the founding card in the built site', () => {
     assert.equal(loads, 1);
   });
 
-  test('a device on the list for The Founder Program (bg_fl_h=1) is never asked again: every form becomes the on-the-list note; a join switches them all', async () => {
+  test('a device on the list for BetGaffer Founder Program (bg_fl_h=1) is never asked again: every form becomes the on-the-list note; a join switches them all', async () => {
     const run = async (cookie) => {
       const d = fakeDocument(page);
       d.cookie = cookie;
@@ -557,7 +557,7 @@ describe('/waitlist/ and the founding card in the built site', () => {
     assert.ok(find(d, (n) => n.tag === 'form' && n.attrs.action === '/api/signin/request' && n.attrs['data-signin-email'] !== undefined));
     assert.ok(find(d, (n) => n.tag === 'input' && n.attrs.name === 'adult' && n.attrs.required !== undefined), '18+ box');
     assert.ok(find(d, (n) => n.attrs['data-signin-code-slot'] !== undefined && n.attrs.hidden !== undefined), 'the code step is built in place once a code is sent');
-    assert.match(visibleText(html), /Enter the email you joined with\. We'll send you a 6-digit code\. New here\? The same step puts you on the list for The Founder Program\./);
+    assert.match(visibleText(html), /Enter the email you joined with\. We'll send you a 6-digit code\. New here\? The same step puts you on the list for BetGaffer Founder Program\./);
   });
 
   test('/signin/ flow: email → code → the member panel; a wrong code shows the server\'s line; /api/me only on a joined device', async () => {
@@ -631,7 +631,7 @@ describe('/waitlist/ and the founding card in the built site', () => {
     assert.equal(s.calls[2][1], 'email=ada%40example.com&code=123456');
     const panel = q('[data-member]');
     assert.ok(panel && q('[data-signin-member]').hidden === false && q('[data-signin-code-slot]').hidden === true);
-    assert.match(panel.textContent, /You're #7 on the list for The Founder Program\.As Founding Member #7 on the waitlist, your place is reserved until 11:59pm Lagos time on the 30th day after launch\.\nYou pay that founders price right from your first subscription/);
+    assert.match(panel.textContent, /You're #7 on the list for BetGaffer Founder Program\.As Founding Member #7 on the waitlist, your place is reserved until 11:59pm Lagos time on the 30th day after launch\.\nYou pay that founders price right from your first subscription/);
     assert.equal(q('#si-link').value, ME.link);
     assert.match(panel.textContent, /2 friends joined with your link/);
 
@@ -671,7 +671,7 @@ describe('/waitlist/ and the founding card in the built site', () => {
     const step = d.querySelector('form[data-signin-code]');
     const code = step && step.querySelector('input[name="code"]');
     assert.ok(code, 'the code step opens under the form');
-    assert.equal(step.querySelector('.bg-code__go').textContent, 'Join The Founder Program');
+    assert.equal(step.querySelector('.bg-code__go').textContent, 'Join BetGaffer Founder Program');
     assert.equal(d.querySelectorAll('[data-waitlist-onlist]').length, 0, 'not on the list before the code');
     code.value = '123456';
     fire(code, 'input');

@@ -381,8 +381,8 @@ describe('build of the fixture artifact', () => {
     const fHtml = await read(ws, 'features/index.html');
     const f = visibleText(fHtml);
     for (const t of ['What BetGaffer will do', 'Predictions', 'Ask Gaffer', "What's coming", 'Pricing',
-      'Join The Founder Program']) assert.ok(f.includes(t), t);
-    assert.match(fHtml, /<a class="bg-btn bg-btn--primary" href="\/waitlist\/">Join The Founder Program<\/a>/);
+      'Join BetGaffer Founder Program']) assert.ok(f.includes(t), t);
+    assert.match(fHtml, /<a class="bg-btn bg-btn--primary" href="\/waitlist\/">Join BetGaffer Founder Program<\/a>/);
     assert.doesNotMatch(fHtml, /<form/i);
   });
 

@@ -201,7 +201,7 @@ ${pricingBody}
 <h2 class="t-d2" id="ct-founding-h">Be one of our ${escHtml(fmtInt(TOTAL_PLACES))} Founders.</h2>
 <p class="ct-founding__sum" data-figure="offer">${escHtml(SUMMARY)}</p>
 <p class="t-s"><a href="/terms/#founding">When each benefit starts: Subscription Terms</a></p>
-<div class="ct-founding__cta"><a class="bg-btn bg-btn--primary" href="/waitlist/">Join The Founder Program</a></div>
+<div class="ct-founding__cta"><a class="bg-btn bg-btn--primary" href="/waitlist/">Join BetGaffer Founder Program</a></div>
 </section>
 ${identityCard(op)}
 </article>`;

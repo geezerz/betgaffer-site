@@ -22,7 +22,8 @@ import {
 
 export const META = Object.freeze({
   path: '/waitlist/',
-  title: 'The Founder Program',
+  title: 'BetGaffer Founder Program',
+  fullTitle: 'BetGaffer Founder Program (FP)',
   description: `${fmtInt(TOTAL_PLACES)} Founder places. ${DISCOUNT_PCT}% off subscription payments while you `
     + `stay subscribed, ${PLAN_CREDITS_PCT}% more plan Credits, early access to new features and priority support.`,
 });
@@ -161,7 +162,7 @@ export function render(cfg, { waitlistHtml } = {}) {
 </div>
 </section>
 <section class="bg-fd__join" aria-labelledby="fd-join-h">
-<h2 class="vh" id="fd-join-h">Join The Founder Program</h2>
+<h2 class="vh" id="fd-join-h">Join BetGaffer Founder Program</h2>
 <p class="bg-fd__full" data-waitlist-full hidden>${escHtml(FULL_LINE)}</p>
 <p class="t-b">${escHtml(QUEUE_LINE)}</p>
 ${waitlistHtml}
@@ -185,7 +186,7 @@ ${STEPS.map(step).join('\n')}
 ${QUESTIONS.map(question).join('\n')}
 </div>
 </section>
-<p class="bg-fd__rules"><a href="/terms/#founding">Read the full Founder Program rules</a></p>
+<p class="bg-fd__rules"><a href="/terms/#founding">Read the full BetGaffer Founder Program rules</a></p>
 </article>`;
 }
 
@@ -226,7 +227,7 @@ export function foundingCard(variantIndex) {
 </div>
 </div>
 <div class="bg-fd-card__dots" data-fd-dots role="group" aria-label="Choose a message">${dots}</div>
-<button type="button" class="bg-fd-card__x" data-banner-close aria-label="Hide the Founder Program card" hidden>×</button>
+<button type="button" class="bg-fd-card__x" data-banner-close aria-label="Hide the BetGaffer Founder Program card" hidden>×</button>
 </div>
 </aside>`;
 }
