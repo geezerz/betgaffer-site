@@ -6,7 +6,7 @@ import { fmtInt } from './num.js';
 export const TOTAL_PLACES = 500; // D363 (operator 12-16): the founding offer closes at 500, every place a waitlist place
 export const WAITLIST_PLACES = 500;
 export const CLAIM_DAYS = 30;
-export const GRACE_DAYS = 90;
+export const GRACE_DAYS = 30; // D700 a (operator 12-22): 30 days everywhere
 export const DISCOUNT_PCT = 30;
 export const TOPUP_BONUS_PCT = 20;
 export const PLAN_CREDITS_PCT = 25; // D322 (operator 12-10), founding plan Credits
@@ -18,6 +18,8 @@ export const NOTICE_DAYS = 30;
 // FP consistency 12-22 (operator S527 #1374), word for word: W3 who gets a place, W1 how a reserved place is held.
 // W1 is also the /signin/ panel's and the welcome email's rule (assets/js/waitlist.js MEMBER.rule; a test holds them equal).
 export const PLACES_RULE = `There are ${TOTAL_PLACES} Founder places. They go to our first ${TOTAL_PLACES} paid members, with places reserved for the Founder list in list order at launch. Your list position can change before launch.`;
+// Legal 12-22: the terms Now column and the /waitlist/ queue answer, aligned with W3.
+export const LIST_RULE = `Joining the Founder list reserves you a place in list order at launch, among the ${TOTAL_PLACES} Founder places for our first ${TOTAL_PLACES} paid members. Your position can change before launch (friends who join with your link move you up).`;
 export const CLAIM_RULE = `If you're among the first ${WAITLIST_PLACES} on the Founder list, your place is reserved until 11:59 pm Lagos time on the ${CLAIM_DAYS}th day after launch. It's yours when your first paid subscription payment succeeds by then, made from the same email address with a verified phone number, at the Founder price. A place not claimed by then passes to the earliest-paying subscriber without a place.`;
 
 /** Public benefit cards (spec §3.4), in programme order B1-B6. */

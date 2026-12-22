@@ -547,8 +547,7 @@ describe('policy pages (Plan A Task 7, spec §4 and §9)', () => {
 
   test('terms #founding: the Now column is the spec §4 text', () => {
     const { now } = cols(section(renderPage('terms'), 'founding'));
-    assert.equal(now, `Now (this site) Joining the waitlist for The Founder Program reserves one of ${F.WAITLIST_PLACES} waitlist places for the first `
-      + `${F.WAITLIST_PLACES} people to join. It costs nothing and creates no account. Founder status itself starts only when you `
+    assert.equal(now, `Now (this site) ${F.LIST_RULE} It costs nothing and creates no account. Founder status itself starts only when you `
       + 'start a paid subscription after launch.');
   });
 
@@ -576,6 +575,7 @@ describe('policy pages (Plan A Task 7, spec §4 and §9)', () => {
     for (const s of [
       'first come, first served by the date of their first paid subscription',
       F.PLACES_RULE, F.CLAIM_RULE, // FP W3 + W1, pinned word for word in founding.test.js
+      'You must be 18 or over. One place per person: duplicate or alias sign-ups count once.', // Legal 12-22
       `People who join after the first ${n(F.WAITLIST_PLACES)} stay on the waitlist and are invited too. They get a place only if one comes free.`,
       'Free trials and the free account never count.',
       'refunded (including the 7-day cooling-off refund) or charged back does not count, and any place it earned is released',

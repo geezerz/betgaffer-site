@@ -32,7 +32,7 @@ const FULL_LINE = "All 500 Founder places are reserved. Join anyway and we'll em
 const STEPS = [
   ['Join the waitlist.', 'There are 500 Founder places. They go to our first 500 paid members, with places reserved for the Founder list in list order at launch. Your list position can change before launch.'],
   ['Claim it at launch.', "If you're among the first 500 on the Founder list, your place is reserved until 11:59 pm Lagos time on the 30th day after launch. It's yours when your first paid subscription payment succeeds by then, made from the same email address with a verified phone number, at the Founder price. A place not claimed by then passes to the earliest-paying subscriber without a place."],
-  ['Keep it while you subscribe.', 'If your subscription lapses, you have 90 days to come back and keep everything. After that, the place passes to the next member in line.'],
+  ['Keep it while you subscribe.', 'If your subscription lapses, you have 30 days to come back and keep everything. After that, the place passes to the next member in line.'],
 ];
 const QUESTIONS = [
   ['When does Bet Gaffer launch?', "Invites go out in batches. Join the waitlist and we'll email you when yours is ready."],
@@ -40,8 +40,8 @@ const QUESTIONS = [
   ['Does the free account or a free trial count?', "No. Founder status starts with your first paid subscription. A first payment that is refunded or reversed doesn't count."],
   ['Can I give my place to someone else?', "No. Founder places are personal and can't be transferred or exchanged for anything. Claiming a place needs a verified phone number — one place per number."],
   ['Does the 30% combine with other discounts?', 'No. If another percentage discount applies, you get whichever saves you more.'],
-  ['How does the queue work?', "Your place is your sign-up order, and friends who join with your link move you up, up to a limit. The first 500 at invite time can claim a Founder place by subscribing. A referral counts only when the friend's address is new."],
-  ['What if I cancel?', 'You have 90 days after your last paid period ends to subscribe again and keep everything. After that, the place passes to the next member in line.'],
+  ['How does the queue work?', "Joining the Founder list reserves you a place in list order at launch, among the 500 Founder places for our first 500 paid members. Your position can change before launch (friends who join with your link move you up). Referrals count up to a limit, and only when the friend's address is new."],
+  ['What if I cancel?', 'You have 30 days after your last paid period ends to subscribe again and keep everything. After that, the place passes to the next member in line.'],
 ];
 const META_DESCRIPTION = '500 Founder places. 30% off subscription payments while you stay subscribed, 25% more plan Credits, early access to new features and priority support.';
 // Join with a code (operator 12-21): the no-JS thanks page sends the visitor to /signin/ for the emailed code.

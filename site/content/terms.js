@@ -8,7 +8,7 @@
 import { escHtml } from '../lib/esc.js';
 import { fmtInt } from '../lib/num.js';
 import {
-  BENEFITS, CLAIM_RULE, DISCOUNT_PCT, PLAN_CREDITS_PCT, TOPUP_BONUS_PCT, WAITLIST_PLACES, CLAIM_DAYS, GRACE_DAYS, NOTICE_DAYS, PLACES_RULE, SUPPORT_REPLY_HOURS,
+  BENEFITS, CLAIM_RULE, LIST_RULE, DISCOUNT_PCT, PLAN_CREDITS_PCT, TOPUP_BONUS_PCT, WAITLIST_PLACES, CLAIM_DAYS, GRACE_DAYS, NOTICE_DAYS, PLACES_RULE, SUPPORT_REPLY_HOURS,
 } from '../lib/founding.js';
 import { legalDoc, operatorOf, operatorLine, mailto, SAME } from './common.js';
 
@@ -39,9 +39,10 @@ function founding() {
   return {
     id: 'founding',
     title: 'The Founder Program (FP)',
-    now: `<p>Joining the waitlist for The Founder Program reserves one of ${waitlist} waitlist places for the first ${waitlist} people to join. It costs nothing and creates no account. Founder status itself starts only when you start a paid subscription after launch.</p>`,
+    now: `<p>${LIST_RULE} It costs nothing and creates no account. Founder status itself starts only when you start a paid subscription after launch.</p>`,
     launch: `<p><strong>Places.</strong> ${PLACES_RULE}</p>
 <ul>
+<li>You must be 18 or over. One place per person: duplicate or alias sign-ups count once.</li>
 <li>${CLAIM_RULE}</li>
 <li>People who join after the first ${waitlist} stay on the waitlist and are invited too. They get a place only if one comes free.</li>
 <li>Waitlist places not claimed in time go to the earliest-paying subscriber without a place: first come, first served by the date of their first paid subscription. A place released later passes as set out under "When it ends".</li>

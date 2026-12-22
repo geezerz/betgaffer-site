@@ -54,7 +54,7 @@ export function welcomeEmail({ place, link }) {
   // (Subscription Terms "Places"; founding.confirm_days = 30). Past them, the person is invited too but gets a place only if one comes free.
   const rule = place <= WAITLIST_PLACES
     ? CLAIM_RULE
-    : `Founder places go to our first ${TOTAL_PLACES} paid members, and the first ${WAITLIST_PLACES} on the list are reserved. We'll email you an invite at launch too: any reserved place not claimed within ${CLAIM_DAYS} days goes to the earliest paying member without one.`;
+    : `Founder places go to our first ${TOTAL_PLACES} paid members, and the first ${WAITLIST_PLACES} on the list are reserved. We'll email you an invite at launch too: any reserved place not claimed by 11:59 pm Lagos time on the ${CLAIM_DAYS}th day after launch goes to the earliest paying member without one.`;
   const hello = "You're one of the very first people to believe in BetGaffer, before anyone else did. That trust means the world to us, and you'll always hold a special place in our hearts. 💚";
   // Each line exists in the Subscription Terms (#founding, incl. the D695 founder lines) or on /pricing/; no promise lives only here.
   const shape = [

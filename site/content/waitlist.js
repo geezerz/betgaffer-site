@@ -17,7 +17,7 @@
 import { escHtml } from '../lib/esc.js';
 import { fmtInt } from '../lib/num.js';
 import {
-  BENEFITS, CLAIM_DAYS, CLAIM_RULE, CTA_TEASER, DISCOUNT_PCT, GRACE_DAYS, isNear, PLACES_RULE, PLAN_CREDITS_PCT, TOTAL_PLACES, VARIANTS, WAITLIST_PLACES,
+  BENEFITS, CLAIM_DAYS, CLAIM_RULE, CTA_TEASER, DISCOUNT_PCT, GRACE_DAYS, isNear, LIST_RULE, PLACES_RULE, PLAN_CREDITS_PCT, TOTAL_PLACES, VARIANTS, WAITLIST_PLACES,
 } from '../lib/founding.js';
 
 export const META = Object.freeze({
@@ -40,8 +40,7 @@ const STEPS = Object.freeze([
 ]);
 
 export const QUEUE_LINE = 'Join the waitlist, and move up as friends join with your link.';
-const QUEUE_ANSWER = 'Your place is your sign-up order, and friends who join with your link move you up, up to a limit. '
-  + `The first ${fmtInt(WAITLIST_PLACES)} at invite time can claim a Founder place by subscribing. A referral counts only when the friend's address is new.`;
+const QUEUE_ANSWER = `${LIST_RULE} Referrals count up to a limit, and only when the friend's address is new.`;
 
 const QUESTIONS = Object.freeze([
   ['When does Bet Gaffer launch?',
