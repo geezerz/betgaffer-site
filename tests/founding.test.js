@@ -80,8 +80,9 @@ test('isNear: itself and one step away, circularly (the phone carousel window, o
 // md() (defined below, alongside SPEC_VARIANTS) is in scope here: test callbacks run after the whole
 // module's synchronous top level has already executed, so md is assigned by the time this one fires.
 
-test('benefits: five, in programme order, each with a title and one sentence', () => {
-  assert.deepEqual(F.BENEFITS.map((b) => b.id), ['B1', 'B2', 'B3', 'B5', 'B6']);
+test('benefits: six, in programme order, each with a title and one sentence', () => {
+  assert.deepEqual(F.BENEFITS.map((b) => b.id), ['B1', 'B2', 'B3', 'B5', 'B6', 'B7']);
+  assert.equal(F.BENEFITS.at(-1).text, 'A one-off welcome of 50 (Amateur), 150 (Pro) or 600 (Elite) Credits, once the refund window on the payment that gives you your place has closed.', 'D702 a: the app terms line, word for word');
   for (const b of F.BENEFITS) {
     assert.ok(b.title.length > 0 && b.text.length > 0, b.id);
     assert.doesNotMatch(b.text, /100%/, 'no bare 100% (charter)');

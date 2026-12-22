@@ -1,7 +1,7 @@
 // The teaser's emails, through Resend's HTTP API (D273: Resend only): the sign-in code and the congratulatory email
 // sent once an address joins. Plain text with a simple HTML twin: one static image (the same for everyone), no tracking pixels, no links but the
 // site's own and the member's share links. RESEND_API_KEY is a Pages secret; MAIL_FROM a plain variable.
-import { CLAIM_DAYS, CLAIM_RULE, DISCOUNT_PCT, PLAN_CREDITS_PCT, TOPUP_BONUS_PCT, TOTAL_PLACES, WAITLIST_PLACES } from '../../site/lib/founding.js';
+import { CLAIM_DAYS, CLAIM_RULE, DISCOUNT_PCT, PLAN_CREDITS_PCT, TOPUP_BONUS_PCT, TOTAL_PLACES, WAITLIST_PLACES, WELCOME_FIGURES } from '../../site/lib/founding.js';
 
 const SITE = 'https://betgaffer.com';
 const FOOT = "BetGaffer, betgaffer.com. 18+. We're not a bookmaker.";
@@ -68,6 +68,7 @@ export function welcomeEmail({ place, link }) {
     `${DISCOUNT_PCT}% off your subscription payments while you stay subscribed`,
     `${PLAN_CREDITS_PCT}% more plan Credits on any paid plan`,
     `${TOPUP_BONUS_PCT}% extra on every Credit top-up`,
+    `A one-off welcome gift of ${WELCOME_FIGURES} Credits, once the refund window on the payment that gives you your place has closed`,
   ];
   const pack = "On the Elite plan, a BetGaffer Founder pack comes to you once, after your place is active and the refund window on that payment has closed. We tell you what's in it and confirm your delivery address before we send it.";
   const share = 'Friends who join with your link move you up the list, up to 20.';

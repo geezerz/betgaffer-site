@@ -14,6 +14,9 @@ const MORE = `${PLAN_CREDITS_PCT}% more plan Credits`;
 export const SUPPORT_REPLY_HOURS = 24; // operator R-214: option C (Legal addendum 4), staffed every day
 /** Notice before an equal-or-better replacement of a founding benefit (programme §2, "No downgrades"). */
 export const NOTICE_DAYS = 30;
+/** D702 a (operator 12-22): the one-off Founder welcome Credits per plan, as the app terms state them. */
+export const WELCOME_CREDITS = Object.freeze({ Amateur: 50, Pro: 150, Elite: 600 });
+export const WELCOME_FIGURES = `${WELCOME_CREDITS.Amateur} (Amateur), ${WELCOME_CREDITS.Pro} (Pro) or ${WELCOME_CREDITS.Elite} (Elite)`;
 
 // FP consistency 12-22 (operator S527 #1374), word for word: W3 who gets a place, W1 how a reserved place is held.
 // W1 is also the /signin/ panel's and the welcome email's rule (assets/js/waitlist.js MEMBER.rule; a test holds them equal).
@@ -29,6 +32,7 @@ export const BENEFITS = Object.freeze([
   { id: 'B3', title: 'More from every top-up', text: `Every Credit top-up comes with ${TOPUP_BONUS_PCT}% extra.` },
   { id: 'B5', title: 'First look at new features', text: `You're invited to try new features before everyone else. Fixes, security updates and legally required changes go to everyone at once.` },
   { id: 'B6', title: 'Priority support', text: `A first reply from a person within ${SUPPORT_REPLY_HOURS} hours of a message to support@betgaffer.com, every day.` },
+  { id: 'B7', title: 'Welcome Credits', text: `A one-off welcome of ${WELCOME_FIGURES} Credits, once the refund window on the payment that gives you your place has closed.` },
 ].map(Object.freeze));
 
 /** The founding summary line used on Features (Legal-cleared wording, 2026-11-12). */

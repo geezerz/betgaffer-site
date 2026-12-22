@@ -468,7 +468,7 @@ test('welcome and code emails: plain text + HTML twin, the place, the rule, the 
       '🎟️ When we hold BetGaffer events, you get extra access, such as early booking or members-only sessions.',
       "💬 You can join the Founders' WhatsApp community with our team, for your feedback and our news.",
       "On the Elite plan, a BetGaffer Founder pack comes to you once, after your place is active and the refund window on that payment has closed. We tell you what's in it and confirm your delivery address before we send it.",
-      '30% off your subscription payments while you stay subscribed', '25% more plan Credits on any paid plan', '20% extra on every Credit top-up',
+      '30% off your subscription payments while you stay subscribed', '25% more plan Credits on any paid plan', '20% extra on every Credit top-up', 'A one-off welcome gift of 50 (Amateur), 150 (Pro) or 600 (Elite) Credits, once the refund window on the payment that gives you your place has closed',
       'betgaffer.com/terms/#founding', link, 'betgaffer.com/signin/', 'The BetGaffer team 💚', "We're not a bookmaker"]) {
       assert.ok(part.includes(want), want);
     }

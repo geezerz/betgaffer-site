@@ -325,10 +325,10 @@ describe('/waitlist/ and the founding card in the built site', () => {
     assert.ok(page.indexOf('data-waitlist-full') < page.indexOf('<form'), 'above the form');
   });
 
-  test('benefits: five cards in programme order, each the founding.js title + sentence; percentages in offer figures', () => {
+  test('benefits: six cards in programme order, each the founding.js title + sentence; percentages in offer figures', () => {
     const cards = findAll(doc, (n) => n.tag === 'li' && has(n, 'bg-fd__benefit'));
     assert.equal(cards.length, F.BENEFITS.length);
-    assert.equal(cards.length, 5);
+    assert.equal(cards.length, 6);
     cards.forEach((c, i) => {
       const b = F.BENEFITS[i];
       assert.equal(c.attrs['data-benefit'], b.id);
