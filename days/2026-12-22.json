@@ -3,7 +3,7 @@
     "lagos_day": "2026-12-22",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-21T21:10:02Z",
-    "grades_as_of": "2026-12-23T03:10:45Z",
+    "grades_as_of": "2026-12-23T05:10:46Z",
     "prev_hash": "sha256:d41b54a405992601500dd4cd97b020dec9606d7a125caabb1e724edbd5e6c7fb",
     "picks_hash": "sha256:afd78f0717b6eef763c474553a4791091424ee6eea73ab27c8900e3742074d4b",
     "counts": {
@@ -13,11 +13,11 @@
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 50,
+        "won": 51,
         "lost": 7,
         "pushes": 2,
-        "graded": 57,
-        "pct": 87.72
+        "graded": 58,
+        "pct": 87.93
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -2145,7 +2145,7 @@
             "away": "Gretna 2008",
             "home_id": 3203,
             "away_id": 2758,
-            "status": "NS",
+            "status": "FT",
             "pick": {
                 "market": "home_or_away",
                 "label": "Home or Away (No Draw)",
@@ -2158,8 +2158,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 2,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 150088,
