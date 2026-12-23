@@ -15,6 +15,8 @@ import { WAITLIST_PLACES, CLAIM_DAYS } from '../lib/founding.js';
 import { legalDoc, operatorOf, operatorLine, mailto, SAME } from './common.js';
 
 export const LAST_UPDATED = '2026-10-08';
+// #1405 Legal: every place that lists what the waitlist keeps (lead, "What we collect", Security) says exactly this.
+export const WE_KEEP = 'an email address, the time you joined, and whether you asked us to stop emails';
 
 export const META = Object.freeze({
   path: '/privacy/',
@@ -41,7 +43,7 @@ function sections(op) {
     {
       id: 'what-we-collect',
       title: 'What we collect',
-      now: `<p>If you join the waitlist, we keep <strong>your email address and the time you submitted it</strong>, and <strong>whether you asked us to stop emails, and when</strong>. Nothing else: no name, no phone number, no account, no payment data.</p>
+      now: `<p>If you join the waitlist, we keep <strong>${WE_KEEP}</strong>. Nothing else: no name, no phone number, no account, no payment data.</p>
 <p>The form asks you to confirm you are 18 or over. We do not store that answer; an address without it is not accepted.</p>
 <p>If you only read the site, we collect no personal data ourselves. Cloudflare, which hosts the site, processes technical data such as your IP address in order to deliver pages and protect the site from abuse.</p>
 <p>If you email us, we have your message and your email address.</p>
@@ -162,7 +164,7 @@ function sections(op) {
     {
       id: 'security',
       title: 'Security',
-      now: `<p>The site is served over HTTPS only. Waitlist addresses are held in Cloudflare's storage. Access to them is limited to the operator, through the operator's Cloudflare account and the site code the operator deploys. We collect as little as we can, so there is little to lose: an email address and a time.</p>
+      now: `<p>The site is served over HTTPS only. Waitlist addresses are held in Cloudflare's storage. Access to them is limited to the operator, through the operator's Cloudflare account and the site code the operator deploys. We collect as little as we can, so there is little to lose: ${WE_KEEP}.</p>
 <p>If a breach affects personal data we hold, we will notify the Nigeria Data Protection Commission within 72 hours of becoming aware of it, and tell the people affected without undue delay.</p>`,
       launch: `<p>The same commitments apply. Card details are handled by Paystack and never reach our systems.</p>`,
     },
@@ -187,7 +189,7 @@ export function render(cfg) {
   return legalDoc({
     op,
     title: 'Privacy policy',
-    lead: `This policy explains what personal data Bet Gaffer collects, why, where it is stored, how long we keep it and your rights under the <strong>Nigeria Data Protection Act 2023</strong>. Today the answer is short: if you join the waitlist, an email address and the time you gave it to us.`,
+    lead: `This policy explains what personal data Bet Gaffer collects, why, where it is stored, how long we keep it and your rights under the <strong>Nigeria Data Protection Act 2023</strong>. Today the answer is short: if you join the waitlist, ${WE_KEEP}.`,
     updated: LAST_UPDATED,
     email: op.privacy_email,
     emailLabel: 'Privacy contact',

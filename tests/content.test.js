@@ -319,9 +319,7 @@ test('privacy: NDPA 2023 content, the Cloudflare transfer, retention, rights, br
   for (const s of [
     'Nigeria Data Protection Act 2023',
     'Nigeria Data Protection Commission',
-    'your email address and the time you submitted it',
     // #1405 Legal: the stop-emails flag is named, and kept exactly as long as the address
-    'whether you asked us to stop emails, and when',
     'Your request to stop emails: as long as your address is on the list, so we keep honouring it. It goes when your address goes.',
     'We set two cookies when you join the list for BetGaffer Founder Program',
     'Cloudflare Web Analytics',
@@ -348,6 +346,13 @@ test('privacy: NDPA 2023 content, the Cloudflare transfer, retention, rights, br
     'access', 'rectification', 'erasure', 'object', 'portability', 'withdraw',
   ]) assert.ok(t.includes(s), `privacy says: ${s}`);
   assert.match(renderPage('privacy'), /href="https:\/\/ndpc\.gov\.ng\/?"/);
+});
+
+test('privacy (#1405 Legal): the lead, "What we collect" and Security say what we keep in the same words, from one constant', () => {
+  const t = visibleText(renderPage('privacy'));
+  assert.equal(privacy.WE_KEEP, 'an email address, the time you joined, and whether you asked us to stop emails');
+  assert.equal(t.split(privacy.WE_KEEP).length - 1, 3);
+  assert.doesNotMatch(t, /an email address and a time|the time you gave it to us|time you submitted it/);
 });
 
 test('privacy: never claims a mechanism that does not exist', () => {
