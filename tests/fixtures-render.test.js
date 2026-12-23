@@ -1218,7 +1218,7 @@ const rowEdgeRules = (sheets) => sheets.flatMap(([name, css]) => allRules(css)
   .map((r) => ({ name, ...r })));
 
 test('fixtures CSS: the edge guard reads every stylesheet (CSS_ORDER + nojs.css, nothing else)', () => {
-  assert.deepEqual(readdirSync(CSS_DIR).filter((n) => n.endsWith('.css')).sort(), [...CSS_FILES].sort());
+  assert.deepEqual(readdirSync(CSS_DIR).filter((n) => n.endsWith('.css')).sort(), [...CSS_FILES, 'streaks-app.css'].sort()); // the last one loads on /streaks pages only
 });
 
 test('fixtures CSS: every edge colour keyed on data-state is scoped to a live or done phase (withdrawn excepted)', () => {

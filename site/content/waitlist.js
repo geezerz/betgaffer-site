@@ -205,7 +205,7 @@ function segmentHtml({ t, hl, offer }) {
  * are the hooks banner.js and balloon.js find it by. No heading element: on most pages it comes
  * before the page's <h1>.
  */
-export function foundingCard(variantIndex) {
+export function foundingCard(variantIndex, { places = false } = {}) {
   if (!Number.isInteger(variantIndex) || variantIndex < 0 || variantIndex >= VARIANTS.length) {
     throw new RangeError(`foundingCard: variantIndex must be an integer 0-${VARIANTS.length - 1}, got ${String(variantIndex)}`);
   }
@@ -224,7 +224,7 @@ export function foundingCard(variantIndex) {
 <div class="bg-fd-card__cta-col">
 <p class="bg-fd-card__teaser">${CTA_TEASER.map(segmentHtml).join('')}</p>
 <a class="bg-btn bg-btn--primary bg-btn--glow bg-fd-card__cta" href="/waitlist/">See the Founder benefits</a>
-</div>
+${places ? '<p class="bg-fd-card__places mono" data-waitlist-places="long" hidden></p>\n' : ''}</div>
 </div>
 <div class="bg-fd-card__dots" data-fd-dots role="group" aria-label="Choose a message">${dots}</div>
 <button type="button" class="bg-fd-card__x" data-banner-close aria-label="Hide the BetGaffer Founder Program card" hidden>×</button>

@@ -140,6 +140,14 @@ node tools/new-secret.mjs C:/Users/<you>/Desktop/betgaffer-secrets/waitlist_secr
 node tools/new-secret.mjs --key C:/Users/<you>/Desktop/betgaffer-secrets/streaks_key.txt   # prints only "written, length 44"
 ```
 
+  - [ ] `STREAKS_KEY` = base64 of 32 random bytes, type **Secret** (opens `streaks/gated.json` for `/api/gate`; the
+        publisher encrypts with the same key). Generate it into a file outside every repo, never on screen, and
+        paste it from that file; the publisher reads the same file:
+
+```sh
+node tools/new-secret.mjs --key C:/Users/<you>/Desktop/betgaffer-secrets/streaks_key.txt   # prints only "written, length 44"
+```
+
 - [ ] Bindings and variables apply to **new** deployments only: Deployments → latest production →
       **⋯** → **Retry deployment** (or push a commit).
 
@@ -338,6 +346,12 @@ pages and `/api/gate` retire with it.
 landing's founding section anchor on the platform (R-420: there is no `/founding-member/` page, so the R-18 target is
 dropped). 6c confirms the exact anchor id from WR2 at cutover; `/join/<code>` links shared before then should redirect to the
 same place, with the `#r=` fragment preserved if the platform still reads it.
+
+**Cutover: streaks (D558).** When betgaffer.com becomes the app, the app serves the same public `/streaks/`,
+`/streaks/<market>/` and `/streaks/<series>/<day>/` pages at the same paths, so posted links keep working. They are a named
+exception to guests-zero-data, limited to the public tier (team, market, Last 10, run, our chance; no prices, edge,
+picks or Why). The locked rows move from `/api/gate` to the app's own gate (free sign-up). This site's `/streaks/*`
+pages and `/api/gate` retire with it.
 
 ## 13. Operator decisions
 

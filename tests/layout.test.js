@@ -934,7 +934,9 @@ function valueOf(rules, sel, prop, media = null) {
 // R-214(2): the large-screen layout lives only under (min-width:1100px). Every other rule of every stylesheet is as it
 // was before it, so a phone or tablet renders exactly as today. Adding a rule outside that media fails the hash.
 const BIG = '(min-width:1100px)';
-const NON_BIG_SHA256 = 'ea86c9c52d6018a355b554999765f7a84cd32a63a70ccdb59f684865f47e5872'; // 2026-12-22 D697: the founding card's re-measured min-heights (378/288/267px)
+// repinned when streaks.css lost the v1 streak-row rules (the app's streak styles load from streaks-app.css on /streaks pages only); the topbar link rules are what is left
+// 2026-12-23 S541 merge: main's streaks.css (v1 row rules gone) + this branch's founding.css re-measure (D697) and waitlist.css (sign-in, thanks)
+const NON_BIG_SHA256 = 'db4d696b415a11d66bcd348b90bcd9c898dc53d655af928f060ced896a76a7d0';
 test('large-screen layout: only (min-width:1100px) rules were added; every other rule is unchanged', () => {
   const byFile = CSS_ORDER.map((f) => [f, cssRules(f)]);
   const rest = byFile.map(([, rs]) => rs.filter((r) => r.media !== BIG));

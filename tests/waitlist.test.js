@@ -935,3 +935,15 @@ test('new-secret: 64 characters in a file outside the repo, never overwritten, r
   assert.equal(writeSecret(keyFile, REPO, { key: true }), 44, '--key: STREAKS_KEY');
   assert.equal(Buffer.from(readFileSync(keyFile, 'utf8'), 'base64').length, 32, 'base64 of 32 bytes, what decryptGated imports');
 });
+
+test('placesUpdater: a counter that ships hidden (the /streaks pages) stays hidden on a bad answer and shows only a real count', () => {
+  const el = (attrs = {}) => ({ attrs, hidden: true, textContent: '', getAttribute(n) { return Object.hasOwn(this.attrs, n) ? this.attrs[n] : null; } });
+  const line = el({ 'data-waitlist-places': 'long' });
+  const doc = { querySelectorAll: (s) => ({ '[data-waitlist-places]': [line] })[s] ?? [] };
+  const update = placesUpdater(doc);
+  update(null);
+  update({ places_left: 501, cap: 500 });
+  assert.deepEqual([line.textContent, line.hidden], ['', true], 'never a guessed or flat 500');
+  update({ places_left: 479, cap: 500 });
+  assert.deepEqual([line.textContent, line.hidden], ['479 of 500 waitlist places left', false]);
+});

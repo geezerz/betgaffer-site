@@ -29,7 +29,7 @@ cover, with at most one recommended pick per fixture. It is not a bookmaker and 
 | `index.json` | The list of published days (newest first) and the record figures |
 | `site/` | The static site build, the verifier and the page renderers |
 | `functions/` | The waitlist endpoint and the streaks gate (Cloudflare Pages Functions) |
-| `streaks/` | `board.json` (the public part of the streak boards), `crests/`, and `gated.json` (the rest, AES-GCM ciphertext); written by the publisher, optional |
+| `streaks/v2/` | `board.json`, `m/<market>.json`, `d/<day>/<market>.json`, `img/`, and `gated.json` (the teams ranked above the free cards, AES-GCM ciphertext); written by the publisher, optional |
 | `tests/` | The site's tests, with sample data under `tests/fixtures/` |
 | `docs/DEPLOY.md` | How the site is deployed and operated |
 

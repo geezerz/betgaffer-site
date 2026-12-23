@@ -1,15 +1,15 @@
 {
     "schema": 1,
-    "generated_at": "2026-12-20T23:10:07Z",
-    "today": "2026-12-21",
-    "newest_day": "2026-12-21",
+    "generated_at": "2026-12-22T23:10:46Z",
+    "today": "2026-12-23",
+    "newest_day": "2026-12-23",
     "strategy": "edge_reliability",
     "days": [
         {
-            "day": "2026-12-21",
+            "day": "2026-12-23",
             "compacted": false,
-            "picks_hash": "sha256:b992c12c73b58613e7bbe902526901cc10ccc9055a88daa57f9c59537830ea6e",
-            "fixtures": 80,
+            "picks_hash": "sha256:3ee7992c6de9ddbb152de1e4caed43786078a23feef7a8f3736013312647435f",
+            "fixtures": 100,
             "accuracy": {
                 "won": 0,
                 "lost": 0,
@@ -19,16 +19,42 @@
             }
         },
         {
+            "day": "2026-12-22",
+            "compacted": false,
+            "picks_hash": "sha256:afd78f0717b6eef763c474553a4791091424ee6eea73ab27c8900e3742074d4b",
+            "fixtures": 70,
+            "accuracy": {
+                "won": 50,
+                "lost": 6,
+                "pushes": 2,
+                "graded": 56,
+                "pct": 89.29
+            }
+        },
+        {
+            "day": "2026-12-21",
+            "compacted": false,
+            "picks_hash": "sha256:d41b54a405992601500dd4cd97b020dec9606d7a125caabb1e724edbd5e6c7fb",
+            "fixtures": 80,
+            "accuracy": {
+                "won": 60,
+                "lost": 8,
+                "pushes": 2,
+                "graded": 68,
+                "pct": 88.24
+            }
+        },
+        {
             "day": "2026-12-20",
             "compacted": false,
-            "picks_hash": "sha256:a90ca5cf18d4ceae05f3a44b0cba05553c6c43c67d05eaa44e036df718a10dc5",
-            "fixtures": 588,
+            "picks_hash": "sha256:8f1abb4e04a4c4a34a1334bfddd18151d126be39d549c02edcf1ff2edfa0f80d",
+            "fixtures": 589,
             "accuracy": {
-                "won": 373,
-                "lost": 61,
-                "pushes": 16,
-                "graded": 434,
-                "pct": 85.94
+                "won": 382,
+                "lost": 63,
+                "pushes": 20,
+                "graded": 445,
+                "pct": 85.84
             }
         },
         {
@@ -37,11 +63,11 @@
             "picks_hash": "sha256:0e6035f930f83d3d9326fdf85e498ed6cb3b62366cae009ca62d067efa84c324",
             "fixtures": 725,
             "accuracy": {
-                "won": 483,
+                "won": 484,
                 "lost": 100,
                 "pushes": 14,
-                "graded": 583,
-                "pct": 82.85
+                "graded": 584,
+                "pct": 82.88
             }
         },
         {
@@ -993,24 +1019,24 @@
             "max_odds": 1.8,
             "effective_since_date": "2026-11-13"
         },
-        "as_of": "2026-12-20T23:10:07Z",
+        "as_of": "2026-12-22T23:10:46Z",
         "last_30": {
-            "period": "2026-11-22..2026-12-21",
-            "won": 7497,
-            "lost": 1417,
-            "pushes": 268,
-            "graded": 8914,
-            "finished_fixtures": 10272,
-            "pct": 84.1,
-            "coverage": 0.8678,
+            "period": "2026-11-24..2026-12-23",
+            "won": 6891,
+            "lost": 1268,
+            "pushes": 235,
+            "graded": 8159,
+            "finished_fixtures": 9459,
+            "pct": 84.46,
+            "coverage": 0.8626,
             "status_days": {
-                "live": 20,
-                "provisional": 9
+                "live": 22,
+                "provisional": 7
             }
         },
         "last_7": [
             {
-                "period": "2026-12-21",
+                "period": "2026-12-23",
                 "won": 0,
                 "lost": 0,
                 "pushes": 0,
@@ -1021,25 +1047,47 @@
                 "status": null
             },
             {
+                "period": "2026-12-22",
+                "won": 50,
+                "lost": 6,
+                "pushes": 2,
+                "graded": 56,
+                "finished_fixtures": 63,
+                "pct": 89.29,
+                "coverage": 0.8889,
+                "status": "live"
+            },
+            {
+                "period": "2026-12-21",
+                "won": 60,
+                "lost": 8,
+                "pushes": 2,
+                "graded": 68,
+                "finished_fixtures": 77,
+                "pct": 88.24,
+                "coverage": 0.8831,
+                "status": "live"
+            },
+            {
                 "period": "2026-12-20",
-                "won": 373,
-                "lost": 61,
-                "pushes": 16,
-                "graded": 434,
-                "finished_fixtures": 527,
-                "pct": 85.94,
-                "coverage": 0.8235,
+                "won": 382,
+                "lost": 63,
+                "pushes": 20,
+                "graded": 445,
+                "finished_fixtures": 545,
+                "pct": 85.84,
+                "coverage": 0.8165,
                 "status": "live"
             },
             {
                 "period": "2026-12-19",
-                "won": 483,
+                "won": 484,
                 "lost": 100,
                 "pushes": 14,
-                "graded": 583,
-                "finished_fixtures": 660,
-                "pct": 82.85,
-                "coverage": 0.8833,
+                "graded": 584,
+                "finished_fixtures": 663,
+                "pct": 82.88,
+                "coverage": 0.8808,
                 "status": "live"
             },
             {
@@ -1063,40 +1111,18 @@
                 "pct": 88.0,
                 "coverage": 0.8721,
                 "status": "live"
-            },
-            {
-                "period": "2026-12-16",
-                "won": 76,
-                "lost": 13,
-                "pushes": 5,
-                "graded": 89,
-                "finished_fixtures": 109,
-                "pct": 85.39,
-                "coverage": 0.8165,
-                "status": "live"
-            },
-            {
-                "period": "2026-12-15",
-                "won": 96,
-                "lost": 17,
-                "pushes": 5,
-                "graded": 113,
-                "finished_fixtures": 128,
-                "pct": 84.96,
-                "coverage": 0.8828,
-                "status": "live"
             }
         ],
         "months": [
             {
                 "period": "2026-12",
-                "won": 4678,
-                "lost": 851,
-                "pushes": 159,
-                "graded": 5529,
-                "finished_fixtures": 6579,
-                "pct": 84.61,
-                "coverage": 0.8404,
+                "won": 4798,
+                "lost": 867,
+                "pushes": 167,
+                "graded": 5665,
+                "finished_fixtures": 6740,
+                "pct": 84.7,
+                "coverage": 0.8405,
                 "status": "live"
             },
             {
