@@ -3,13 +3,13 @@
     "lagos_day": "2026-12-24",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-23T21:10:46Z",
-    "grades_as_of": "2026-12-23T21:10:46Z",
+    "grades_as_of": "2026-12-23T23:10:57Z",
     "prev_hash": "sha256:96762e5950adeb4b548cfa0622f38e308d89b98328676045bad2974d255013d1",
-    "picks_hash": "sha256:ba88839aacfbd698d6001792d05b27cf1065205195a29f124c6c3c9323c8f366",
+    "picks_hash": "sha256:5b1c1eee246e185b8fc0a78fcb0ceffa28c568cbef5c32457b28aed61d7543c3",
     "counts": {
         "fixtures": 48,
         "priced": 48,
-        "recommended": 33,
+        "recommended": 34,
         "markets_per_fixture": 100
     },
     "accuracy": {
@@ -39,14 +39,21 @@
             "away": "Uniao Trabalhadores",
             "home_id": 4108,
             "away_id": 4723,
-            "status": "NS",
+            "status": "FT",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
-            "state": "coming",
+            "state": "none",
             "grade": null,
-            "score": null
+            "score": {
+                "home": 1,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1833485,
@@ -337,12 +344,19 @@
             "home_id": 74024,
             "away_id": 698010,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "ah_home_plus_1",
+                "label": "AH Home +1",
+                "pct": 85,
+                "price": 1.1,
+                "price_est": false,
+                "why": "Projected margin against the line"
+            },
+            "frozen_at": "2026-12-23T23:10:57Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
