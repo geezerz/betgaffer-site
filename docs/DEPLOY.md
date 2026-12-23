@@ -140,14 +140,6 @@ node tools/new-secret.mjs C:/Users/<you>/Desktop/betgaffer-secrets/waitlist_secr
 node tools/new-secret.mjs --key C:/Users/<you>/Desktop/betgaffer-secrets/streaks_key.txt   # prints only "written, length 44"
 ```
 
-  - [ ] `STREAKS_KEY` = base64 of 32 random bytes, type **Secret** (opens `streaks/gated.json` for `/api/gate`; the
-        publisher encrypts with the same key). Generate it into a file outside every repo, never on screen, and
-        paste it from that file; the publisher reads the same file:
-
-```sh
-node tools/new-secret.mjs --key C:/Users/<you>/Desktop/betgaffer-secrets/streaks_key.txt   # prints only "written, length 44"
-```
-
 - [ ] Bindings and variables apply to **new** deployments only: Deployments → latest production →
       **⋯** → **Retry deployment** (or push a commit).
 
