@@ -320,6 +320,9 @@ test('privacy: NDPA 2023 content, the Cloudflare transfer, retention, rights, br
     'Nigeria Data Protection Act 2023',
     'Nigeria Data Protection Commission',
     'your email address and the time you submitted it',
+    // #1405 Legal: the stop-emails flag is named, and kept exactly as long as the address
+    'whether you asked us to stop emails, and when',
+    'Your request to stop emails: as long as your address is on the list, so we keep honouring it. It goes when your address goes.',
     'We set two cookies when you join the list for BetGaffer Founder Program',
     'Cloudflare Web Analytics',
     'cookieless',

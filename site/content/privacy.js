@@ -41,7 +41,7 @@ function sections(op) {
     {
       id: 'what-we-collect',
       title: 'What we collect',
-      now: `<p>If you join the waitlist, we keep <strong>your email address and the time you submitted it</strong>. Nothing else: no name, no phone number, no account, no payment data.</p>
+      now: `<p>If you join the waitlist, we keep <strong>your email address and the time you submitted it</strong>, and <strong>whether you asked us to stop emails, and when</strong>. Nothing else: no name, no phone number, no account, no payment data.</p>
 <p>The form asks you to confirm you are 18 or over. We do not store that answer; an address without it is not accepted.</p>
 <p>If you only read the site, we collect no personal data ourselves. Cloudflare, which hosts the site, processes technical data such as your IP address in order to deliver pages and protect the site from abuse.</p>
 <p>If you email us, we have your message and your email address.</p>
@@ -125,6 +125,7 @@ function sections(op) {
       title: 'How long we keep it',
       now: `<ul>
 <li><strong>Waitlist addresses</strong>: until 12 months after full launch, and never more than 24 months after you joined, unless you withdraw your consent sooner.</li>
+<li><strong>Your request to stop emails</strong>: as long as your address is on the list, so we keep honouring it. It goes when your address goes.</li>
 <li><strong>Rate-limit hashes</strong>: up to an hour, in Cloudflare's short-term cache.</li>
 <li><strong>Emails you send us</strong>: as long as we need them to deal with your message.</li>
 </ul>`,

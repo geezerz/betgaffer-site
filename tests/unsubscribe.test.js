@@ -133,7 +133,7 @@ test('welcome email: a visible "Stop these emails" link in both twins, and the o
     { place: 7, link: 'https://betgaffer.com/join/0123456789', unsub },
     async (url, init) => { body = JSON.parse(init.body); return new Response('{}'); });
   assert.deepEqual(body.headers, {
-    'List-Unsubscribe': `<${unsub}>, <mailto:support@betgaffer.com?subject=unsubscribe>`,
+    'List-Unsubscribe': `<${unsub}>`, // Legal: https one-click only, no hand-handled mailto
     'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
   });
 });

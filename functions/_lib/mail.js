@@ -136,9 +136,10 @@ ${h2('Bring your friends 🤝')}
 export const sendCode = (env, to, code, fetchFn) => send(env, { to, ...codeEmail(code) }, fetchFn);
 
 /** Sends the congratulatory email; throws on any failure. */
-// RFC 8058 one-click (the Gmail/Yahoo bulk-sender rule): the mail app POSTs to the https URL; a mailto is handled by hand (docs/DEPLOY.md).
+// RFC 8058 one-click (the Gmail/Yahoo bulk-sender rule): the mail app POSTs to the https URL. No mailto (Legal): nothing
+// hand-handled that could miss the 2-day deadline.
 export const sendWelcome = (env, to, data, fetchFn) => send(env, {
   to,
   ...welcomeEmail(data),
-  headers: { 'List-Unsubscribe': `<${data.unsub}>, <mailto:support@betgaffer.com?subject=unsubscribe>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
+  headers: { 'List-Unsubscribe': `<${data.unsub}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
 }, fetchFn);
