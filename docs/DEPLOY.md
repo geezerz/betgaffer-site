@@ -166,6 +166,7 @@ rows go within a day; sessions are kept 30 days after they end. Both are pruned 
 **Stop these emails** (S533 #1405, Legal). Before the deploy that ships `functions/unsubscribe.js`:
 - [ ] D1 → `betgaffer-waitlist` → **Console** → paste `d1/0003_unsubscribe.sql` → **Execute** (adds `joins.unsubscribed_at`).
 - [ ] Any marketing send (anything but the one launch invite) skips rows where `unsubscribed_at IS NOT NULL`.
+- [ ] Deploying after 2026-12-23? Set `LAST_UPDATED` in `site/content/privacy.js` and `terms.js` (and the pin in tests/content.test.js) to the deploy date (Legal).
 ## 6. Security settings
 
 These keep the privacy policy true (our only cookies are the first-party ones it lists, none on a first page view) and keep the contact address

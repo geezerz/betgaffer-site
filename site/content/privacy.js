@@ -14,7 +14,7 @@ import { escHtml } from '../lib/esc.js';
 import { WAITLIST_PLACES, CLAIM_DAYS } from '../lib/founding.js';
 import { legalDoc, operatorOf, operatorLine, mailto, SAME } from './common.js';
 
-export const LAST_UPDATED = '2026-10-08';
+export const LAST_UPDATED = '2026-12-23';
 // #1405 Legal: every place that lists what the waitlist keeps (lead, "What we collect", Security) says exactly this.
 export const WE_KEEP = 'an email address, the time you joined, and whether you asked us to stop emails';
 

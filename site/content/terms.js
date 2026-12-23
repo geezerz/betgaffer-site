@@ -12,7 +12,7 @@ import {
 } from '../lib/founding.js';
 import { legalDoc, operatorOf, operatorLine, mailto, SAME } from './common.js';
 
-export const LAST_UPDATED = '2026-12-16';
+export const LAST_UPDATED = '2026-12-23';
 
 export const META = Object.freeze({
   path: '/terms/',

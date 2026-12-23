@@ -539,9 +539,10 @@ describe('policy pages (Plan A Task 7, spec §4 and §9)', () => {
   };
   const n = (v) => v.toLocaleString('en-US');
 
-  test('policy dates: refunds and privacy 8 October 2026, terms 10 December 2026 (D322 founding Credits)', () => {
-    for (const mod of [refunds, privacy]) assert.equal(mod.LAST_UPDATED, '2026-10-08');
-    assert.equal(terms.LAST_UPDATED, '2026-12-16');
+  // Legal #1405: a page whose content changed shows the new date (bump again if the deploy is later). Refunds unchanged.
+  test('policy dates: refunds 8 October 2026; privacy and terms 23 December 2026 (#1405 stop-emails, D713 rename, Founder lines)', () => {
+    assert.equal(refunds.LAST_UPDATED, '2026-10-08');
+    for (const mod of [privacy, terms]) assert.equal(mod.LAST_UPDATED, '2026-12-23');
   });
 
   test('terms: a "BetGaffer Founder Program (FP)" section, id="founding", right after subscriptions, in the contents', () => {
