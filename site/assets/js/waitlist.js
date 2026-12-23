@@ -32,7 +32,6 @@ export const MEMBER = Object.freeze({
   // `places` the email adds its own "You're #N on the list." opener). Past `places` a place comes only if one comes free.
   rule: (places, days, place) => (place <= places
     ? [`As Founding Member #${place} on the waitlist, your place is reserved until 11:59pm Lagos time on the ${days}th day after launch.`,
-      'You pay that founders price right from your first subscription and that first payment is the confirmation of your founder status.',
       'Use the email you joined with and a verified phone number.']
     : [`Founder places go to our first ${places} paid members, and the first ${places} on the list are reserved.`,
       "We'll email you an invite at launch too.",

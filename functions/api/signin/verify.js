@@ -2,7 +2,7 @@
 // Security). A pending address joins here, never earlier. Every failure (unknown address, no code, expired, dead,
 // wrong, malformed) is the same answer on the same 1,000 ms floor, so nothing tells a member from a stranger. A code
 // dies after 5 wrong tries. The session token lives only in the visitor's cookie; D1 keeps its sha256.
-import { overLimit, refCode, sha256Hex } from '../../_lib/waitlist-core.js';
+import { overLimit, refCode, sha256Hex, unsubToken } from '../../_lib/waitlist-core.js';
 import { gateCookies } from '../../_lib/gate.js';
 import {
   codeHash, sameHex, newToken, tokenHash, sessionCookie, placeOf, MAX_ATTEMPTS, SESSION_S,
@@ -62,9 +62,12 @@ async function handle(context) {
     if (!member) return out(400, WRONG);
     if (joined) {
       // The congratulatory email, once, to the address that just proved it reads its mail; the answer never waits on it.
+      // A row made in this request can't be unsubscribed yet, so the welcome needs no unsubscribed_at check.
+      const site = `https://${env.WAITLIST_HOST.trim().toLowerCase()}`;
       const welcome = (async () => (context.__welcome || sendWelcome)(env, member.email, {
         place: await placeOf(db, member.id, member.referrals),
-        link: `https://${env.WAITLIST_HOST.trim().toLowerCase()}/join/${member.ref_code}`,
+        link: `${site}/join/${member.ref_code}`,
+        unsub: `${site}/unsubscribe?t=${await unsubToken(env.WAITLIST_SECRET, member.ref_code, hash)}`,
       }))().catch(() => console.error('signin: welcome email failed'));
       if (typeof context.waitUntil === 'function') context.waitUntil(welcome); else await welcome;
     }

@@ -877,7 +877,7 @@ test('messageFor: the server message when it is a sane string, else a status fal
 
 test('the signed-in panel carries Legal\'s exact lines (D681, cleared 12-21; share labels from F136 set AA)', () => {
   // The panel says what the welcome email's "What happens next" says, word for word (operator 12-22: the operator's own wording)
-  assert.equal(MEMBER.rule(500, 30, 14), "As Founding Member #14 on the waitlist, your place is reserved until 11:59pm Lagos time on the 30th day after launch.\nYou pay that founders price right from your first subscription and that first payment is the confirmation of your founder status.\nUse the email you joined with and a verified phone number.");
+  assert.equal(MEMBER.rule(500, 30, 14), "As Founding Member #14 on the waitlist, your place is reserved until 11:59pm Lagos time on the 30th day after launch.\nUse the email you joined with and a verified phone number.");
   assert.match(MEMBER.rule(500, 30, 612), /^Founder places go to our first 500 paid members, and the first 500 on the list are reserved\.\n[\s\S]*not claimed by 11:59 pm Lagos time on the 30th day after launch goes to/, 'above 500: never a reserved-place promise; the launch-based deadline (Legal 12-22)');
   for (const n of [14, 500, 501, 612]) assert.ok(welcomeEmail({ place: n, link: 'https://betgaffer.com/join/0123456789' }).text.includes(`Your place: #${n}\n\nWhat happens next\n\n${n <= 500 ? '' : `You're #${n} on the list.\n`}${MEMBER.rule(500, 30, n)}\n\n`), `the email and the panel agree at ${n}`);
   assert.equal(MEMBER.share, 'Share your link: friends who join with it move you up, up to 20.');

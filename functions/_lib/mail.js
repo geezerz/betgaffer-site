@@ -13,7 +13,7 @@ export const mailConfigured = (env) => typeof env.RESEND_API_KEY === 'string' &&
   && typeof env.MAIL_FROM === 'string' && env.MAIL_FROM !== '';
 
 /** The one HTML frame: a dark wordmark bar, a white card, a quiet footer. Inline styles only (email clients). */
-function shell(preheader, body, why) {
+function shell(preheader, body, why, unsub) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>BetGaffer</title></head>
 <body style="margin:0;padding:0;background:#f2f5f3;">
 <div style="display:none;max-height:0;overflow:hidden;">${esc(preheader)}</div>
@@ -22,16 +22,16 @@ function shell(preheader, body, why) {
 <tr><td style="background:#0b0f14;padding:18px 28px;font:800 22px/1 Arial,Helvetica,sans-serif;letter-spacing:-0.5px;color:#ffffff;">Bet<span style="color:#22c55e;">Gaffer</span></td></tr>
 <tr><td style="padding:28px;font:16px/1.55 Arial,Helvetica,sans-serif;color:#1b2430;">${body}</td></tr>
 </table>
-<p style="max-width:560px;margin:16px auto 0;font:12px/1.5 Arial,Helvetica,sans-serif;color:#6b7785;">${esc(FOOT)}${why ? `<br>${esc(why)}` : ''}</p>
+<p style="max-width:560px;margin:16px auto 0;font:12px/1.5 Arial,Helvetica,sans-serif;color:#6b7785;">${esc(FOOT)}${why ? `<br>${esc(why)}` : ''}${unsub ? `<br><a href="${esc(unsub)}" style="color:#6b7785;">Stop these emails</a>` : ''}</p>
 </td></tr></table>
 </body></html>`;
 }
 
-async function send(env, { to, subject, text, html }, fetchFn = fetch) {
+async function send(env, { to, subject, text, html, headers }, fetchFn = fetch) {
   const res = await fetchFn('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: env.MAIL_FROM, to: [to], subject, text, html }),
+    body: JSON.stringify({ from: env.MAIL_FROM, to: [to], subject, text, html, headers }),
   });
   if (!res.ok) throw new Error(`mail: ${res.status}`);
 }
@@ -49,12 +49,11 @@ export function codeEmail(code) {
 }
 
 /** The congratulatory email (operator 12-21: the operator approves its words before it ships). */
-export function welcomeEmail({ place, link }) {
+export function welcomeEmail({ place, link, unsub }) {
   // "What happens next" is the operator's own wording (12-22), kept short on purpose: the full rule is in the terms (#founding, CLAIM_RULE).
   // Past WAITLIST_PLACES the person is invited too but gets a place only if one comes free.
   const next = place <= WAITLIST_PLACES
     ? [`As Founding Member #${place} on the waitlist, your place is reserved until 11:59pm Lagos time on the ${CLAIM_DAYS}th day after launch.`,
-      'You pay that founders price right from your first subscription and that first payment is the confirmation of your founder status.',
       'Use the email you joined with and a verified phone number.']
     : [`You're #${place} on the list.`,
       `Founder places go to our first ${TOTAL_PLACES} paid members, and the first ${WAITLIST_PLACES} on the list are reserved.`,
@@ -99,6 +98,7 @@ export function welcomeEmail({ place, link }) {
     `${bye}\nThe BetGaffer team 💚`,
     FOOT,
     why,
+    `Stop these emails: ${unsub}`,
   ].join('\n\n');
   const h2 = (t) => `<p style="margin:0 0 8px;font-weight:700;color:#0b0f14;">${esc(t)}</p>`;
   // #1369: the place is a gold tag over the banner's corner, drawn in HTML (one image for everyone, so nothing per person to track).
@@ -128,7 +128,7 @@ ${h2('Bring your friends 🤝')}
 <p style="margin:0 0 14px;padding:12px 14px;background:#f2f5f3;border-radius:10px;font:14px/1.4 'Courier New',Courier,monospace;word-break:break-all;"><a href="${esc(link)}" style="color:#0b0f14;text-decoration:none;">${esc(link)}</a></p>
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 22px;"><tr><td style="border-radius:10px;background:#22c55e;"><a href="${esc(wa)}" style="display:inline-block;padding:12px 20px;font:700 15px/1 Arial,Helvetica,sans-serif;color:#0b0f14;text-decoration:none;">Share on WhatsApp</a></td></tr></table>
 <p style="margin:0 0 18px;color:#4a5563;">See your place any time: <a href="${SITE}/signin/" style="color:#16a34a;font-weight:700;">sign in at betgaffer.com</a>.</p>
-<p style="margin:0;color:#1b2430;">${esc(bye)}<br><strong>The BetGaffer team 💚</strong></p>`, why);
+<p style="margin:0;color:#1b2430;">${esc(bye)}<br><strong>The BetGaffer team 💚</strong></p>`, why, unsub);
   return { subject: 'Welcome to BetGaffer Founder Program (FP) 💚', text, html };
 }
 
@@ -136,4 +136,9 @@ ${h2('Bring your friends 🤝')}
 export const sendCode = (env, to, code, fetchFn) => send(env, { to, ...codeEmail(code) }, fetchFn);
 
 /** Sends the congratulatory email; throws on any failure. */
-export const sendWelcome = (env, to, data, fetchFn) => send(env, { to, ...welcomeEmail(data) }, fetchFn);
+// RFC 8058 one-click (the Gmail/Yahoo bulk-sender rule): the mail app POSTs to the https URL; a mailto is handled by hand (docs/DEPLOY.md).
+export const sendWelcome = (env, to, data, fetchFn) => send(env, {
+  to,
+  ...welcomeEmail(data),
+  headers: { 'List-Unsubscribe': `<${data.unsub}>, <mailto:support@betgaffer.com?subject=unsubscribe>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
+}, fetchFn);

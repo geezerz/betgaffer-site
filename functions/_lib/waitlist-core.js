@@ -118,6 +118,11 @@ export async function overLimit(context, secret, scope, limit) {
   }
 }
 
+/** The "Stop these emails" token: the public ref code (the row to look up) + a 128-bit HMAC tag over the address hash. */
+export async function unsubToken(secret, refCode, emailHash) {
+  return refCode + (await hmacHex(secret, `unsub:${emailHash}`)).slice(0, 32);
+}
+
 /** The referral code: the first 10 hex of HMAC(secret, lower-cased address). Never stored in the clear elsewhere. */
 export async function refCode(secret, emailLower) {
   return (await hmacHex(secret, `ref:${emailLower}`)).slice(0, 10);

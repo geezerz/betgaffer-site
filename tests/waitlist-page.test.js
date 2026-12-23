@@ -631,7 +631,7 @@ describe('/waitlist/ and the founding card in the built site', () => {
     assert.equal(s.calls[2][1], 'email=ada%40example.com&code=123456');
     const panel = q('[data-member]');
     assert.ok(panel && q('[data-signin-member]').hidden === false && q('[data-signin-code-slot]').hidden === true);
-    assert.match(panel.textContent, /You're #7 on the list for BetGaffer Founder Program\.As Founding Member #7 on the waitlist, your place is reserved until 11:59pm Lagos time on the 30th day after launch\.\nYou pay that founders price right from your first subscription/);
+    assert.match(panel.textContent, /You're #7 on the list for BetGaffer Founder Program\.As Founding Member #7 on the waitlist, your place is reserved until 11:59pm Lagos time on the 30th day after launch\.\nUse the email you joined with and a verified phone number\./);
     assert.equal(q('#si-link').value, ME.link);
     assert.match(panel.textContent, /2 friends joined with your link/);
 
@@ -710,8 +710,8 @@ describe('/waitlist/ and the founding card in the built site', () => {
     for (const { rel, html } of files) {
       const d = parse(html);
       const cards = findAll(d, (n) => has(n, 'bg-fd-card'));
-      if (rel.startsWith('waitlist/') || rel === 'signin/index.html') {
-        assert.equal(cards.length, 0, `${rel}: no card on the founding page, its result pages or /signin/`);
+      if (rel.startsWith('waitlist/') || rel.startsWith('email/') || rel === 'signin/index.html') {
+        assert.equal(cards.length, 0, `${rel}: no card on the founding page, its result pages, /signin/ or the /email/ pages (#1405)`);
         continue;
       }
       assert.equal(cards.length, 1, `${rel}: exactly one card`);
@@ -730,7 +730,7 @@ describe('/waitlist/ and the founding card in the built site', () => {
       variants.add(i);
       withCard++;
     }
-    assert.equal(withCard, files.length - 6, 'premise: every page outside /waitlist/* and /signin/ was scanned');
+    assert.equal(withCard, files.length - 9, 'premise: every page outside /waitlist/*, /email/* and /signin/ was scanned');
     assert.ok(variants.size >= 5, `no-JS readers see different copy on different pages: ${variants.size} variants`);
   });
 

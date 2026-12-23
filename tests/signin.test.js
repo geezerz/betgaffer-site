@@ -12,6 +12,7 @@ import { onRequestPost as verifyCode, WRONG } from '../functions/api/signin/veri
 import { onRequestGet as getMe } from '../functions/api/me.js';
 import { onRequestPost as postSignout } from '../functions/api/signout.js';
 import { welcomeEmail, codeEmail } from '../functions/_lib/mail.js';
+import { unsubToken } from '../functions/_lib/waitlist-core.js';
 
 const SECRET = 'k'.repeat(48);
 afterEach(() => { delete globalThis.caches; });
@@ -434,7 +435,8 @@ test('welcome: sent once, when a code completes a NEW join, with the place and t
   const welcome = async (e, to, data) => { sent.push({ to, ...data }); };
   const v = (email, code) => run(verifyCode, form('/api/signin/verify', { email, code }), env(d1), { clock: fakeTiming(), ctx: { __welcome: welcome } });
   assert.equal((await v('New@Example.com', await codeFor(env(d1), 'New@Example.com'))).status, 200);
-  assert.deepEqual(sent, [{ to: 'New@Example.com', place: 2, link: `${ORIGIN}/join/${d1.row('new@example.com').ref_code}` }]);
+  assert.deepEqual(sent, [{ to: 'New@Example.com', place: 2, link: `${ORIGIN}/join/${d1.row('new@example.com').ref_code}`,
+    unsub: `${ORIGIN}/unsubscribe?t=${await unsubToken(SECRET, d1.row('new@example.com').ref_code, sha('new@example.com'))}` }]);
   assert.equal((await v('a@example.com', await codeFor(env(d1), 'a@example.com'))).status, 200);
   assert.equal((await v('New@Example.com', await codeFor(env(d1), 'New@Example.com'))).status, 200);
   assert.equal(sent.length, 1, 'signing in again sends nothing');
@@ -461,7 +463,7 @@ test('welcome and code emails: plain text + HTML twin, the place, the rule, the 
   for (const part of [w.text, `${w.html.replace(/<[^>]+>/g, '')} ${w.html}`.replace(/&#39;/g, "'")]) {
     for (const want of ['Welcome to BetGaffer Founder Program (FP) 🎉', "You're one of the very first people to believe in BetGaffer", '#7',
       // operator 12-22: "What happens next" in the operator's own words, with the place; D691: the first 500 PAID members; the place is reserved for 30 days from the launch invite (Subscription Terms "Places", founding.confirm_days)
-      "As Founding Member #7 on the waitlist, your place is reserved until 11:59pm Lagos time on the 30th day after launch.", "You pay that founders price right from your first subscription and that first payment is the confirmation of your founder status.", "Use the email you joined with and a verified phone number.",
+      "As Founding Member #7 on the waitlist, your place is reserved until 11:59pm Lagos time on the 30th day after launch.", "Use the email you joined with and a verified phone number.",
       // operator 12-22: the full-details line carries both the Subscription Terms and the BetGaffer Founder Program terms
       'Subscription Terms', 'Founder Program terms', 'betgaffer.com/terms/',
       // D695 (#1372): the four founder lines, no wider than the terms
@@ -475,6 +477,7 @@ test('welcome and code emails: plain text + HTML twin, the place, the rule, the 
       assert.ok(part.includes(want), want);
     }
     // D691 items 5-7: gone from both twins
+    assert.ok(!part.includes('founders price'), '#1405: the founders-price sentence is gone');
     assert.doesNotMatch(part, /When it starts depends|same increase in how many|Bonus Credits|waiting list|waitlist place|No\. 7|help shape/i);
   }
   assert.ok(welcomeEmail({ place: 501, link }).text.includes('the first 500 on the list are reserved'), 'past 500: invited too, a place only if one comes free');

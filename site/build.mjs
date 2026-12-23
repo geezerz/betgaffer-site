@@ -35,6 +35,7 @@ import { ring } from './lib/ring.js';
 import { fmtInt, plural } from './lib/num.js';
 import { addDays, fmtDayLong, lagosToday } from './lib/time.js';
 import { waitlistForm, waitlistResultMeta, waitlistResultPage, WAITLIST_RESULT_KINDS } from './lib/waitlist-form.js';
+import { emailPage, EMAIL_PAGE_KINDS } from './lib/email-pages.js';
 import * as features from './content/features.js';
 import * as privacy from './content/privacy.js';
 import * as terms from './content/terms.js';
@@ -591,6 +592,8 @@ async function buildLocked({ rootAbs, outAbs, config, now = Date.now(), warn, be
     // script never calls GET /api/waitlist (the KV list budget is spent on /waitlist/ only).
     add({ ...meta, body, banner: false, scripts: /data-waitlist[\s>]/.test(body) ? [SCRIPT.waitlist] : [] });
   }
+
+  for (const kind of EMAIL_PAGE_KINDS) add(emailPage(kind));
 
   for (const o of streaks?.pages ?? []) add(o);
 

@@ -163,6 +163,12 @@ answers "temporarily unavailable" (503). It never pretends to succeed.
 Without `RESEND_API_KEY` or `MAIL_FROM`, `/api/signin/request` answers 503 and sends nothing. Codes live 10 minutes and their
 rows go within a day; sessions are kept 30 days after they end. Both are pruned by the Functions themselves.
 
+**Stop these emails** (S533 #1405, Legal). Before the deploy that ships `functions/unsubscribe.js`:
+- [ ] D1 → `betgaffer-waitlist` → **Console** → paste `d1/0003_unsubscribe.sql` → **Execute** (adds `joins.unsubscribed_at`).
+- [ ] Any marketing send (anything but the one launch invite) skips rows where `unsubscribed_at IS NOT NULL`.
+- [ ] A "unsubscribe" email to support@betgaffer.com (the mailto in the List-Unsubscribe header) is handled by hand:
+      `UPDATE joins SET unsubscribed_at = unixepoch() WHERE email_hash = '<sha256 of the lower-cased address>' AND unsubscribed_at IS NULL;`
+
 ## 6. Security settings
 
 These keep the privacy policy true (our only cookies are the first-party ones it lists, none on a first page view) and keep the contact address
