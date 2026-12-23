@@ -54,7 +54,7 @@ export function welcomeEmail({ place, link, unsub }) {
   // Past WAITLIST_PLACES the person is invited too but gets a place only if one comes free.
   const next = place <= WAITLIST_PLACES
     ? [`As Founding Member #${place} on the waitlist, your place is reserved until 11:59pm Lagos time on the ${CLAIM_DAYS}th day after launch.`,
-      'Use the email you joined with and a verified phone number.']
+      'When we launch, your place becomes yours when you subscribe, using the email you joined with and a verified phone number.']
     : [`You're #${place} on the list.`,
       `Founder places go to our first ${TOTAL_PLACES} paid members, and the first ${WAITLIST_PLACES} on the list are reserved.`,
       "We'll email you an invite at launch too.",

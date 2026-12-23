@@ -463,7 +463,7 @@ test('welcome and code emails: plain text + HTML twin, the place, the rule, the 
   for (const part of [w.text, `${w.html.replace(/<[^>]+>/g, '')} ${w.html}`.replace(/&#39;/g, "'")]) {
     for (const want of ['Welcome to BetGaffer Founder Program (FP) 🎉', "You're one of the very first people to believe in BetGaffer", '#7',
       // operator 12-22: "What happens next" in the operator's own words, with the place; D691: the first 500 PAID members; the place is reserved for 30 days from the launch invite (Subscription Terms "Places", founding.confirm_days)
-      "As Founding Member #7 on the waitlist, your place is reserved until 11:59pm Lagos time on the 30th day after launch.", "Use the email you joined with and a verified phone number.",
+      "As Founding Member #7 on the waitlist, your place is reserved until 11:59pm Lagos time on the 30th day after launch.", "When we launch, your place becomes yours when you subscribe, using the email you joined with and a verified phone number.", // D719 a
       // operator 12-22: the full-details line carries both the Subscription Terms and the BetGaffer Founder Program terms
       'Subscription Terms', 'Founder Program terms', 'betgaffer.com/terms/',
       // D695 (#1372): the four founder lines, no wider than the terms
