@@ -3,21 +3,21 @@
     "lagos_day": "2026-12-24",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-23T21:10:46Z",
-    "grades_as_of": "2026-12-24T11:10:45Z",
-    "prev_hash": "sha256:96762e5950adeb4b548cfa0622f38e308d89b98328676045bad2974d255013d1",
-    "picks_hash": "sha256:04266981d3eeb89d35b0859609c8b9c8447fe40fd9e018185bbfc0b48f9cb218",
+    "grades_as_of": "2026-12-24T13:10:45Z",
+    "prev_hash": "sha256:acf457003cca6b10d8a0dd64d58628f93ffb8b0de16dc861ab216126201dced3",
+    "picks_hash": "sha256:8db4080ad705b08f1e7b2a5b4c51ea29af4dc65e144618984d75fa54be22aef9",
     "counts": {
-        "fixtures": 49,
-        "priced": 48,
-        "recommended": 37,
+        "fixtures": 50,
+        "priced": 49,
+        "recommended": 38,
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 2,
-        "lost": 0,
+        "won": 3,
+        "lost": 1,
         "pushes": 0,
-        "graded": 2,
-        "pct": 100.0
+        "graded": 4,
+        "pct": 75.0
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -185,7 +185,7 @@
             "away": "Səbail",
             "home_id": 7377,
             "away_id": 6538,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -198,8 +198,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "lost",
+            "score": {
+                "home": 4,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1820501,
@@ -210,14 +217,21 @@
             "away": "Cəbrayıl",
             "home_id": 50067,
             "away_id": 50066,
-            "status": "2H",
+            "status": "FT",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
             "state": "none",
             "grade": null,
-            "score": null
+            "score": {
+                "home": 1,
+                "away": 2,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1454470,
@@ -228,7 +242,7 @@
             "away": "Chonburi FC",
             "home_id": 767241,
             "away_id": 8462,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "over_1_5",
                 "label": "Over 1.5 Goals",
@@ -241,8 +255,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 1,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1821024,
@@ -253,7 +274,7 @@
             "away": "Kheybar Khorramabad",
             "home_id": 598804,
             "away_id": 598818,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "under_3_5",
                 "label": "Under 3.5 Goals",
@@ -278,7 +299,7 @@
             "away": "Shams Azar Qazvin",
             "home_id": 598819,
             "away_id": 598807,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "home_or_draw",
                 "label": "Home or Draw",
@@ -328,7 +349,7 @@
             "away": "Ratchaburi",
             "home_id": 784529,
             "away_id": 19442,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "over_1_5_early",
                 "label": "Over 1.5 (Early)",
@@ -353,7 +374,7 @@
             "away": "Al Arabi",
             "home_id": 74024,
             "away_id": 698010,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -378,7 +399,7 @@
             "away": "Team",
             "home_id": 50522,
             "away_id": 644549,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -403,12 +424,12 @@
             "away": "Masar",
             "home_id": 644542,
             "away_id": 644547,
-            "status": "NS",
+            "status": "1H",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
-            "state": "coming",
+            "state": "none",
             "grade": null,
             "score": null
         },
@@ -421,12 +442,12 @@
             "away": "Kahraba Ismailia",
             "home_id": 644548,
             "away_id": 50546,
-            "status": "NS",
+            "status": "1H",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
-            "state": "coming",
+            "state": "none",
             "grade": null,
             "score": null
         },
@@ -439,7 +460,7 @@
             "away": "Maleyet Kafr El Zayiat",
             "home_id": 50509,
             "away_id": 644551,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "home_or_draw",
                 "label": "Home or Draw",
@@ -464,7 +485,7 @@
             "away": "Baladiyyat Al Mehalla",
             "home_id": 644546,
             "away_id": 50529,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -489,7 +510,7 @@
             "away": "Ario Eslamshahr",
             "home_id": 1062554,
             "away_id": 1062552,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -514,7 +535,7 @@
             "away": "Khorfakkan",
             "home_id": 5343,
             "away_id": 8124,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "over_0_5_2h",
                 "label": "Over 0.5 Goals (2H)",
@@ -539,7 +560,7 @@
             "away": "Ajman U23",
             "home_id": 630825,
             "away_id": 623348,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -564,7 +585,7 @@
             "away": "Ittihad Kalba U23",
             "home_id": 637299,
             "away_id": 623350,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "over_1_5",
                 "label": "Over 1.5 Goals",
@@ -589,7 +610,7 @@
             "away": "Hatta U23",
             "home_id": 630824,
             "away_id": 637301,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "ah_home_plus_1_5",
                 "label": "AH Home +1.5",
@@ -614,12 +635,12 @@
             "away": "CS Sfaxien",
             "home_id": 7189,
             "away_id": 75531,
-            "status": "NS",
+            "status": "1H",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
-            "state": "coming",
+            "state": "none",
             "grade": null,
             "score": null
         },
@@ -632,7 +653,7 @@
             "away": "Mosul",
             "home_id": 19058,
             "away_id": 662206,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -693,6 +714,31 @@
             },
             "frozen_at": "2026-12-23T21:10:46Z",
             "pre_ko": true,
+            "withdrawn": false,
+            "state": "pick",
+            "grade": "pending",
+            "score": null
+        },
+        {
+            "fx": 1821026,
+            "api_fx": 1649625,
+            "ko": "2026-12-24T13:00:00Z",
+            "comp": "Persian Gulf Pro League (Iran)",
+            "home": "Paykan",
+            "away": "Sepahan FC",
+            "home_id": 598802,
+            "away_id": 18795,
+            "status": "1H",
+            "pick": {
+                "market": "away_or_draw",
+                "label": "Away or Draw",
+                "pct": 82,
+                "price": 1.13,
+                "price_est": false,
+                "why": "Form, expected goals and home edge"
+            },
+            "frozen_at": "2026-12-24T13:10:45Z",
+            "pre_ko": false,
             "withdrawn": false,
             "state": "pick",
             "grade": "pending",
