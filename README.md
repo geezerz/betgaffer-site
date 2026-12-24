@@ -1,9 +1,9 @@
-# Bet Gaffer — published cards and record
+# BetGaffer — published cards and record
 
 This repository holds the daily prediction cards and the record behind
 [betgaffer.com](https://betgaffer.com), plus the code that turns them into the website.
 
-Bet Gaffer is football match intelligence: probabilities for the fixtures in the competitions we
+BetGaffer is football match intelligence: probabilities for the fixtures in the competitions we
 cover, with at most one recommended pick per fixture. It is not a bookmaker and takes no bets.
 
 ## What the receipts show

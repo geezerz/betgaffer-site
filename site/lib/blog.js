@@ -26,7 +26,6 @@ const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 /** {{link:KEY:Label}} targets on this site; any other KEY renders inert. */
 const LINKS = Object.freeze({ record: '/our-record/', features: '/features/', terms: '/terms/', privacy: '/privacy/', refunds: '/refunds/' });
 const PUBLISHER = Object.freeze({ '@type': 'Organization', name: 'BetGaffer', url: 'https://betgaffer.com/' });
-const SAME_AS = Object.freeze(['https://x.com/betgaffer_', 'https://www.instagram.com/betgaffer_/', 'https://www.threads.com/@betgaffer_']);
 
 const dateParts = (d) => d.split('-').map(Number);
 /** 'YYYY-MM-DD' -> '12 November 2026' (long) or '12 Nov 2026'. */
@@ -230,7 +229,6 @@ export function renderBlog(blog, { today, origin, rc }) {
   const learn = live.filter((a) => a.section === 'learn');
   const posts = live.filter((a) => a.section === 'blog').sort((x, y) => (x.published < y.published ? 1 : x.published > y.published ? -1 : 0));
   const url = (p) => origin + p;
-  const org = { '@context': 'https://schema.org', '@type': 'Organization', name: 'BetGaffer', url: 'https://betgaffer.com/', logo: `${origin}/assets/img/apple-touch-icon.png`, sameAs: SAME_AS };
   const crumbLd = (crumbs) => ({
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -263,7 +261,7 @@ export function renderBlog(blog, { today, origin, rc }) {
     }
     return {
       path, title: copy.title, fullTitle: copy.title, description: copy.meta, robots: 'index,follow', ogType: 'website', ...common,
-      jsonLd: [ld, crumbLd(crumbs), org],
+      jsonLd: [ld, crumbLd(crumbs)],
       body: `<div class="lr">${SPRITE}${crumbNav(crumbs)}<header class="lr-hub"><h1 class="lr-t">${escHtml(copy.h1)}</h1><p class="lr-dek">${escHtml(copy.dek)}</p></header>${sections}</div>`,
     };
   };
@@ -288,7 +286,7 @@ export function renderBlog(blog, { today, origin, rc }) {
     };
     return {
       path, title: a.title, fullTitle: `${a.title} | BetGaffer`, description: a.card, robots: a.state === 'stale' ? 'noindex,follow' : 'index,follow', ogType: 'article', ...common,
-      jsonLd: [ld, crumbLd(crumbs), org],
+      jsonLd: [ld, crumbLd(crumbs)],
       body: `<div class="lr">${SPRITE}${crumbNav(crumbs)}<div class="lr-grid"><article class="lr-art">`
         + `<header class="lr-head"><div class="lr-head__top"><p class="lr-cat">${escHtml(cats[a.cat])}</p>${level(a.level)}</div>`
         + `<h1 class="lr-t">${escHtml(a.h1 ?? a.title)}</h1>${a.notice ? `<p class="lr-notice">${escHtml(a.notice)}</p>` : ''}<p class="lr-dek">${escHtml(a.dek)}</p>`

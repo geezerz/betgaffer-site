@@ -10,7 +10,7 @@ exceptions:
 
 - the fonts in `site/assets/fonts/` keep their own licence, the SIL Open Font License 1.1
   (`site/assets/fonts/OFL-*.txt`);
-- the Bet Gaffer name, logo and icons (`site/assets/img/`) are not licensed for reuse;
+- the BetGaffer name, logo and icons (`site/assets/img/`) are not licensed for reuse;
 - the site text and published data described in section 2 are not covered by the MIT licence, even
   where they appear inside a code file.
 
@@ -45,7 +45,7 @@ copy in `site/content/` and the pages on betgaffer.com) are © 2026 the operator
 who is named on the site's [terms](https://betgaffer.com/terms/) and
 [privacy](https://betgaffer.com/privacy/) pages. All rights reserved, except that:
 
-- **you may quote the published cards and the record**, with attribution to Bet Gaffer and a link to
+- **you may quote the published cards and the record**, with attribution to BetGaffer and a link to
   [betgaffer.com](https://betgaffer.com);
 - you may clone this repository and run `node site/verify.js` to check the receipts.
 

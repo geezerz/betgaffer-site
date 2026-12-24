@@ -21,7 +21,7 @@ export const WE_KEEP = 'an email address, the time you joined, and whether you a
 export const META = Object.freeze({
   path: '/privacy/',
   title: 'Privacy policy',
-  description: 'What Bet Gaffer collects, why, where it is stored, how long we keep it and your rights under the '
+  description: 'What BetGaffer collects, why, where it is stored, how long we keep it and your rights under the '
     + 'Nigeria Data Protection Act 2023.',
 });
 
@@ -36,9 +36,9 @@ function sections(op) {
     {
       id: 'who-we-are',
       title: 'Who we are',
-      now: `<p>${operatorLine(op)} runs Bet Gaffer and is the data controller for personal data collected on this site.</p>
+      now: `<p>${operatorLine(op)} runs BetGaffer and is the data controller for personal data collected on this site.</p>
 <p>For anything in this policy, email ${email}.</p>`,
-      launch: `<p>The same controller will run the full Bet Gaffer service. If we appoint a data protection officer, we will name them here.</p>`,
+      launch: `<p>The same controller will run the full BetGaffer service. If we appoint a data protection officer, we will name them here.</p>`,
     },
     {
       id: 'what-we-collect',
@@ -189,7 +189,7 @@ export function render(cfg) {
   return legalDoc({
     op,
     title: 'Privacy policy',
-    lead: `This policy explains what personal data Bet Gaffer collects, why, where it is stored, how long we keep it and your rights under the <strong>Nigeria Data Protection Act 2023</strong>. Today the answer is short: if you join the waitlist, ${WE_KEEP}.`,
+    lead: `This policy explains what personal data BetGaffer collects, why, where it is stored, how long we keep it and your rights under the <strong>Nigeria Data Protection Act 2023</strong>. Today the answer is short: if you join the waitlist, ${WE_KEEP}.`,
     updated: LAST_UPDATED,
     email: op.privacy_email,
     emailLabel: 'Privacy contact',

@@ -13,7 +13,7 @@ export const LAST_UPDATED = '2026-10-08';
 export const META = Object.freeze({
   path: '/refunds/',
   title: 'Refunds and cancellation',
-  description: 'Nothing is sold on the Bet Gaffer site today. This page states the refund and cancellation policy '
+  description: 'Nothing is sold on the BetGaffer site today. This page states the refund and cancellation policy '
     + 'that will apply when paid plans open.',
 });
 
@@ -26,8 +26,8 @@ function sections(op) {
       id: 'what-is-sold',
       title: 'What is sold',
       now: `<p><strong>Nothing is sold on this site, so there is nothing to refund.</strong> No payment is taken, no card details are collected and no Credits exist.</p>
-<p>If anyone asks you to pay for Bet Gaffer today, it is not us. Please tell us at ${email}.</p>`,
-      launch: `<p>Bet Gaffer will offer a free account and paid monthly plans, priced in naira, VAT-inclusive and billed through Paystack. Prices will be published before any payment is taken.</p>`,
+<p>If anyone asks you to pay for BetGaffer today, it is not us. Please tell us at ${email}.</p>`,
+      launch: `<p>BetGaffer will offer a free account and paid monthly plans, priced in naira, VAT-inclusive and billed through Paystack. Prices will be published before any payment is taken.</p>`,
     },
     {
       id: 'cancelling',

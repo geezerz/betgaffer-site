@@ -296,16 +296,14 @@ describe('the built blog (fixture content)', () => {
       assert.match(art, /<link rel="canonical" href="https:\/\/betgaffer\.com\/blog\/learn\/g1\/">/);
       assert.match(art, /<meta name="robots" content="index,follow">/);
       assert.match(art, /<meta property="og:type" content="article">/);
-      const [, article, crumbs, org] = ld(art);
+      const [, article, crumbs, ...rest] = ld(art);
+      assert.equal(rest.length, 0, "the Organization block is the site-wide one in layout.js, not a per-article copy");
       assert.deepEqual(Object.keys(article), ['@context', '@type', 'headline', 'description', 'image', 'datePublished', 'dateModified', 'inLanguage', 'mainEntityOfPage', 'author', 'publisher']);
       assert.equal(article['@type'], 'Article');
       assert.deepEqual(article.author, { '@type': 'Organization', name: 'BetGaffer', url: 'https://betgaffer.com/' });
       assert.deepEqual(crumbs.itemListElement.map((i) => [i.position, i.name, i.item]), [
         [1, 'Home', 'https://betgaffer.com/'], [2, 'Blog', 'https://betgaffer.com/blog/'], [3, 'Learn', 'https://betgaffer.com/blog/learn/'], [4, 'Crumb g1', 'https://betgaffer.com/blog/learn/g1/'],
       ]);
-      assert.equal(org['@type'], 'Organization');
-      assert.match(org.logo, /^https:\/\/betgaffer\.com\/assets\/img\/.+\.png$/);
-      assert.deepEqual(org.sameAs, ['https://x.com/betgaffer_', 'https://www.instagram.com/betgaffer_/', 'https://www.threads.com/@betgaffer_']);
 
       const post = ld(await head('blog/p1/index.html'))[1];
       assert.equal(post['@type'], 'BlogPosting');

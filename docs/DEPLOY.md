@@ -40,7 +40,7 @@ The legal pages name the operator, so **the build refuses to run** until these a
 
 | Field | Required | Notes |
 |---|---|---|
-| `legal_name` | yes | The person or company that runs Bet Gaffer |
+| `legal_name` | yes | The person or company that runs BetGaffer |
 | `address` | yes | A postal address; it is published on the legal pages |
 | `contact_email` | yes | Plain address: `contact@betgaffer.com` (set up in section 8) |
 | `rc_number` | no | CAC registration number, if any |

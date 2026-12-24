@@ -15,7 +15,7 @@ const HEADERS = Object.freeze({
   'Referrer-Policy': 'no-referrer', // the token is in the URL
   'X-Content-Type-Options': 'nosniff',
   // _headers never reaches a Function's response: the site's own CSP, pinned equal to site/build.mjs HEADERS by a test.
-  'Content-Security-Policy': "default-src 'self'; script-src 'self' 'sha256-TKgytA7vsDgW/p1jLKzPFybXPQz/MaURlOgpmGke+rs=' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; form-action 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'",
+  'Content-Security-Policy': "default-src 'self'; script-src 'self' 'sha256-8c9MirCqZRFlF/YuIwrvCTvR6iXmC5BTmQ/QZx6yTzk=' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; form-action 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'",
 });
 
 /** One of the site's built pages (site/lib/email-pages.js) with this status; plain text if the asset can't be read. */

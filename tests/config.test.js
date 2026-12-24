@@ -7,13 +7,13 @@ import * as terms from '../site/content/terms.js';
 test('config carries the plan constants', () => {
   assert.equal(config.origin, 'https://betgaffer.com');
   assert.equal(config.repo, 'geezerz/betgaffer-site');
-  assert.equal(config.brand, 'Bet Gaffer');
+  assert.equal(config.brand, 'BetGaffer');
   assert.equal(config.descriptor, "BetGaffer is a sports prediction platform. We're not a bookmaker: we take no bets, hold no stakes and pay no winnings.");
   assert.equal(config.waitlist_places, 500);
   assert.equal(config.stale_after_hours, 6);
   assert.equal(config.pricing.currency, 'NGN');
   // The published identity and prices are asserted in content.test.js ("shipped config").
-  assert.equal(config.operator.trading_name, 'Bet Gaffer');
+  assert.equal(config.operator.trading_name, 'BetGaffer');
 });
 
 // A copy with the operator identity blanked: these tests must not depend on whether the operator
@@ -56,7 +56,7 @@ test('requireOperator defaults privacy_email to contact_email and keeps an expli
   const op = requireOperator(full());
   assert.equal(op.privacy_email, 'hello@example.com');
   assert.equal(op.legal_name, 'Example Ltd');
-  assert.equal(op.trading_name, 'Bet Gaffer');
+  assert.equal(op.trading_name, 'BetGaffer');
   assert.equal(requireOperator(full({ privacy_email: 'privacy@example.com' })).privacy_email, 'privacy@example.com');
   assert.equal(requireOperator(full({ privacy_email: '' })).privacy_email, 'hello@example.com');
 });

@@ -19,11 +19,11 @@ export function testConfig(over = {}) {
   return {
     origin: 'https://betgaffer.com',
     repo: 'geezerz/betgaffer-site',
-    brand: 'Bet Gaffer',
+    brand: 'BetGaffer',
     descriptor: "BetGaffer is a sports prediction platform. We're not a bookmaker: we take no bets, hold no stakes and pay no winnings.",
     operator: {
       legal_name: 'Example Media Ltd',
-      trading_name: 'Bet Gaffer',
+      trading_name: 'BetGaffer',
       address: '1 Example Road, Ikeja, Lagos',
       rc_number: 'RC1234567',
       contact_email: 'hello@example.com',

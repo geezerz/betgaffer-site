@@ -89,7 +89,7 @@ test('README: says what is true about picks listed after kickoff (Legal 11-10)',
   const rowOf = (k) => readme.split('\n').find((l) => l.startsWith(`| \`${k}\` |`));
   assert.doesNotMatch(flat, /committed before its kickoff|Every pick is committed before|frozen before kickoff/i);
   assert.ok(readme.includes("- **Every pick carries the day's receipt.** Each row has"), 'the receipts bullet opens with the one cleared sentence');
-  assert.doesNotMatch(flat, /made (on the Bet Gaffer platform )?before kickoff/i);
+  assert.doesNotMatch(flat, /made (on the BetGaffer platform )?before kickoff/i);
   // the legacy flag: its false sentence is gone and its row says to ignore it (Plan E4 deletes the row)
   assert.doesNotMatch(flat, /10 minutes|carries no pick|never has a pick|`late: true`/);
   assert.equal(rowOf('late'), '| `late` | Legacy flag, being removed; ignore |');

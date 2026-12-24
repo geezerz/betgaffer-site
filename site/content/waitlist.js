@@ -44,7 +44,7 @@ export const QUEUE_LINE = 'Join the waitlist, and move up as friends join with y
 const QUEUE_ANSWER = `${LIST_RULE} Referrals count up to a limit, and only when the friend's address is new.`;
 
 const QUESTIONS = Object.freeze([
-  ['When does Bet Gaffer launch?',
+  ['When does BetGaffer launch?',
     "Invites go out in batches. Join the waitlist and we'll email you when yours is ready."],
   [`What if I miss the ${CLAIM_DAYS} days?`,
     'Your place goes to the earliest-paying subscriber without a place. If a place is still free when you subscribe, '

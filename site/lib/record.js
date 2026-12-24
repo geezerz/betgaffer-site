@@ -246,5 +246,6 @@ export function renderRecord(record, { today, days, since } = {}) {
 ${headline(record)}
 ${strip(record, { today, listed })}
 ${months(record, today)}
-${footnotes(record, listed, since)}`;
+${footnotes(record, listed, since)}
+<p class="t-s"><a href="/methodology/">How a pick is made and graded</a> · <a href="/our-record/graded-picks.csv" download>Download every graded pick (CSV)</a></p>`;
 }

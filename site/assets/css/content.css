@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Bet Gaffer — content pages: features, privacy, terms, refunds (Task 5).
+   BetGaffer — content pages: features, privacy, terms, refunds (Task 5).
    Long-form legal on dark. Every legal section is a two-column grid —
    "Now (this site)" | "At full launch" — that stacks below 640px with the
    column label repeated per section. Reading measure capped at ~70ch per
@@ -239,3 +239,24 @@
   .ct-ladder__step[data-span="4"] .ct-feature__problem{ font-size:15.5px; max-width:60ch; }
   .ct-ladder__step[data-span="4"] .ct-feature__answer{ font-size:17px; max-width:60ch; }
 }
+
+/* Methodology page (D771): the calibration chart and its table. */
+.ct-method .ct-fsec{ max-width:70ch; margin-top:32px; display:flex; flex-direction:column; gap:12px; }
+.ct-method .ct-fsec p{ margin:0; line-height:1.6; color:var(--ink-2); }
+.ct-method .ct-fsec#calibration{ max-width:none; }
+.mt-grades{ margin:0; padding-left:20px; display:flex; flex-direction:column; gap:6px; color:var(--ink-2); }
+.mt-qa{ display:flex; flex-direction:column; gap:6px; }
+.mt-n{ font-size:14px; color:var(--ink) !important; }
+.mt-chart{ margin:8px 0 0; display:flex; flex-direction:column; gap:10px; max-width:720px; }
+.mt-svg{ width:100%; height:auto; background:var(--surface); border:1px solid var(--line); border-radius:var(--r-2); }
+.mt-grid{ stroke:var(--line); stroke-width:1; }
+.mt-diag{ stroke:var(--muted); stroke-width:1.5; stroke-dasharray:6 5; }
+.mt-tick{ fill:var(--muted); font-size:12px; font-family:var(--font-mono); }
+.mt-axis{ fill:var(--ink-2); font-size:13px; }
+.mt-dot{ fill:var(--accent); stroke:var(--bg); stroke-width:2; }
+.mt-dot--thin{ fill:none; stroke:var(--accent); }
+.mt-table{ width:100%; max-width:720px; border-collapse:collapse; font-size:14px; margin-top:8px; }
+.mt-table th,.mt-table td{ padding:8px 10px; text-align:left; border-bottom:1px solid var(--line); }
+.mt-table thead th{ font-size:12px; letter-spacing:.04em; color:var(--muted); font-weight:600; }
+.mt-table td.mono{ text-align:right; }
+@media (max-width:560px){ .mt-table{ font-size:12.5px; } .mt-table th,.mt-table td{ padding:6px 4px; } }

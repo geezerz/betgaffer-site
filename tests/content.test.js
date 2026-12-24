@@ -16,7 +16,7 @@ import * as F from '../site/lib/founding.js';
 // privacy address differs from the contact address so the right one is proven on each page.
 const OP = {
   legal_name: 'Example & Co <Media> Ltd',
-  trading_name: 'Bet Gaffer',
+  trading_name: 'BetGaffer',
   address: '1 "Example" Road, Ikeja, Lagos',
   rc_number: 'RC1234567',
   contact_email: 'hello@example.com',
@@ -444,7 +444,7 @@ test('terms: not advice, no guarantee, estimates, 18+, not a bookmaker, FCCPA, L
     'reminder',
     'suspend',
     'This site provides no booking codes',
-    'You may quote our published cards and record if you name Bet Gaffer and link to betgaffer.com.',
+    'You may quote our published cards and record if you name BetGaffer and link to betgaffer.com.',
   ]) assert.ok(t.includes(s), `terms says: ${s}`);
   assert.match(html, /<a href="https:\/\/www\.gamblersanonymous\.org"[^>]*>/);
   // Spec §10: no licence link, no repository, no open-source sentence (the repository's own LICENSE
@@ -704,7 +704,7 @@ test('shipped config: operator identity and published prices', async () => {
 });
 
 describe('features (teaser copy spec 2026-11-12, section A)', () => {
-  const PRICING_INTENT = 'Nothing is sold on this site. At launch Bet Gaffer will offer a free account and paid '
+  const PRICING_INTENT = 'Nothing is sold on this site. At launch BetGaffer will offer a free account and paid '
     + 'monthly and yearly plans priced in naira, VAT-inclusive, billed through Paystack.';
   const PRICES_LATER = 'Prices will be published on BetGaffer before any payment is taken.';
   const INTRO = [

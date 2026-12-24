@@ -208,7 +208,7 @@ describe('premise: the scanner reports each injected violation', () => {
       const v = claimViolations(inject(pages[rel], '<p>Our ROI speaks for itself.</p>'));
       assert.ok(v.includes('banned phrase "ROI"'), `${rel}: ${v}`);
     }
-    const t = pages['index.html'].replace(/<title>[^<]*<\/title>/, '<title>Sure bet of the day — Bet Gaffer</title>');
+    const t = pages['index.html'].replace(/<title>[^<]*<\/title>/, '<title>Sure bet of the day — BetGaffer</title>');
     assert.ok(claimViolations(t).includes('banned phrase "sure bet"'));
     const d = pages['index.html'].replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="Make money with football">');
     assert.ok(claimViolations(d).includes('banned phrase "make money"'));

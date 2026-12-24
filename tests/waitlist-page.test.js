@@ -35,7 +35,7 @@ const STEPS = [
   ['Keep it while you subscribe.', 'If your subscription lapses, you have 30 days to come back and keep everything. After that, the place passes to the next member in line.'],
 ];
 const QUESTIONS = [
-  ['When does Bet Gaffer launch?', "Invites go out in batches. Join the waitlist and we'll email you when yours is ready."],
+  ['When does BetGaffer launch?', "Invites go out in batches. Join the waitlist and we'll email you when yours is ready."],
   ['What if I miss the 30 days?', "Your place goes to the earliest-paying subscriber without a place. If a place is still free when you subscribe, you'll get it."],
   ['Does the free account or a free trial count?', "No. Founder status starts with your first paid subscription. A first payment that is refunded or reversed doesn't count."],
   ['Can I give my place to someone else?', "No. Founder places are personal and can't be transferred or exchanged for anything. Claiming a place needs a verified phone number — one place per number."],

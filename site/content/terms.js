@@ -17,7 +17,7 @@ export const LAST_UPDATED = '2026-12-23';
 export const META = Object.freeze({
   path: '/terms/',
   title: 'Terms of use',
-  description: 'The terms for using Bet Gaffer: football data and probability analytics for adults aged 18 and over. '
+  description: 'The terms for using BetGaffer: football data and probability analytics for adults aged 18 and over. '
     + 'Not betting advice, and not a bookmaker.',
 });
 
@@ -75,7 +75,7 @@ function sections(op) {
     {
       id: 'who-we-are',
       title: 'Who we are',
-      now: `<p>Bet Gaffer is run by ${operatorLine(op)} ("we", "us"). BetGaffer is a sports prediction platform. We're not a bookmaker: we take no bets, hold no stakes and pay no winnings.</p>
+      now: `<p>BetGaffer is run by ${operatorLine(op)} ("we", "us"). BetGaffer is a sports prediction platform. We're not a bookmaker: we take no bets, hold no stakes and pay no winnings.</p>
 <p>By using this site you agree to these terms. If you do not agree, please do not use it.</p>`,
       launch: SAME,
     },
@@ -118,7 +118,7 @@ function sections(op) {
 <li>try to break, probe or overload the site or the waitlist;</li>
 <li>submit someone else's email address to the waitlist.</li>
 </ul>
-<p>You may quote our published cards and record if you name Bet Gaffer and link to betgaffer.com.</p>`,
+<p>You may quote our published cards and record if you name BetGaffer and link to betgaffer.com.</p>`,
       launch: `<p>The same rules, and also: no sharing or reselling access to your account, no more than one account per person, and no attempt to get around a plan's limits.</p>`,
     },
     {
@@ -138,7 +138,7 @@ function sections(op) {
       id: 'responsible-play',
       title: 'Responsible play',
       now: `<ul>
-<li>Bet Gaffer is for adults aged 18 and over.</li>
+<li>BetGaffer is for adults aged 18 and over.</li>
 <li>If you bet, set a limit on time and money before you start, and keep to it.</li>
 <li>Never stake what you cannot afford to lose, and do not chase losses.</li>
 <li>Take a break when it stops being fun.</li>
@@ -205,7 +205,7 @@ export function render(cfg) {
   return legalDoc({
     op,
     title: 'Terms of use',
-    lead: 'These terms cover your use of Bet Gaffer. The short version: this is an informational site for adults aged 18 and over; nothing here is betting advice; probabilities are estimates and can be wrong.',
+    lead: 'These terms cover your use of BetGaffer. The short version: this is an informational site for adults aged 18 and over; nothing here is betting advice; probabilities are estimates and can be wrong.',
     updated: LAST_UPDATED,
     email: op.contact_email,
     contactHeading: 'Questions about these terms',

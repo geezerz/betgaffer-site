@@ -63,25 +63,48 @@ export const OG_DIMENSIONS = Object.freeze({
   [OG_FEATURES]: Object.freeze({ width: 1584, height: 672 }),
   [OG_DEFAULT]: Object.freeze({ width: 1584, height: 672 }),
 });
+/** The brand's accounts (operator 2026-10-27: @betgaffer_ everywhere; Facebook usernames cannot
+ *  hold "_", so its page waits for its real URL). */
+const SOCIAL = Object.freeze([
+  ['https://x.com/betgaffer_', 'X'],
+  ['https://www.instagram.com/betgaffer_/', 'Instagram'],
+  ['https://www.threads.com/@betgaffer_', 'Threads'],
+]);
+
 /**
- * JSON-LD (SEO 2026-10-19): the site's own identity only -- name and url, nothing per-page, so it
- * never needs the claim/commitment guards the page's visible copy goes through. One fixed object,
- * never built from `config`: site-wide identity, not per-page data (page() still takes a `config`
- * for everything else; this is the one exception). Exported so build.mjs can pin the CSP script-src
- * hash to this EXACT content (the shell's own no-inline-script rule, plan S4 Task 2, admits no
- * exception without one) -- change this object and the pinned hash test fails until both are
- * updated together.
+ * JSON-LD (SEO 2026-10-19; Organization added 2026-12-24): the site's own identity only -- WebSite and
+ * Organization in one @graph, nothing per-page, so it never needs the claim/commitment guards the page's
+ * visible copy goes through. One fixed object, never built from `config`: site-wide identity, not
+ * per-page data. Exported so build.mjs can pin the CSP script-src hash to this EXACT content (the
+ * shell's own no-inline-script rule, plan S4 Task 2, admits no exception without one) -- the hash is
+ * derived from this object, so editing it moves the hash with it. sameAs is SOCIAL's own URLs; no
+ * GitHub entry because spec section 10 keeps GitHub off every shipped page.
  */
-export const JSON_LD_SITE = Object.freeze({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'BetGaffer', url: 'https://betgaffer.com/' });
+export const JSON_LD_SITE = Object.freeze({
+  '@context': 'https://schema.org',
+  '@graph': Object.freeze([
+    Object.freeze({ '@type': 'WebSite', '@id': 'https://betgaffer.com/#website', name: 'BetGaffer', url: 'https://betgaffer.com/', publisher: Object.freeze({ '@id': 'https://betgaffer.com/#org' }) }),
+    Object.freeze({
+      '@type': 'Organization',
+      '@id': 'https://betgaffer.com/#org',
+      name: 'BetGaffer',
+      url: 'https://betgaffer.com/',
+      logo: 'https://betgaffer.com/assets/img/apple-touch-icon.png',
+      description: 'Football match intelligence for Nigeria. Not a bookmaker; takes no bets.',
+      areaServed: 'NG',
+      sameAs: SOCIAL.map(([href]) => href),
+    }),
+  ]),
+});
 /** One JSON-LD data block's text: each `<` escaped so the data can never close the script element. */
 export const ldText = (o) => JSON.stringify(o).replace(/</g, '\\u003c');
 /** The exact <script type="application/ld+json"> text content every page carries. */
 export const JSON_LD_CONTENT = ldText(JSON_LD_SITE);
 const OG_ALT = Object.freeze({
-  [OG_HOME]: 'Bet Gaffer: football match predictions, probability by probability.',
-  [OG_DAY]: "Bet Gaffer: today's recommended picks, each with its probability.",
-  [OG_RECORD]: 'Bet Gaffer: Our Record, graded pick accuracy over time.',
-  [OG_FEATURES]: 'Bet Gaffer: tools for checking and tracking your slips.',
+  [OG_HOME]: 'BetGaffer: football match predictions, probability by probability.',
+  [OG_DAY]: "BetGaffer: today's recommended picks, each with its probability.",
+  [OG_RECORD]: 'BetGaffer: Our Record, graded pick accuracy over time.',
+  [OG_FEATURES]: 'BetGaffer: tools for checking and tracking your slips.',
   [OG_DEFAULT]: 'BetGaffer',
 });
 const OG_WIDTH = 1200;
@@ -91,14 +114,6 @@ const LEGAL = Object.freeze([
   ['/privacy/', 'Privacy'],
   ['/terms/', 'Terms'],
   ['/refunds/', 'Refunds'],
-]);
-
-/** The brand's accounts (operator 2026-10-27: @betgaffer_ everywhere; Facebook usernames cannot
- *  hold "_", so its page waits for its real URL). */
-const SOCIAL = Object.freeze([
-  ['https://x.com/betgaffer_', 'X'],
-  ['https://www.instagram.com/betgaffer_/', 'Instagram'],
-  ['https://www.threads.com/@betgaffer_', 'Threads'],
 ]);
 
 export const NOT_A_BOOKMAKER = "BetGaffer is a sports prediction platform. We're not a bookmaker: "
@@ -174,7 +189,7 @@ function header(path, blog, streaks) {
   return `<a class="bg-skip" href="#main">Skip to content</a>
 <header class="bg-topbar">
 <div class="bg-topbar__in">
-<a class="bg-wordmark" href="/" aria-label="Bet Gaffer — home">Bet<em>Gaffer</em></a>
+<a class="bg-wordmark" href="/" aria-label="BetGaffer — home">Bet<em>Gaffer</em></a>
 <button class="bg-burger" type="button" aria-expanded="false" aria-controls="bg-nav-panel"><span class="bg-burger__bars" aria-hidden="true"></span><span class="vh">Menu</span></button>
 <div class="bg-topbar__panel" id="bg-nav-panel">
 <nav class="bg-topbar__nav" aria-label="Primary"><ul role="list">${items}</ul></nav>
@@ -213,7 +228,7 @@ ${blogCol}<div class="bg-foot__col">
 <h2 class="t-lbl t-lbl--quiet">Contact</h2>
 <p><a href="mailto:${escAttr(op.contact_email)}">${escHtml(op.contact_email)}</a></p>
 </div>
-<nav class="bg-foot__col" aria-label="Follow Bet Gaffer">
+<nav class="bg-foot__col" aria-label="Follow BetGaffer">
 <h2 class="t-lbl t-lbl--quiet">Follow <span class="mono">@betgaffer_</span></h2>
 <ul role="list">${social}</ul>
 </nav>

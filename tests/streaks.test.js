@@ -448,7 +448,7 @@ describe('every other page is what origin/main builds', () => {
       }
       const known = new Set(Object.keys(MAIN.files));
       const added = Object.keys(now).filter((f) => !known.has(f) && !f.startsWith('streaks/') && !f.startsWith('assets/streaks/') && !f.startsWith('assets/crests/'));
-      assert.deepEqual(added.sort(), ['_headers', '_redirects', 'assets/css/site.css', 'assets/css/streaks-app.css', 'assets/js/app-bg-datepicker.js', 'assets/js/app-bg-dropdown.js', 'assets/js/app-bg-menu.js', 'assets/js/lib/streak-card.js', 'assets/js/streaks-prepaint.js', 'assets/js/streaks.js', 'llms.txt', 'sitemap.xml'], 'the only files that are not main\'s are the streak ones');
+      assert.deepEqual(added.sort(), ['_headers', '_redirects', 'assets/css/site.css', 'assets/css/streaks-app.css', 'assets/js/app-bg-datepicker.js', 'assets/js/app-bg-dropdown.js', 'assets/js/app-bg-menu.js', 'assets/js/lib/streak-card.js', 'assets/js/streaks-prepaint.js', 'assets/js/streaks.js', 'llms.txt', 'methodology/index.html', 'our-record/graded-picks.csv', 'sitemap.xml'], 'the only files that are not main\'s are the streak ones');
       const css = await read(ws, 'assets/css/site.css');
       const sections = css.split(/\/\* site\/assets\/css\/([\w-]+\.css) \*\/\n/);
       const got = Object.fromEntries(Array.from({ length: (sections.length - 1) / 2 }, (_, i) => [sections[1 + 2 * i], sections[2 + 2 * i]]));

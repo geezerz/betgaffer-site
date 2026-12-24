@@ -306,7 +306,7 @@ function pageOf({ today = A24, yesterday = Y18, date = TODAY, ydate = '2026-10-0
   const pairs = [...(today ? RING_ATTRS(today, date) : []), ...(yesterday ? YDAY_ATTRS(yesterday, ydate) : []), ...extra];
   const data = pairs.filter(([, v]) => v !== null && v !== undefined).map(([k, v]) => ` data-${k}="${v}"`).join('');
   return '<!doctype html><html lang="en-NG"><head><title>t</title></head><body>'
-    + '<header class="bg-topbar"><a href="/">Bet Gaffer</a></header>'
+    + '<header class="bg-topbar"><a href="/">BetGaffer</a></header>'
     + (banner ? foundingCard(0) : '') // the real founding card: balloon.js finds it by [data-banner] / [data-banner-close]
     + `<main id="main"${data}>${pills ? PILLS : ''}<div class="day"><div class="day-tools" data-day-tools></div><p>card</p></div></main></body></html>`;
 }

@@ -35,10 +35,10 @@ const ASSETS = join(ROOT, 'site', 'assets');
 const cfg = Object.freeze({
   origin: 'https://betgaffer.com',
   repo: 'geezerz/betgaffer-site',
-  brand: 'Bet Gaffer',
+  brand: 'BetGaffer',
   operator: Object.freeze({
     legal_name: 'Example Media Ltd',
-    trading_name: 'Bet Gaffer',
+    trading_name: 'BetGaffer',
     address: '1 Example Road, Lagos',
     rc_number: null,
     contact_email: 'hello@example.com',
@@ -206,7 +206,7 @@ test('script sources must be same-origin root-relative paths', () => {
 
 test('the wordmark is HTML text Bet<em>Gaffer</em> linking home with an accessible name', () => {
   const html = base();
-  assert.match(html, /<a class="bg-wordmark" href="\/" aria-label="Bet Gaffer — home">Bet<em>Gaffer<\/em><\/a>/);
+  assert.match(html, /<a class="bg-wordmark" href="\/" aria-label="BetGaffer — home">Bet<em>Gaffer<\/em><\/a>/);
 });
 
 test('the nav carries Predictions, Our Record, Features, Founding in order (spec §2)', () => {
@@ -935,8 +935,9 @@ function valueOf(rules, sel, prop, media = null) {
 // was before it, so a phone or tablet renders exactly as today. Adding a rule outside that media fails the hash.
 const BIG = '(min-width:1100px)';
 // repinned when streaks.css lost the v1 streak-row rules (the app's streak styles load from streaks-app.css on /streaks pages only); the topbar link rules are what is left
+// 2026-12-24 methodology page: content.css gains the .mt-* chart and table rules (SEO week 0)
 // 2026-12-23 S541 merge: main's streaks.css (v1 row rules gone) + this branch's founding.css re-measure (D697) and waitlist.css (sign-in, thanks)
-const NON_BIG_SHA256 = 'db4d696b415a11d66bcd348b90bcd9c898dc53d655af928f060ced896a76a7d0';
+const NON_BIG_SHA256 = '4afd4b0730314b3241cfbab2be7dd9216fda9ee212366d140b5228332e0539cd';
 test('large-screen layout: only (min-width:1100px) rules were added; every other rule is unchanged', () => {
   const byFile = CSS_ORDER.map((f) => [f, cssRules(f)]);
   const rest = byFile.map(([, rs]) => rs.filter((r) => r.media !== BIG));
@@ -1230,7 +1231,7 @@ test('the footer carries the not-a-bookmaker line, the receipt-code line, 18+, l
     ['/privacy/', '/terms/', '/refunds/', 'mailto:hello@example.com',
       'https://x.com/betgaffer_', 'https://www.instagram.com/betgaffer_/', 'https://www.threads.com/@betgaffer_']);
   for (const label of ['X', 'Instagram', 'Threads']) assert.match(foot, new RegExp(`rel="me">${label}</a>`));
-  assert.match(foot, /<nav class="bg-foot__col" aria-label="Follow Bet Gaffer">/);
+  assert.match(foot, /<nav class="bg-foot__col" aria-label="Follow BetGaffer">/);
 });
 
 test('the footer year is the injected year', () => {
@@ -1432,8 +1433,20 @@ test('gold is reserved for the recommended pick: base.css defines it but never u
 test('machine-readable names use the one-word company spelling BetGaffer (R-35/R-36)', () => {
   const html = base();
   assert.match(html, /<meta property="og:site_name" content="BetGaffer">/);
-  assert.equal(JSON_LD_SITE.name, 'BetGaffer');
-  assert.ok(html.includes(JSON_LD_CONTENT), 'the page carries that WebSite block');
+  const [site] = JSON_LD_SITE['@graph'];
+  assert.equal(site.name, 'BetGaffer');
+  assert.ok(html.includes(JSON_LD_CONTENT), 'the page carries that WebSite + Organization block');
+});
+
+test('every page carries the Organization block: name, logo, url, the one-line description, areaServed NG, sameAs (no GitHub)', () => {
+  const org = JSON.parse(base().split('<script type="application/ld+json">')[1].split('</script>')[0])['@graph'].find((n) => n['@type'] === 'Organization');
+  assert.deepEqual(org, {
+    '@type': 'Organization', '@id': 'https://betgaffer.com/#org', name: 'BetGaffer', url: 'https://betgaffer.com/',
+    logo: 'https://betgaffer.com/assets/img/apple-touch-icon.png',
+    description: 'Football match intelligence for Nigeria. Not a bookmaker; takes no bets.',
+    areaServed: 'NG',
+    sameAs: ['https://x.com/betgaffer_', 'https://www.instagram.com/betgaffer_/', 'https://www.threads.com/@betgaffer_'],
+  });
 });
 
 test('the topbar swaps Features for Blog while the blog is live (operator 2026-11-12); without a blog, Features stays', () => {

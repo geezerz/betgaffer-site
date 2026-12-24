@@ -7,11 +7,11 @@
 const config = {
   origin: 'https://betgaffer.com',
   repo: 'geezerz/betgaffer-site',
-  brand: 'Bet Gaffer',
+  brand: 'BetGaffer',
   descriptor: "BetGaffer is a sports prediction platform. We're not a bookmaker: we take no bets, hold no stakes and pay no winnings.",
   operator: {
     legal_name: 'BETGAFFER LTD',
-    trading_name: 'Bet Gaffer',
+    trading_name: 'BetGaffer',
     address: '1 Bouar Close, off Bangui Street, Wuse 2, Abuja',
     rc_number: '9885410',
     contact_email: 'support@betgaffer.com',

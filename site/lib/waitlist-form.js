@@ -153,6 +153,6 @@ export function waitlistResultPage(kind) {
 <p class="t-lbl">BetGaffer Founder Program</p>
 <h1 class="t-d2" id="wl-result-h">${escHtml(r.heading)}</h1>
 ${lines}${link}${form}
-<p class="bg-wl-result__back"><a href="/">Back to today's predictions</a> · <a href="/features/">About Bet Gaffer</a></p>
+<p class="bg-wl-result__back"><a href="/">Back to today's predictions</a> · <a href="/features/">About BetGaffer</a></p>
 </section>`;
 }

@@ -37,7 +37,7 @@ const exists = async (p) => { try { await access(p); return true; } catch { retu
 
 const PAGE_ROUTES = [
   'index.html', 'our-record/index.html', 'features/index.html', 'privacy/index.html', 'terms/index.html',
-  'refunds/index.html', 'signin/index.html', 'waitlist/index.html', 'waitlist/thanks/index.html', 'waitlist/invalid/index.html',
+  'refunds/index.html', 'methodology/index.html', 'signin/index.html', 'waitlist/index.html', 'waitlist/thanks/index.html', 'waitlist/invalid/index.html',
   'waitlist/slow-down/index.html', 'waitlist/unavailable/index.html', '404.html',
   'email/stop/index.html', 'email/stopped/index.html', 'email/bad-link/index.html',
   'day/2026-10-07/index.html', 'day/2026-10-08/index.html',
@@ -58,7 +58,7 @@ describe('build of the fixture artifact', () => {
   test('every route file exists, and build() reports the routes it wrote', async () => {
     for (const r of PAGE_ROUTES) assert.ok(await exists(join(ws.out, r)), `${r} exists`);
     assert.deepEqual([...result.routes].sort(), [
-      '/', '/404.html', '/day/2026-10-07/', '/day/2026-10-08/', '/email/bad-link/', '/email/stop/', '/email/stopped/', '/features/', '/our-record/', '/privacy/',
+      '/', '/404.html', '/day/2026-10-07/', '/day/2026-10-08/', '/email/bad-link/', '/email/stop/', '/email/stopped/', '/features/', '/methodology/', '/our-record/', '/privacy/',
       '/refunds/', '/signin/', '/terms/', '/waitlist/', '/waitlist/invalid/', '/waitlist/slow-down/', '/waitlist/thanks/', '/waitlist/unavailable/',
     ]);
   });
@@ -233,6 +233,9 @@ describe('build of the fixture artifact', () => {
       if (dated.test(path)) {
         assert.equal(v, pathHash(path) % VARIANTS.length, `${path}: a dated page keeps its path hash`);
         datedPages++;
+      } else if (path === '/methodology/') {
+        // The ninth fixed page: only eight variants exist, so it takes its path hash, as a dated page does.
+        assert.equal(v, pathHash(path) % VARIANTS.length, `${path}: keeps its path hash`);
       } else {
         fixed.set(path, v);
       }
@@ -290,7 +293,7 @@ describe('build of the fixture artifact', () => {
     // must never name a status word (spec §7's actual rule, not the string that used to stand in
     // for it).
     assert.doesNotMatch(content, /\b(live|provisional|settling|in progress)\b/i, 'must name no status');
-    assert.match(content, /^(Every graded Bet Gaffer card pick: each figure with its count and its period\.|Our recommended Bet Gaffer picks were right [\d,]+ times out of [\d,]+ in the last 30 days: every graded pick, with its count and its period\.)$/);
+    assert.match(content, /^(Every graded BetGaffer card pick: each figure with its count and its period\.|Our recommended BetGaffer picks were right [\d,]+ times out of [\d,]+ in the last 30 days: every graded pick, with its count and its period\.)$/);
   });
 
   test('home page <title> names the day actually showing, not a static string every day (SEO 2026-10-19)', async () => {
@@ -468,7 +471,10 @@ describe('build of the fixture artifact', () => {
       assert.doesNotMatch(sitemap, new RegExp(`<loc>https://betgaffer\\.com${noindexed}</loc>`), noindexed);
     }
     const locCount = (sitemap.match(/<loc>/g) || []).length;
-    assert.equal(locCount, PAGE_ROUTES.length - 9, 'every route but the 404, the four noindex result pages, /signin/ and the three /email/ pages');
+    assert.equal(locCount, PAGE_ROUTES.length - 9 + 1, 'every route but the 404, the four noindex result pages, /signin/ and the three /email/ pages, plus the graded-picks CSV');
+    for (const p of ['/methodology/', '/our-record/graded-picks.csv']) {
+      assert.match(sitemap, new RegExp(`<loc>https://betgaffer\\.com${p.replace('.', '\\.')}</loc><lastmod>\\d{4}-\\d{2}-\\d{2}</lastmod>`), `${p} carries a lastmod`);
+    }
     const robots = await read(ws, 'robots.txt');
     assert.match(robots, /^User-agent: \*\nContent-Signal: search=yes, ai-input=yes, ai-train=no\nAllow: \/\n/);
     assert.match(robots, /\nSitemap: https:\/\/betgaffer\.com\/sitemap\.xml\n$/);
@@ -700,7 +706,7 @@ describe('the build only replaces or deletes its own output', () => {
   test('an --out that is a file (say README.md) is refused and left byte-identical', async () => {
     await refused(async (ws) => {
       ws.out = join(ws.dir, 'README.md');
-      await writeFile(ws.out, '# Bet Gaffer\n\nThe public receipts.\n');
+      await writeFile(ws.out, '# BetGaffer\n\nThe public receipts.\n');
     }, /README\.md.*not a directory/);
   });
 
@@ -998,7 +1004,7 @@ describe('the archive loader (built day.js) verifies the receipt before renderin
   const stub = (o = {}) => ({ src: '/days/2026-10-06.json', day: '2026-10-06', hash: edge.picks_hash, prev: '2026-10-05', next: '2026-10-07', ...o });
 
   test('the WebCrypto digest matches node:crypto', async () => {
-    assert.equal(await dayjs.webSha256hex('Bet Gaffer ★'), nodeSha256('Bet Gaffer ★'));
+    assert.equal(await dayjs.webSha256hex('BetGaffer ★'), nodeSha256('BetGaffer ★'));
   });
 
   test('a good file renders the full card with the shared renderer', async () => {

@@ -32,7 +32,7 @@ export const INTRO = [
   "BetGaffer opens at launch. Here's what it will do.",
 ];
 
-export const PRICING_INTENT = 'Nothing is sold on this site. At launch Bet Gaffer will offer a free account and paid '
+export const PRICING_INTENT = 'Nothing is sold on this site. At launch BetGaffer will offer a free account and paid '
   + 'monthly and yearly plans priced in naira, VAT-inclusive, billed through Paystack.';
 export const PRICES_LATER = 'Prices will be published on BetGaffer before any payment is taken.';
 

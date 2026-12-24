@@ -47,7 +47,7 @@ const byFx = (d, fx) => d.fixtures.find((f) => f.fx === fx);
 
 function pageOf(day = EDGE) {
   return '<!doctype html><html lang="en-NG"><head><title>t</title></head><body>'
-    + '<header class="bg-topbar"><a href="/">Bet Gaffer</a></header>'
+    + '<header class="bg-topbar"><a href="/">BetGaffer</a></header>'
     + `${foundingCard(0)}<main id="main">${renderDay(day)}</main></body></html>`;
 }
 
