@@ -124,7 +124,7 @@ ${ANSWER.map((t) => `<p class="ct-lead">${escHtml(t)}</p>`).join('\n')}
 <ul class="mt-grades" role="list">
 <li><strong>Won</strong> and <strong>lost</strong>: counted in every figure.</li>
 <li><strong>Push</strong>: the result landed exactly on the line. Shown, not counted.</li>
-<li><strong>Void</strong>: the match was postponed, cancelled, abandoned or suspended, or its date was never confirmed. Shown, not counted.</li>
+<li><strong>Void</strong>: the match was postponed, cancelled, abandoned or suspended, its date was never confirmed, or the result was awarded without the match being played (a walkover). Shown, not counted.</li>
 <li><strong>Pending</strong>: the match has not finished. Not counted until it is graded.</li>
 </ul>
 <p>A <strong>withdrawn</strong> row is one whose fixture changed identity after publication. It stays on the page, marked, and is left out of every figure.</p>
