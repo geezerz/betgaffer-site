@@ -3,7 +3,7 @@
     "lagos_day": "2026-12-23",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-22T21:10:46Z",
-    "grades_as_of": "2026-12-24T19:10:47Z",
+    "grades_as_of": "2026-12-25T05:10:00Z",
     "prev_hash": "sha256:afd78f0717b6eef763c474553a4791091424ee6eea73ab27c8900e3742074d4b",
     "picks_hash": "sha256:b41aa3e7837ee387c7cde862ff171f616674d09e3bc2bac377db8e60bb59fe80",
     "counts": {
@@ -13,11 +13,11 @@
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 53,
+        "won": 54,
         "lost": 11,
         "pushes": 1,
-        "graded": 64,
-        "pct": 82.81
+        "graded": 65,
+        "pct": 83.08
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -1041,7 +1041,7 @@
             "away": "Gicumbi",
             "home_id": 8482,
             "away_id": 766480,
-            "status": "PST",
+            "status": "FT",
             "pick": {
                 "market": "home_or_away",
                 "label": "Home or Away (No Draw)",
@@ -1054,8 +1054,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "void",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 2,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1456216,
@@ -2820,7 +2827,7 @@
             "away": "Anapolina",
             "home_id": 4110,
             "away_id": 757806,
-            "status": "NS",
+            "status": "CANC",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
@@ -2902,7 +2909,7 @@
             "away": "Atlante FC",
             "home_id": 2983,
             "away_id": 2875,
-            "status": "NS",
+            "status": "CANC",
             "pick": {
                 "market": "away_over_0_5",
                 "label": "Away Over 0.5 Goals",
@@ -2915,7 +2922,7 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
+            "grade": "void",
             "score": null
         },
         {
@@ -2927,7 +2934,7 @@
             "away": "Monsoon",
             "home_id": 4730,
             "away_id": 873580,
-            "status": "NS",
+            "status": "CANC",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
