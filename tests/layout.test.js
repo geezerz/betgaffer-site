@@ -376,6 +376,15 @@ test('banner: true loads /assets/js/banner.js as the FIRST module script, once; 
     ['/assets/js/banner.js', '/assets/js/nav.js', '/assets/js/stale.js']);
 });
 
+test('bannerBelow: true moves the one card from under the header to after </main> (the /streaks pages, operator 12-25)', () => {
+  const html = base({ bannerBelow: true });
+  assert.match(html, /<\/main>\n<aside class="bg-wrap bg-fd-slot" aria-label="Founders" data-banner data-variant="\d">/);
+  assert.match(html, /<\/header>\n<main/);
+  assert.equal((html.match(/\bdata-banner\b(?!-)/g) || []).length, 1, 'one card');
+  assert.equal(slotOf(base({ banner: false, bannerBelow: true })), null);
+  assert.throws(() => base({ bannerBelow: 'yes' }), /bannerBelow/);
+});
+
 test('banner: false renders neither the card nor banner.js; nav.js is still first', () => {
   const html = base({ banner: false, scripts: ['/assets/js/waitlist.js'] });
   assert.equal(slotOf(html), null);

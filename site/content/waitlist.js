@@ -198,7 +198,7 @@ function segmentHtml({ t, hl, offer }) {
 }
 
 /**
- * The founding card (spec §16.5): one per page, directly under the header, on every page except
+ * The founding card (spec §16.5): one per page, directly under the header (the /streaks pages: after </main>, layout bannerBelow), on every page except
  * /waitlist/* (layout.page() places it). `variantIndex` picks the copy from VARIANTS; banner.js swaps
  * in another variant per page view (the same nodes, built with DOM APIs) and shows the close button,
  * which ships hidden: without JS the card shows and cannot be closed. data-banner / data-banner-close

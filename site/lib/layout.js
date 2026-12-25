@@ -276,12 +276,13 @@ ${blogCol}<div class="bg-foot__col">
  * @param {object} [o.bodyAttrs]  { name: value } attributes on <body> (the /streaks pages: data-view)
  * @param {string} [o.bodyStart]  trusted HTML right after <body> (the /streaks pages: the icon sprite)
  * @param {boolean} [o.foundingPlaces]  the founding card counts the waitlist places left (the /streaks pages, operator 12-21)
+ * @param {boolean} [o.bannerBelow]  the founding card goes after </main>, not under the header, so the free streaks come first (the /streaks pages, operator 12-25)
  */
 export function page({
   path, title, description, body, scripts = [], noindex = false, mainData = {},
   config, year, canonicalPath, banner: withBanner = true, ogImage, ogImageAlt, ogImageWidth, ogImageHeight,
   ogType = 'website', fullTitle: fullTitleOverride, robots, jsonLd: extraLd = [], blog = false, streaks = false, receiptLine = '',
-  styles = [], bodyAttrs = {}, bodyStart = '', foundingPlaces = false,
+  styles = [], bodyAttrs = {}, bodyStart = '', foundingPlaces = false, bannerBelow = false,
 } = {}) {
   if (config === null || typeof config !== 'object' || Array.isArray(config)) {
     throw new TypeError('page: config is required (pass the site config object explicitly)');
@@ -299,6 +300,8 @@ export function page({
   });
   if (typeof noindex !== 'boolean') throw new TypeError('page: noindex must be a boolean');
   if (typeof withBanner !== 'boolean') throw new TypeError('page: banner must be a boolean');
+  if (typeof bannerBelow !== 'boolean') throw new TypeError('page: bannerBelow must be a boolean');
+  const card = withBanner ? `${foundingCard(variantFor(path), { places: foundingPlaces })}\n` : '';
   let ogAlt = null;
   if (ogImage !== undefined) {
     checkPath(ogImage, 'ogImage');
@@ -362,11 +365,11 @@ ${styles.map((s) => `<link rel="stylesheet" href="${escAttr(s)}">\n`).join('')}<
 ${noindex ? '' : `<meta property="og:url" content="${escAttr(url)}">\n`}${ogImageTags}${twitterTags}${jsonLd}${scriptTags ? `${scriptTags}\n` : ''}</head>
 <body${Object.entries(bodyAttrs).map(([k, v]) => ` ${k}="${escAttr(v)}"`).join('')}>
 ${bodyStart ? `${bodyStart}\n` : ''}${header(path, blog, streaks)}
-${withBanner ? `${foundingCard(variantFor(path), { places: foundingPlaces })}\n` : ''}<main id="main" class="bg-wrap bg-page" tabindex="-1"${dataAttrs(mainData)}>
+${bannerBelow ? '' : card}<main id="main" class="bg-wrap bg-page" tabindex="-1"${dataAttrs(mainData)}>
 <div class="stale" role="status" hidden></div>
 ${body}
 </main>
-${footer(op, y, blog, receiptLine)}
+${bannerBelow ? card : ''}${footer(op, y, blog, receiptLine)}
 </body>
 </html>
 `;

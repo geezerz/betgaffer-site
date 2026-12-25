@@ -303,7 +303,7 @@ function lockFrame(locked, { n, scope, gated }) {
 </div></div>`;
 }
 
-/** The market page and the club page share this: hero lines come from `head`, the cards and the frame from the board. */
+/** The market page and the club page share this: hero lines come from `head`, the cards and the frame from the board; the free cards come first, the frame below them (operator 12-25). */
 function boardBody({ head, metaTail, b, ctx, past, empty, tool, about }) {
   const rows = b?.rows ?? [];
   const n = rows[0]?.pick.n ?? ctx.n;
@@ -313,8 +313,8 @@ function boardBody({ head, metaTail, b, ctx, past, empty, tool, about }) {
   return `${head(meta)}
 ${b?.geo ? `<p class="sk-geo">${escHtml(b.geo)}</p>` : ''}
 ${tool}
-${past && b ? `<p class="sk-done__line">${b.came_in === null ? 'This board has finished.' : `This board has finished. <b>${b.came_in} of ${b.total} streaks came in.</b>`}</p>\n` : ''}${locked ? `${lockFrame(b.locked, { n, scope: ctx.scope, gated: ctx.gated })}\n` : ''}${list}
-${about}`;
+${past && b ? `<p class="sk-done__line">${b.came_in === null ? 'This board has finished.' : `This board has finished. <b>${b.came_in} of ${b.total} streaks came in.</b>`}</p>\n` : ''}${list}
+${locked ? `${lockFrame(b.locked, { n, scope: ctx.scope, gated: ctx.gated })}\n` : ''}${about}`;
 }
 
 /**
@@ -328,7 +328,8 @@ export function renderStreaks({ board: b, markets, days, copies, gated }, { orig
   const indexed = [];
   const lds = [GATED_LD];
   // foundingPlaces (operator 12-21): every streak page counts the real waitlist places left, never a flat 500; waitlist.js fills it.
-  const shell = { styles: ['/assets/css/streaks-app.css'], bodyAttrs: { 'data-view': 'list' }, bodyStart: PREPAINT + SPRITE, ogImage: OG_DEFAULT, foundingPlaces: true };
+  // bannerBelow (operator 12-25): the free streaks come first, the founding card after them.
+  const shell = { styles: ['/assets/css/streaks-app.css'], bodyAttrs: { 'data-view': 'list' }, bodyStart: PREPAINT + SPRITE, ogImage: OG_DEFAULT, foundingPlaces: true, bannerBelow: true };
 
   // Hub.
   const teams = b.markets.reduce((s, m) => s + m.teams, 0);

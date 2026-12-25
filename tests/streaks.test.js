@@ -232,7 +232,7 @@ describe('build of the fixture feed', () => {
       assert.match(textOf(frame), /Already on the list\? Enter the same email and the board opens\.$/);
       assert.equal(findAll(frame, (n) => cls(n, 'bg-unlock__foot') || cls(n, 'sk-age')).length, 0, 'no age or play-responsibly line inside the frame');
       assert.doesNotMatch(textOf(frame), /Sign in|Create free account|Members only/);
-      assert.ok(html.indexOf('data-lock') < html.indexOf('<ol class="bg-fixtures"'), 'the frame comes before the free cards');
+      assert.ok(html.indexOf('<ol class="bg-fixtures"') < html.indexOf('data-lock'), 'the free cards come before the frame (operator 12-25)');
       assert.deepEqual(ldTexts(html).map((t) => JSON.parse(t)).slice(-1), [JSON.parse(JSON.stringify(GATED_LD))]);
     });
   }
@@ -398,6 +398,19 @@ describe('build of the fixture feed', () => {
     assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval/);
     assert.ok(csp.length < 1500, 'a _headers line stays under Cloudflare\'s 2000 characters');
     assert.equal((await read(ws, '_headers')).replace(/ 'sha256-[^']+'/g, '').replace(/\/assets\/streaks\/\*\n {2}Cache-Control: public, max-age=31536000, immutable\n/, ''), HEADERS.replace(` ${JSON_LD_CSP_HASH}`, ''));
+  });
+
+  test('free streaks first (operator 12-25): the first free card (the hub: its first market card) comes before the founding card and the members-only frame', async () => {
+    let seen = 0;
+    for (const p of ROUTES) {
+      const html = await pageOf(p);
+      const first = html.search(/<li class="(bg-fx|sk-mcard)"/);
+      if (first < 0) continue;
+      seen++;
+      assert.ok(first < html.indexOf('data-banner '), `${p}: before the founding card`);
+      if (html.includes('data-lock')) assert.ok(first < html.indexOf('data-lock'), `${p}: before the frame`);
+    }
+    assert.ok(seen > 10, 'the hub and the market boards were checked');
   });
 
   test('the founding card: /streaks/ has its PAGE_VARIANTS entry, every sub-page its path hash', async () => {
