@@ -309,10 +309,12 @@ describe('build of the fixture feed', () => {
     try { assert.match(await read(w2, 'streaks/10-10-club/index.html'), /<p class="sk-empty">Nobody is on a perfect run today\. <a href="\/streaks\/">See the other boards<\/a>\.<\/p>/); } finally { await w2.cleanup(); }
   });
 
-  test('every streak page: the 18+ line closes the body, claim- and CSP-clean, no bet or ticket call to action, scripts loaded once and from the right set', async () => {
+  test('every streak page: the footer carries the only 18+ notice (operator 12-25), claim- and CSP-clean, no bet or ticket call to action, scripts loaded once and from the right set', async () => {
     for (const p of ROUTES) {
       const html = await pageOf(p);
-      assert.match(html, /<\/div>\n<p class="sk-age">18\+ · We are not a bookmaker\. We take no bets\.<\/p>\n<\/main>/, p);
+      assert.equal(html.split('<p class="bg-foot__age"><span class="bg-age">18+</span>').length, 2, `${p}: the footer 18+ notice once`);
+      assert.equal(html.split('18+').length, 2, `${p}: no other 18+ line`);
+      assert.doesNotMatch(html, /sk-age|We are not a bookmaker\. We take no bets\./, p);
       assert.deepEqual(claimViolations(html), [], p);
       assert.deepEqual(cspViolations(html), [], p);
       const body = text(html);

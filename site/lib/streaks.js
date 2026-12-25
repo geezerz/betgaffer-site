@@ -34,7 +34,6 @@ const IMG_FILE_RE = /^(\d{1,9}|[a-z0-9-]{1,60})\.[0-9a-f]{8}\.webp$/;
 const B64_RE = /^[A-Za-z0-9+/]+={0,2}$/;
 const OFFER = `${DISCOUNT_PCT}% off subscription payments while they stay subscribed, plus ${PLAN_CREDITS_PCT}% more plan Credits`;
 const PREPAINT = '<script src="/assets/js/streaks-prepaint.js"></script>\n'; // the app's pre-paint hint: grid on a desktop until the visitor picks the list
-const AGE = '<p class="sk-age">18+ · We are not a bookmaker. We take no bets.</p>';
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const d3 = (date) => { const [y, m, d] = date.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); };
@@ -214,8 +213,7 @@ const boardsHtml = ({ club = false, hub = false }) => `<div class="bg-status" ro
 const toolbar = (inner) => `<div class="bg-toolbar sk-filters mt-16">${inner}</div>`;
 const pageBody = (inner) => `<div class="sk-main">
 ${inner}
-</div>
-${AGE}`;
+</div>`;
 
 /** The app's breadcrumb: the Back chip and the trail, Home first. */
 function crumbs(trail) {
