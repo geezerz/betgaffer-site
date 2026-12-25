@@ -3,7 +3,7 @@
     "lagos_day": "2026-12-25",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-25T01:10:45Z",
-    "grades_as_of": "2026-12-25T21:10:00Z",
+    "grades_as_of": "2026-12-25T22:15:00Z",
     "prev_hash": "sha256:aef6dcb9f393974fc18e23fa1dfec3e2ce0324f24a9140d53c7b323c89597407",
     "picks_hash": "sha256:0780f4350e08df4fce0d0529dd576366b5a8797de3f09637c5cde16cf4a3d55c",
     "counts": {
@@ -13,11 +13,11 @@
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 53,
+        "won": 54,
         "lost": 8,
         "pushes": 2,
-        "graded": 61,
-        "pct": 86.89
+        "graded": 62,
+        "pct": 87.1
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -2250,7 +2250,7 @@
             "away": "Nouakchott King's",
             "home_id": 1066117,
             "away_id": 1051606,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -2263,8 +2263,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 2,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         }
     ]
 }
