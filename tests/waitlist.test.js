@@ -732,11 +732,11 @@ test('waitlistForm(): a no-JS POST form with email, required 18+ box, honeypot, 
   assert.match(html, new RegExp(`<div class="vh"[^>]*>\\s*<label for="${hpId}">Leave this empty</label>\\s*${hp.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*</div>`));
 
   // Plan A amendments, "Task 4 additions": the invite AND the account match are the purposes.
-  assert.equal(CONSENT_TEXT, "We'll use this address only to send your invite and to match it to the account you open "
-    + 'with it. It is stored by Cloudflare in the United States, where data protection law may protect it less than '
-    + 'Nigerian law does. We also set a cookie that opens the full board on this device.');
-  // NDPA s.43 informed consent: the transfer risk is stated next to the field, followed by the policy link
-  assert.match(html, /<p class="bg-wl__consent">[^<]*Nigerian law does\. We also set a cookie that opens the full board on this device\. <a href="\/privacy\/">[^<]+<\/a>\.?<\/p>/);
+  // Operator 12-25: the panel carries the purpose line and the Terms and Privacy links only; the storage location and
+  // the board cookie are stated in the privacy policy (site/content/privacy.js), never on the selling panel.
+  assert.equal(CONSENT_TEXT, "We'll use this address only to send your invite and to match it to the account you open with it.");
+  assert.match(html, /<p class="bg-wl__consent">[^<]*account you open with it\. <a href="\/terms\/">Terms<\/a> and <a href="\/privacy\/">Privacy policy<\/a>\.?<\/p>/);
+  assert.ok(!html.includes('United States') && !html.includes('sets a cookie') && !html.includes('set a cookie'));
   assert.ok(html.includes(escHtml(CONSENT_TEXT)));
   assert.match(html, /<a href="\/privacy\/">[^<]+<\/a>/);
   assert.match(html, /<button\b[^>]*type="submit"[^>]*class="bg-btn bg-btn--primary"[^>]*>Join BetGaffer Founder Program<\/button>/);

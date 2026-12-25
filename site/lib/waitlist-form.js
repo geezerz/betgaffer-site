@@ -20,13 +20,10 @@ import { WAITLIST_PLACES } from './founding.js';
 export const WAITLIST_CAP = siteConfig.waitlist_places;
 
 /**
- * The consent line shown at the point of collection (NDPA 2023 s.43 informed consent: the
- * purposes — the invite and matching it to the account opened with the address — and the
- * cross-border transfer and its risk are stated beside the field; the privacy policy repeats it).
+ * The line shown at the point of collection: the purpose, then the Terms and Privacy links. Operator 12-25: the storage
+ * location and the board cookie are stated in the privacy policy (site/content/privacy.js), never on the selling panel.
  */
-export const CONSENT_TEXT = "We'll use this address only to send your invite and to match it to the account you open "
-  + 'with it. It is stored by Cloudflare in the United States, where data protection law may protect it less '
-  + 'than Nigerian law does. We also set a cookie that opens the full board on this device.'; // D573 (Legal cleared 12-21)
+export const CONSENT_TEXT = "We'll use this address only to send your invite and to match it to the account you open with it.";
 
 /**
  * The thanks copy (spec §3): one message for a new and an existing address, so the reply never reveals
@@ -77,7 +74,7 @@ ${placesLine}<div class="bg-wl__field">
 <label for="${id('ref')}">Leave this empty</label>
 <input id="${id('ref')}" name="bg_ref" type="text" tabindex="-1" autocomplete="off">
 </div>
-<p class="bg-wl__consent">${escHtml(CONSENT_TEXT)} <a href="/privacy/">Privacy policy</a></p>
+<p class="bg-wl__consent">${escHtml(CONSENT_TEXT)} <a href="/terms/">Terms</a> and <a href="/privacy/">Privacy policy</a></p>
 <div class="bg-wl__actions">
 <button type="submit" class="bg-btn bg-btn--primary">${submit}</button>
 </div>
