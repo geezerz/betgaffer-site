@@ -3,7 +3,7 @@
     "lagos_day": "2026-12-25",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-25T01:10:45Z",
-    "grades_as_of": "2026-12-25T17:10:00Z",
+    "grades_as_of": "2026-12-25T19:10:00Z",
     "prev_hash": "sha256:aef6dcb9f393974fc18e23fa1dfec3e2ce0324f24a9140d53c7b323c89597407",
     "picks_hash": "sha256:0780f4350e08df4fce0d0529dd576366b5a8797de3f09637c5cde16cf4a3d55c",
     "counts": {
@@ -13,11 +13,11 @@
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 49,
-        "lost": 7,
-        "pushes": 1,
-        "graded": 56,
-        "pct": 87.5
+        "won": 53,
+        "lost": 8,
+        "pushes": 2,
+        "graded": 61,
+        "pct": 86.89
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -30,31 +30,6 @@
         "ledger_match_unserved": 1
     },
     "fixtures": [
-        {
-            "fx": 1821230,
-            "api_fx": 1640149,
-            "ko": "2026-12-25T08:30:00Z",
-            "comp": "Premier League (Bangladesh)",
-            "home": "Dhaka Wanderers",
-            "away": "Bangladesh Police",
-            "home_id": 563100,
-            "away_id": 563048,
-            "status": "NS",
-            "pick": {
-                "market": "home_or_away",
-                "label": "Home or Away (No Draw)",
-                "pct": 85,
-                "price": 1.13,
-                "price_est": true,
-                "why": "Form, expected goals and home edge"
-            },
-            "frozen_at": "2026-12-25T01:10:45Z",
-            "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
-            "score": null
-        },
         {
             "fx": 1821231,
             "api_fx": 1640150,
@@ -118,6 +93,31 @@
                 "pen_home": null,
                 "pen_away": null
             }
+        },
+        {
+            "fx": 1821230,
+            "api_fx": 1640149,
+            "ko": "2026-12-25T08:45:00Z",
+            "comp": "Premier League (Bangladesh)",
+            "home": "Dhaka Wanderers",
+            "away": "Bangladesh Police",
+            "home_id": 563100,
+            "away_id": 563048,
+            "status": "NS",
+            "pick": {
+                "market": "home_or_away",
+                "label": "Home or Away (No Draw)",
+                "pct": 85,
+                "price": 1.13,
+                "price_est": true,
+                "why": "Form, expected goals and home edge"
+            },
+            "frozen_at": "2026-12-25T01:10:45Z",
+            "pre_ko": true,
+            "withdrawn": false,
+            "state": "pick",
+            "grade": "pending",
+            "score": null
         },
         {
             "fx": 1313167,
@@ -2058,7 +2058,7 @@
             "away": "Al Wahda FC",
             "home_id": 3859,
             "away_id": 3976,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -2071,8 +2071,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "push",
+            "score": {
+                "home": 1,
+                "away": 2,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1591397,
@@ -2083,7 +2090,7 @@
             "away": "Afif",
             "home_id": 1008777,
             "away_id": 1008760,
-            "status": "NS",
+            "status": "FT",
             "pick": {
                 "market": "home_or_draw",
                 "label": "Home or Draw",
@@ -2096,8 +2103,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 1,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1833543,
@@ -2108,7 +2122,7 @@
             "away": "FUS Rabat",
             "home_id": 8283,
             "away_id": 5590,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -2121,8 +2135,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 0,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1591402,
@@ -2133,7 +2154,7 @@
             "away": "Al Safa",
             "home_id": 1008780,
             "away_id": 600059,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "over_1_5",
                 "label": "Over 1.5 Goals",
@@ -2146,8 +2167,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 3,
+                "away": 3,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 488073,
@@ -2158,7 +2186,7 @@
             "away": "MC Alger",
             "home_id": 2150,
             "away_id": 2145,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -2171,8 +2199,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "lost",
+            "score": {
+                "home": 2,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1839072,
@@ -2183,7 +2218,7 @@
             "away": "Police",
             "home_id": 752788,
             "away_id": 1055815,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -2196,8 +2231,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 1,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1839073,
