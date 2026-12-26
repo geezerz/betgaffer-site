@@ -806,6 +806,17 @@ describe('streaks-app.css parses to its end', () => {
     assert.deepEqual(odd.map(([i]) => i), [], 'lines with an unclosed double quote');
     assert.match(css, /\.bg-unlock \.sk-places,\.bg-fd-card \.bg-fd-card__places\{[^}]*color:var\(--brand\)/, 'premise: the site rules at the end are in the file');
   });
+
+  test('ends with tools/streaks-site.css, and after the app\'s .bg-wrap padding reset gives the footer back base.css\'s top and bottom padding (operator 12-26: the footer sat on its top line)', async () => {
+    const [css, siteCss, base] = await Promise.all(['site/assets/css/streaks-app.css', 'tools/streaks-site.css', 'site/assets/css/base.css'].map((p) => readFile(join(REPO_ROOT, p), 'utf8')));
+    assert.ok(css.endsWith(siteCss), 'a re-port keeps the site rules');
+    const reset = css.indexOf('.bg-wrap{max-width:var(--wrap); margin:0 auto; padding:0 16px;}');
+    assert.ok(reset > 0, 'premise: the app zeroes .bg-wrap\'s block padding, and the footer row is a .bg-wrap');
+    for (const pb of ['32px 28px', '40px 32px']) {
+      assert.ok(base.includes(`padding-block:${pb}`), `premise: base.css footer padding ${pb}`);
+      assert.ok(siteCss.includes(`.bg-foot__in{padding-block:${pb}}`), `the streak footer gets padding-block ${pb} back`);
+    }
+  });
 });
 
 describe('a match market named the feed way ("Matches: …")', () => {

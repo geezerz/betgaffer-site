@@ -11,7 +11,11 @@
 .bg-unlock [data-figure="offer"],.sk-lock__alt{margin:0 0 12px;color:var(--ink-2);max-width:60ch}
 .sk-lock__alt{font-size:14px}
 .sk-open{font-size:14px;color:var(--ink-2);background:var(--surface-2);border-radius:var(--r-2);padding:10px 12px;margin:14px 0 0}
-.sk-age{font:500 13px/1.5 var(--font-mono);color:var(--muted);border-top:1px solid var(--line);margin:28px 0 0;padding:14px 0 0}
 .bg-unlock .sk-places,.bg-fd-card .bg-fd-card__places{font:600 13px/1.4 var(--font-mono);color:var(--brand);letter-spacing:.02em}
 .sk-places{margin:0 0 12px}
 .bg-fd-card__places{margin:10px 0 0;text-align:center}
+/* The app's .bg-wrap rule (padding:0 16px) zeroes the footer row's block padding, which sat the footer on its top line: base.css's values back */
+.bg-foot__in{padding-block:32px 28px}
+@media (min-width:1024px){
+.bg-foot__in{padding-block:40px 32px}
+}
