@@ -3,21 +3,21 @@
     "lagos_day": "2026-12-26",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-25T21:10:00Z",
-    "grades_as_of": "2026-12-26T17:10:00Z",
+    "grades_as_of": "2026-12-26T19:10:00Z",
     "prev_hash": "sha256:ff581b8bdad89c4ef605c8d0b63bf26d363be6e194420405c88ef306423bb45d",
-    "picks_hash": "sha256:dd23c3fb3bd91f813f64bb2242c64c0f7b1bd673abb57684f2d7ee423233de0a",
+    "picks_hash": "sha256:1e19e79ef8514ab845f40eb207b75f97050b5f749d7f88ba5ed2401de423d04a",
     "counts": {
-        "fixtures": 290,
+        "fixtures": 294,
         "priced": 273,
         "recommended": 259,
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 151,
-        "lost": 31,
+        "won": 170,
+        "lost": 33,
         "pushes": 2,
-        "graded": 182,
-        "pct": 82.97
+        "graded": 203,
+        "pct": 83.74
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -616,24 +616,6 @@
                 "pen_home": null,
                 "pen_away": null
             }
-        },
-        {
-            "fx": 1637297,
-            "api_fx": 1646242,
-            "ko": "2026-12-26T12:00:00Z",
-            "comp": "Ligue 1 (Congo-DR)",
-            "home": "FC Mk de Kinshasa",
-            "away": "Maniema Union",
-            "home_id": 1063997,
-            "away_id": 752297,
-            "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
-            "withdrawn": false,
-            "state": "none",
-            "grade": null,
-            "score": null
         },
         {
             "fx": 1821309,
@@ -2734,6 +2716,31 @@
             }
         },
         {
+            "fx": 1637297,
+            "api_fx": 1646242,
+            "ko": "2026-12-26T14:00:00Z",
+            "comp": "Ligue 1 (Congo-DR)",
+            "home": "FC Mk de Kinshasa",
+            "away": "Maniema Union",
+            "home_id": 1063997,
+            "away_id": 752297,
+            "status": "FT",
+            "pick": null,
+            "frozen_at": null,
+            "pre_ko": false,
+            "withdrawn": false,
+            "state": "none",
+            "grade": null,
+            "score": {
+                "home": 1,
+                "away": 2,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
+        },
+        {
             "fx": 1637299,
             "api_fx": 1646246,
             "ko": "2026-12-26T14:00:00Z",
@@ -3016,7 +3023,7 @@
             "away": "Holyhead Hotspur",
             "home_id": 8165,
             "away_id": 7734,
-            "status": "NS",
+            "status": "FT",
             "pick": {
                 "market": "over_1_5",
                 "label": "Over 1.5 Goals",
@@ -3029,8 +3036,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 1,
+                "away": 2,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1842046,
@@ -3169,7 +3183,7 @@
             "away": "Rochdale",
             "home_id": 28,
             "away_id": 3913,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "over_0_5_2h",
                 "label": "Over 0.5 Goals (2H)",
@@ -3182,8 +3196,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 2,
+                "away": 3,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 181003,
@@ -3226,14 +3247,21 @@
             "away": "Crewe",
             "home_id": 3504,
             "away_id": 3636,
-            "status": "2H",
+            "status": "FT",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
             "state": "none",
             "grade": null,
-            "score": null
+            "score": {
+                "home": 1,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 181005,
@@ -5502,7 +5530,7 @@
             "away": "Farnham Town",
             "home_id": 3217,
             "away_id": 7685,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "away_or_draw",
                 "label": "Away or Draw",
@@ -5515,8 +5543,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "lost",
+            "score": {
+                "home": 2,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1148120,
@@ -6185,7 +6220,7 @@
             "away": "Bromsgrove Sporting",
             "home_id": 6482,
             "away_id": 5677,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "over_0_5_2h",
                 "label": "Over 0.5 Goals (2H)",
@@ -6198,8 +6233,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 1,
+                "away": 2,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1152362,
@@ -6338,7 +6380,7 @@
             "away": "Leamington",
             "home_id": 8202,
             "away_id": 3640,
-            "status": "LIVE",
+            "status": "FT",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -6351,8 +6393,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 4,
+                "away": 3,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1152716,
@@ -7699,7 +7748,7 @@
             "away": "Annagh United",
             "home_id": 4056,
             "away_id": 3337,
-            "status": "NS",
+            "status": "FT",
             "pick": {
                 "market": "over_1_5",
                 "label": "Over 1.5 Goals",
@@ -7712,8 +7761,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "lost",
+            "score": {
+                "home": 1,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1822445,
@@ -7724,7 +7780,7 @@
             "away": "Newington Youth",
             "home_id": 3485,
             "away_id": 3156,
-            "status": "NS",
+            "status": "FT",
             "pick": {
                 "market": "away_over_0_5",
                 "label": "Away Over 0.5 Goals",
@@ -7737,8 +7793,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 0,
+                "away": 6,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1822446,
@@ -7749,7 +7812,7 @@
             "away": "Strabane Athletic",
             "home_id": 3614,
             "away_id": 3057,
-            "status": "NS",
+            "status": "FT",
             "pick": {
                 "market": "home_or_away",
                 "label": "Home or Away (No Draw)",
@@ -7762,8 +7825,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 6,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1822447,
@@ -7774,7 +7844,7 @@
             "away": "Newry City AFC",
             "home_id": 3224,
             "away_id": 6300,
-            "status": "NS",
+            "status": "FT",
             "pick": {
                 "market": "ah_home_plus_1_5",
                 "label": "AH Home +1.5",
@@ -7787,8 +7857,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 0,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1822448,
@@ -7799,7 +7876,7 @@
             "away": "Loughgall",
             "home_id": 3764,
             "away_id": 3181,
-            "status": "NS",
+            "status": "FT",
             "pick": {
                 "market": "home_or_away",
                 "label": "Home or Away (No Draw)",
@@ -7812,8 +7889,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 4,
+                "away": 2,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1822449,
@@ -7824,7 +7908,7 @@
             "away": "Ards",
             "home_id": 5387,
             "away_id": 4030,
-            "status": "NS",
+            "status": "FT",
             "pick": {
                 "market": "ah_home_plus_1_5",
                 "label": "AH Home +1.5",
@@ -7837,8 +7921,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 1,
+                "away": 2,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1822721,
@@ -7942,7 +8033,7 @@
             "away": "Hitchin Town",
             "home_id": 3900,
             "away_id": 3334,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "home_score_2h",
                 "label": "Home Scores 2nd Half",
@@ -7955,8 +8046,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 2,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1289798,
@@ -7967,14 +8065,21 @@
             "away": "Al Karkh",
             "home_id": 662186,
             "away_id": 662116,
-            "status": "2H",
+            "status": "FT",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
             "state": "none",
             "grade": null,
-            "score": null
+            "score": {
+                "home": 1,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1843940,
@@ -7985,14 +8090,21 @@
             "away": "Stella",
             "home_id": 921265,
             "away_id": 921266,
-            "status": "2H",
+            "status": "FT",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
             "state": "none",
             "grade": null,
-            "score": null
+            "score": {
+                "home": 2,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1843941,
@@ -8003,14 +8115,21 @@
             "away": "San-Pédro",
             "home_id": 921297,
             "away_id": 399230,
-            "status": "NS",
+            "status": "FT",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
             "state": "none",
             "grade": null,
-            "score": null
+            "score": {
+                "home": 0,
+                "away": 2,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1833796,
@@ -8021,7 +8140,7 @@
             "away": "CR Khemis Zemamra",
             "home_id": 74333,
             "away_id": 74348,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "under_3_5",
                 "label": "Under 3.5 Goals",
@@ -8034,8 +8153,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 0,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1839340,
@@ -8046,7 +8172,7 @@
             "away": "Tevragh-Zeïne",
             "home_id": 1055818,
             "away_id": 1066115,
-            "status": "NS",
+            "status": "FT",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -8059,8 +8185,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 0,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1839341,
@@ -8071,7 +8204,7 @@
             "away": "Nouakchott Academie",
             "home_id": 752948,
             "away_id": 1073389,
-            "status": "NS",
+            "status": "FT",
             "pick": {
                 "market": "ah_home_plus_1_5",
                 "label": "AH Home +1.5",
@@ -8084,8 +8217,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 1,
+                "away": 2,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 236125,
@@ -8096,7 +8236,7 @@
             "away": "Juve Stabia",
             "home_id": 5380,
             "away_id": 7868,
-            "status": "HT",
+            "status": "FT",
             "pick": {
                 "market": "over_0_5_2h",
                 "label": "Over 0.5 Goals (2H)",
@@ -8109,8 +8249,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 6,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1839342,
@@ -8121,7 +8268,7 @@
             "away": "N'Zidane",
             "home_id": 1055816,
             "away_id": 1051605,
-            "status": "NS",
+            "status": "FT",
             "pick": {
                 "market": "ah_away_plus_1",
                 "label": "AH Away +1",
@@ -8134,8 +8281,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 0,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1289796,
@@ -8146,7 +8300,7 @@
             "away": "Duhok",
             "home_id": 662117,
             "away_id": 9201,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -8159,8 +8313,90 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 1,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
+        },
+        {
+            "fx": 1845807,
+            "api_fx": 1666665,
+            "ko": "2026-12-26T16:30:00Z",
+            "comp": "Ligue 1 (Senegal)",
+            "home": "Diambars",
+            "away": "DSC",
+            "home_id": 752997,
+            "away_id": 1049324,
+            "status": "FT",
+            "pick": null,
+            "frozen_at": null,
+            "pre_ko": false,
+            "withdrawn": false,
+            "state": "none",
+            "grade": null,
+            "score": {
+                "home": 1,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
+        },
+        {
+            "fx": 1845808,
+            "api_fx": 1666667,
+            "ko": "2026-12-26T16:30:00Z",
+            "comp": "Ligue 1 (Senegal)",
+            "home": "Wally Daan",
+            "away": "Teungueth",
+            "home_id": 1049326,
+            "away_id": 752186,
+            "status": "FT",
+            "pick": null,
+            "frozen_at": null,
+            "pre_ko": false,
+            "withdrawn": false,
+            "state": "none",
+            "grade": null,
+            "score": {
+                "home": 0,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
+        },
+        {
+            "fx": 1845809,
+            "api_fx": 1666666,
+            "ko": "2026-12-26T16:30:00Z",
+            "comp": "Ligue 1 (Senegal)",
+            "home": "Essamaye",
+            "away": "HLM",
+            "home_id": 1049330,
+            "away_id": 1049325,
+            "status": "FT",
+            "pick": null,
+            "frozen_at": null,
+            "pre_ko": false,
+            "withdrawn": false,
+            "state": "none",
+            "grade": null,
+            "score": {
+                "home": 1,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 488031,
@@ -8171,7 +8407,7 @@
             "away": "Olympique Akbou",
             "home_id": 2144,
             "away_id": 2138,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "home_or_draw",
                 "label": "Home or Draw",
@@ -8184,8 +8420,15 @@
             "pre_ko": false,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 2,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1839343,
@@ -8196,7 +8439,7 @@
             "away": "Pompiers",
             "home_id": 1066116,
             "away_id": 1066114,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -8209,8 +8452,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 2,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1842146,
@@ -8221,7 +8471,7 @@
             "away": "Olympique Safi",
             "home_id": 74414,
             "away_id": 74338,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -8234,8 +8484,40 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 2,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
+        },
+        {
+            "fx": 1845802,
+            "api_fx": 1666668,
+            "ko": "2026-12-26T17:00:00Z",
+            "comp": "Ligue 1 (Senegal)",
+            "home": "Gorée",
+            "away": "Guédiawaye",
+            "home_id": 301893,
+            "away_id": 1049323,
+            "status": "FT",
+            "pick": null,
+            "frozen_at": null,
+            "pre_ko": false,
+            "withdrawn": false,
+            "state": "none",
+            "grade": null,
+            "score": {
+                "home": 0,
+                "away": 2,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 155176,
@@ -8246,7 +8528,7 @@
             "away": "KVC Westerlo",
             "home_id": 3515,
             "away_id": 3143,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -8271,7 +8553,7 @@
             "away": "Liverpool",
             "home_id": 8,
             "away_id": 50,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "over_1_5",
                 "label": "Over 1.5 Goals",
@@ -8296,7 +8578,7 @@
             "away": "Rangers",
             "home_id": 1527,
             "away_id": 544,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "home_or_away",
                 "label": "Home or Away (No Draw)",
@@ -8321,7 +8603,7 @@
             "away": "Hapoel Nazareth Illit",
             "home_id": 673571,
             "away_id": 6178,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "over_0_5_2h",
                 "label": "Over 0.5 Goals (2H)",
@@ -8346,7 +8628,7 @@
             "away": "FAR Rabat",
             "home_id": 74336,
             "away_id": 7182,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "away_over_0_5",
                 "label": "Away Over 0.5 Goals",
@@ -8371,7 +8653,7 @@
             "away": "Hapoel Tirat HaCarmel",
             "home_id": 8378,
             "away_id": 673645,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "over_0_5_2h",
                 "label": "Over 0.5 Goals (2H)",
