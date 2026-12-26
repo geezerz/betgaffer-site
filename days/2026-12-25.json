@@ -3,7 +3,7 @@
     "lagos_day": "2026-12-25",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-25T01:10:45Z",
-    "grades_as_of": "2026-12-25T22:15:00Z",
+    "grades_as_of": "2026-12-26T03:10:00Z",
     "prev_hash": "sha256:aef6dcb9f393974fc18e23fa1dfec3e2ce0324f24a9140d53c7b323c89597407",
     "picks_hash": "sha256:0780f4350e08df4fce0d0529dd576366b5a8797de3f09637c5cde16cf4a3d55c",
     "counts": {
@@ -13,11 +13,11 @@
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 54,
+        "won": 56,
         "lost": 8,
         "pushes": 2,
-        "graded": 62,
-        "pct": 87.1
+        "graded": 64,
+        "pct": 87.5
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -103,7 +103,7 @@
             "away": "Bangladesh Police",
             "home_id": 563100,
             "away_id": 563048,
-            "status": "NS",
+            "status": "FT",
             "pick": {
                 "market": "home_or_away",
                 "label": "Home or Away (No Draw)",
@@ -116,8 +116,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 0,
+                "away": 6,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1313167,
@@ -1969,7 +1976,7 @@
             "away": "Home Stars",
             "home_id": 921072,
             "away_id": 921064,
-            "status": "NS",
+            "status": "FT",
             "pick": {
                 "market": "home_or_draw",
                 "label": "Home or Draw",
@@ -1982,8 +1989,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 1,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1821198,
