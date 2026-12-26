@@ -92,6 +92,7 @@ function checkBoard(o) {
   if (!isIsoZ(o.generated_at)) fail('generated_at must be a YYYY-MM-DDTHH:MM:SSZ instant');
   if (!isDate(o.day)) fail('day must be a real YYYY-MM-DD date');
   checkStamp(o, fail);
+  if (o.next_up != null && (typeof o.next_up !== 'string' || o.next_up.trim() === '' || o.next_up.length > 200)) fail('next_up must be a sentence of at most 200 characters, or null');
   if (!Array.isArray(o.markets) || o.markets.length === 0) fail('markets must be a non-empty list');
   const seen = new Set();
   o.markets.forEach((m, i) => {
@@ -309,8 +310,13 @@ function boardBody({ head, metaTail, b, ctx, past, empty, tool, about }) {
   const n = rows[0]?.pick.n ?? ctx.n;
   const meta = b && b.updated !== '' ? `<p class="sk-meta">Updated <b>${escHtml(b.updated)} Lagos</b> · ${fmtDay(ctx.day)} · ${metaTail(n)}${b.dropped > 0 ? ` · ${b.dropped} dropped off since yesterday` : ''}${b.joined > 0 ? ` · ${b.joined} new today` : ''}</p>` : '';
   const locked = !past && b?.locked;
-  const list = rows.length || locked ? `<ol class="bg-fixtures" role="list" aria-label="${escAttr(ctx.listLabel)}" data-rows>${rows.map((r) => cardHtml(r, { market: ctx.market, venue: ctx.venue, showMarket: ctx.showMarket, live: !past })).join('')}</ol>` : `<p class="sk-empty">${empty}</p>`;
-  return `${head(meta)}
+  // D795 (the app's twin): when the next day's boards go up (board.json next_up); in the hero over a saved board, in place of the empty line when none is saved
+  const up = !past && ctx.next ? escHtml(ctx.next) : '';
+  const none = !b || b.updated === '';   // never on a split: a split with no board has no team on a run (StreakBoard saves none)
+  const list = rows.length || locked ? `<ol class="bg-fixtures" role="list" aria-label="${escAttr(ctx.listLabel)}" data-rows>${rows.map((r) => cardHtml(r, { market: ctx.market, venue: ctx.venue, showMarket: ctx.showMarket, live: !past })).join('')}</ol>`
+    : up && none && !ctx.split ? `<p class="sk-empty sk-next">${up} <a href="/streaks/">See the other boards</a>.</p>` : `<p class="sk-empty">${empty}</p>`;
+  return `${head(meta + (up && !none ? `
+    <p class="sk-meta sk-next">${up.replace(/\d\d:\d\d/, '<b>$&</b>')}</p>` : ''))}
 ${b?.geo ? `<p class="sk-geo">${escHtml(b.geo)}</p>` : ''}
 ${tool}
 ${past && b ? `<p class="sk-done__line">${b.came_in === null ? 'This board has finished.' : `This board has finished. <b>${b.came_in} of ${b.total} streaks came in.</b>`}</p>\n` : ''}${list}
@@ -357,6 +363,7 @@ export function renderStreaks({ board: b, markets, days, copies, gated }, { orig
     <h1 class="sk-h1">Teams on a run, by market</h1>
     <p class="sk-lede">Every market where teams came in for the same bet in their recent graded matches. Pick a market to see its teams and their next match.</p>
     ${b.updated !== '' ? `<p class="sk-meta">Updated <b>${escHtml(b.updated)} Lagos</b> · ${fmtDay(b.day)} · Last 10 graded matches</p>` : ''}
+    ${b.next_up ? `<p class="sk-meta sk-next">${escHtml(b.next_up).replace(/\d\d:\d\d/, '<b>$&</b>')}</p>` : ''}
   </div>
   ${b.geo ? `<p class="sk-geo">${escHtml(b.geo)}</p>` : ''}
   ${toolbar(boardsHtml({ hub: true }))}
@@ -387,7 +394,7 @@ export function renderStreaks({ board: b, markets, days, copies, gated }, { orig
       head: clubHead,
       metaTail: () => 'Across all markets · matches drop off at kick-off',
       b: c,
-      ctx: { day: b.day, n: 10, listLabel: 'Teams on a perfect run', market: '', venue: '', showMarket: true, scope: 'team', gated },
+      ctx: { day: b.day, n: 10, listLabel: 'Teams on a perfect run', market: '', venue: '', showMarket: true, scope: 'team', gated, next: b.next_up },
       past: false,
       empty: 'Nobody is on a perfect run today. <a href="/streaks/">See the other boards</a>.',
       tool: toolbar(boardsHtml({ club: true })),
@@ -415,7 +422,7 @@ export function renderStreaks({ board: b, markets, days, copies, gated }, { orig
       const to = (win, vv) => `${todayRoot}${win === 10 && vv === 'any' ? '' : `last-${win}${vv === 'any' ? '' : `-${vv}`}/`}`;
       const path = split ? `${todayRoot}${series}/` : todayRoot;
       pages.push(marketPage({
-        path, slug, name, m, s, series, split, venue, w, v, to, root: todayRoot, today: b.day, past: false, day: b.day, gated, scripts, shell,
+        path, slug, name, m, s, series, split, venue, w, v, to, root: todayRoot, today: b.day, past: false, day: b.day, gated, scripts, shell, next: b.next_up,
         trail: [['Streaks', '/streaks/'], [plain, todayRoot]],
         title: `${plain} streaks today${split ? `, last ${w} ${{ home: 'home ', away: 'away ', any: '' }[v]}matches` : ''}: teams on a run | BetGaffer`,
         noindex: split || !s || s.total === 0,
@@ -447,7 +454,7 @@ export function renderStreaks({ board: b, markets, days, copies, gated }, { orig
 }
 
 /** One /streaks/<slug>/…/ page: today's board, a split, or a finished day (the app's market page). */
-function marketPage({ path, slug, name, m, s, series, split, venue, w, v, to, root, today, past, day, gated, scripts, shell, trail, title, noindex, board }) {
+function marketPage({ path, slug, name, m, s, series, split, venue, w, v, to, root, today, past, day, gated, scripts, shell, trail, title, noindex, board, next }) {
   const rows = s?.rows ?? [];
   // A match market's page words its market plainly (the app, W8 12-21); its cards keep the full name ("Matches: …") as their selection label.
   const plain = name.replace(/^Matches: /, '');
@@ -476,13 +483,13 @@ ${dateRow({ today, day, states: m.states, root })}
     ${meta}
   </div>`,
     b: s,
-    ctx: { day, n: w, listLabel: 'Teams on a run', market: name, venue, showMarket: false, scope: m.scope, gated },
+    ctx: { day, n: w, listLabel: 'Teams on a run', market: name, venue, showMarket: false, scope: m.scope, gated, next, split },
     past,
-    empty: `${split ? 'No team is on a run here today.' : s === null ? 'Today’s board goes up this morning.' : 'This board has finished.'} <a href="/streaks/">See the other boards</a>.`,
+    empty: `${split ? 'No team is on a run here today.' : s === null ? 'Today’s board isn’t up yet.' : 'This board has finished.'} <a href="/streaks/">See the other boards</a>.`,
     tool,
     about: `<section class="sk-about"><h2>How to read this board</h2>
     <p>Each card is the team’s next match. The flame line shows its last graded matches for ${escHtml(plain)}, a filled dot for every match where it came in, and how many in a row it is on right now.</p>
-    <p>${m.own ? 'These cards show the team’s record only, not a prediction.' : 'The percentage is our chance for that match.'} A team leaves the board at kick-off, and a new board goes up every morning.</p></section>
+    <p>${m.own ? 'These cards show the team’s record only, not a prediction.' : 'The percentage is our chance for that match.'} A team leaves the board at kick-off, and the next day’s board goes up the night before.</p></section>
   ${datePanel()}`,
   });
   return {

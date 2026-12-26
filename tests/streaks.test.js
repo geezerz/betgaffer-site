@@ -449,6 +449,29 @@ describe('no gated.json: the frame still counts the hidden teams but never promi
   });
 });
 
+describe('D795: board.json next_up says when the next day’s boards go up (the app’s line)', () => {
+  const LINE = 'Tomorrow’s streaks go up at about 22:55 Lagos time.';
+  const HERO = 'Tomorrow’s streaks go up at about <b>22:55</b> Lagos time.';
+  test('in the hub and over a saved board; in place of the empty line of a market with no board; never on a split', async () => {
+    const { ws } = await site(async (dir) => {
+      await edit(join(dir, 'board.json'), (b) => { b.next_up = LINE; });
+      await edit(join(dir, 'm/team-win.json'), (o) => { o.series['last-10'] = null; });
+    });
+    try {
+      const hub = await read(ws, 'streaks/index.html');
+      assert.ok(hub.includes(`<p class="sk-meta sk-next">${HERO}</p>`), 'the hub hero carries the line');
+      assert.ok((await read(ws, 'streaks/over-2-5-goals/index.html')).includes(`<p class="sk-meta sk-next">${HERO}</p>`), 'a market with a board carries it under its meta');
+      const empty = await read(ws, 'streaks/team-win/index.html');
+      assert.ok(empty.includes(`<p class="sk-empty sk-next">${LINE} <a href="/streaks/">See the other boards</a>.</p>`) && !empty.includes('isn’t up yet'), 'no board: the line, never an unexplained empty board');
+      assert.doesNotMatch(await read(ws, 'streaks/over-2-5-goals/last-5-home/index.html'), /sk-empty sk-next/, 'a split with no board still says no team is on a run');
+    } finally { await ws.cleanup(); }
+  });
+  test('without it (an older feed, or tomorrow’s are up) nothing is added', async () => {
+    const { ws } = await site();
+    try { assert.doesNotMatch(await read(ws, 'streaks/index.html'), /sk-next/); } finally { await ws.cleanup(); }
+  });
+});
+
 describe('every other page is what origin/main builds', () => {
   test('byte for byte: each file outside /streaks, and each shared stylesheet section', async () => {
     const { ws } = await site();
@@ -495,6 +518,7 @@ describe('a bad file fails the build loudly', () => {
   const cases = [
     ['board v is 1', 'board.json', (b) => { b.v = 1; }, /board\.json: v must be 2/],
     ['generated_at is not an instant', 'board.json', (b) => { b.generated_at = '2026-12-21'; }, /generated_at/],
+    ['a next_up that is not a sentence', 'board.json', (b) => { b.next_up = 7; }, /next_up must be/],
     ['a market slug with a capital', 'board.json', (b) => { b.markets[0].slug = 'Over'; }, /markets\[0\]: slug/],
     ['a scope that is neither team nor match', 'board.json', (b) => { b.markets[0].scope = 'both'; }, /scope must be team or match/],
     ['a duplicate market', 'board.json', (b) => { b.markets[1].slug = b.markets[0].slug; }, /duplicated/],
