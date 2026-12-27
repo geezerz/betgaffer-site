@@ -1,28 +1,80 @@
 {
     "v": 2,
-    "generated_at": "2026-12-27T19:10:00Z",
-    "day": "2026-12-27",
-    "updated": "09:00",
-    "next_up": "Tomorrow’s streaks go up at about 22:55 Lagos time.",
-    "geo": "As of Sunday 27 December 2026, 23 teams across 10 markets came in for the same market in at least 7 of their last 10 graded matches and play again that day.",
+    "generated_at": "2026-12-27T21:10:00Z",
+    "day": "2026-12-28",
+    "updated": "22:01",
+    "next_up": null,
+    "geo": "As of Monday 28 December 2026, 52 teams across 11 markets came in for the same market in at least 7 of their last 10 graded matches and play again that day.",
     "markets": [
+        {
+            "slug": "both-teams-to-score",
+            "name": "Matches: Both Teams to Score",
+            "family": "btts",
+            "scope": "match",
+            "teams": 5,
+            "best": 6,
+            "min": 9,
+            "n": 10,
+            "top": [
+                [
+                    "Tamworth",
+                    "TAM"
+                ],
+                [
+                    "Bedford Town",
+                    "BED"
+                ],
+                [
+                    "Chertsey Town",
+                    "CHE"
+                ]
+            ]
+        },
         {
             "slug": "over-0-5-goals-ht",
             "name": "Matches: Over 0.5 Goals (HT)",
             "family": "goals",
             "scope": "match",
-            "teams": 3,
+            "teams": 5,
             "best": 23,
             "min": 10,
             "n": 10,
             "top": [
                 [
-                    "Dulwich Hamlet",
-                    "DUL"
-                ],
-                [
                     "Merthyr Town",
                     "MER"
+                ],
+                [
+                    "Aldershot Town",
+                    "ALD"
+                ],
+                [
+                    "Carshalton Athletic",
+                    "CAR"
+                ]
+            ]
+        },
+        {
+            "slug": "over-2-5-goals",
+            "name": "Matches: Over 2.5 Goals",
+            "family": "goals",
+            "scope": "match",
+            "teams": 5,
+            "best": 10,
+            "min": 9,
+            "n": 10,
+            "top": [
+                [
+                    "Farnborough",
+                    "FAR"
+                ],
+                [
+                    "Woking",
+                    "WOK"
+                ],
+                [
+                    "Boreham Wood",
+                    "BOR"
                 ]
             ]
         },
@@ -31,14 +83,42 @@
             "name": "Matches: Over 8.5 Corners",
             "family": "corners",
             "scope": "match",
-            "teams": 3,
-            "best": 6,
+            "teams": 5,
+            "best": 9,
             "min": 9,
             "n": 10,
             "top": [
                 [
                     "Woking",
                     "WOK"
+                ],
+                [
+                    "Hemel Hempstead Town",
+                    "HEM"
+                ],
+                [
+                    "Farnham Town",
+                    "FAR"
+                ]
+            ]
+        },
+        {
+            "slug": "team-over-0-5-goals",
+            "name": "Team Over 0.5 Goals",
+            "family": "goals",
+            "scope": "team",
+            "teams": 5,
+            "best": 28,
+            "min": 10,
+            "n": 10,
+            "top": [
+                [
+                    "Carlisle",
+                    "CAR"
+                ],
+                [
+                    "Ebbsfleet United",
+                    "EBB"
                 ],
                 [
                     "Southend",
@@ -51,18 +131,46 @@
             "name": "Team Over 1.5 Goals",
             "family": "goals",
             "scope": "team",
-            "teams": 3,
+            "teams": 5,
             "best": 6,
             "min": 8,
             "n": 10,
             "top": [
                 [
-                    "Carlisle",
-                    "CAR"
-                ],
-                [
                     "Chichester City",
                     "CHI"
+                ],
+                [
+                    "Al Ahly",
+                    "AL "
+                ],
+                [
+                    "Montego Bay United",
+                    "MON"
+                ]
+            ]
+        },
+        {
+            "slug": "team-scores-1st-half",
+            "name": "Team Scores 1st Half",
+            "family": "goals",
+            "scope": "team",
+            "teams": 5,
+            "best": 8,
+            "min": 8,
+            "n": 10,
+            "top": [
+                [
+                    "Al Ula",
+                    "AL "
+                ],
+                [
+                    "Dulwich Hamlet",
+                    "DUL"
+                ],
+                [
+                    "Billericay Town",
+                    "BIL"
                 ]
             ]
         },
@@ -71,18 +179,46 @@
             "name": "Team Scores 2nd Half",
             "family": "goals",
             "scope": "team",
-            "teams": 3,
+            "teams": 5,
             "best": 9,
             "min": 9,
             "n": 10,
             "top": [
                 [
-                    "Al Ula",
-                    "AL "
-                ],
-                [
                     "FC Halifax Town",
                     "FC "
+                ],
+                [
+                    "Chichester City",
+                    "CHI"
+                ],
+                [
+                    "Cray Wanderers",
+                    "CRA"
+                ]
+            ]
+        },
+        {
+            "slug": "team-win",
+            "name": "Team Win",
+            "family": "result",
+            "scope": "team",
+            "teams": 5,
+            "best": 9,
+            "min": 7,
+            "n": 10,
+            "top": [
+                [
+                    "Carlisle",
+                    "CAR"
+                ],
+                [
+                    "Inverurie Loco Works",
+                    "INV"
+                ],
+                [
+                    "Al Ahly",
+                    "AL "
                 ]
             ]
         },
@@ -91,34 +227,22 @@
             "name": "Team or Draw",
             "family": "result",
             "scope": "team",
-            "teams": 3,
+            "teams": 5,
             "best": 17,
             "min": 10,
             "n": 10,
             "top": [
                 [
-                    "Al Ula",
-                    "AL "
+                    "Ebbsfleet United",
+                    "EBB"
                 ],
                 [
-                    "Renaissance Berkane",
-                    "REN"
-                ]
-            ]
-        },
-        {
-            "slug": "both-teams-to-score",
-            "name": "Matches: Both Teams to Score",
-            "family": "btts",
-            "scope": "match",
-            "teams": 2,
-            "best": 0,
-            "min": 9,
-            "n": 10,
-            "top": [
+                    "Welling United",
+                    "WEL"
+                ],
                 [
-                    "Chertsey Town",
-                    "CHE"
+                    "Skyy",
+                    "SKY"
                 ]
             ]
         },
@@ -137,55 +261,6 @@
                     "SKY"
                 ]
             ]
-        },
-        {
-            "slug": "team-win",
-            "name": "Team Win",
-            "family": "result",
-            "scope": "team",
-            "teams": 2,
-            "best": 9,
-            "min": 8,
-            "n": 10,
-            "top": [
-                [
-                    "FC Porto",
-                    "FC "
-                ]
-            ]
-        },
-        {
-            "slug": "team-over-0-5-goals",
-            "name": "Team Over 0.5 Goals",
-            "family": "goals",
-            "scope": "team",
-            "teams": 1,
-            "best": 12,
-            "min": 10,
-            "n": 10,
-            "top": []
-        },
-        {
-            "slug": "team-scores-1st-half",
-            "name": "Team Scores 1st Half",
-            "family": "goals",
-            "scope": "team",
-            "teams": 1,
-            "best": 2,
-            "min": 9,
-            "n": 10,
-            "top": []
-        },
-        {
-            "slug": "over-2-5-goals",
-            "name": "Matches: Over 2.5 Goals",
-            "family": "goals",
-            "scope": "match",
-            "teams": 0,
-            "best": 0,
-            "min": 0,
-            "n": 10,
-            "top": []
         }
     ],
     "retired": [
@@ -274,46 +349,46 @@
         "under-9-5-corners"
     ],
     "club": {
-        "updated": "09:00",
-        "geo": "As of Sunday 27 December 2026, 7 teams came in for the same market in every one of their last 10 graded matches and play again that day.",
-        "total": 7,
-        "dropped": 72,
+        "updated": "22:01",
+        "geo": "As of Monday 28 December 2026, 16 teams came in for the same market in every one of their last 10 graded matches and play again that day.",
+        "total": 16,
+        "dropped": 35,
         "joined": null,
         "locked": {
-            "count": 4,
+            "count": 13,
             "by_hits": [
                 [
                     10,
-                    4
+                    13
                 ]
             ]
         },
         "rows": [
             {
                 "f": {
-                    "league_id": 207,
-                    "league": "Botola Pro",
-                    "country": "Morocco",
-                    "league_logo": "league/207.ccba4cf3",
+                    "league_id": 1194,
+                    "league": "Non League Premier - Isthmian",
+                    "country": "England",
+                    "league_logo": null,
                     "flag": null,
-                    "time": "21:00",
+                    "time": "16:00",
                     "state": "pre",
                     "end_tag": null,
-                    "home": "Difaa EL Jadida",
-                    "away": "Renaissance Berkane",
-                    "home_crest": "team/8282.38b4f2a7",
-                    "away_crest": "team/74331.5b953b71",
+                    "home": "Lewes",
+                    "away": "Welling United",
+                    "home_crest": "team/6129.566b8efd",
+                    "away_crest": "team/3802.ffc11ff4",
                     "score_home": null,
                     "score_away": null,
-                    "ko": "2026-12-27T20:00:00Z"
+                    "ko": "2026-12-28T15:00:00Z"
                 },
                 "pick": {
-                    "team": "Renaissance Berkane",
+                    "team": "Welling United",
                     "cells": "1111111111",
                     "hits": 10,
                     "n": 10,
-                    "run": 14,
-                    "prob": 87
+                    "run": 10,
+                    "prob": 79
                 },
                 "result": null,
                 "move": "new",
@@ -322,64 +397,64 @@
             },
             {
                 "f": {
-                    "league_id": 10,
-                    "league": "Primeira Liga",
-                    "country": "Portugal",
-                    "league_logo": "league/10.3680ba3a",
+                    "league_id": 75,
+                    "league": "Premier League",
+                    "country": "Jamaica",
+                    "league_logo": "league/75.4bb208ca",
                     "flag": null,
-                    "time": "21:45",
+                    "time": "01:00",
                     "state": "pre",
                     "end_tag": null,
-                    "home": "FC Porto",
-                    "away": "Nacional",
-                    "home_crest": "team/572.5c2e2b05",
-                    "away_crest": "team/3936.08b2cd27",
+                    "home": "Montego Bay United",
+                    "away": "Racing United",
+                    "home_crest": "team/73697.2a0b219f",
+                    "away_crest": "team/73897.20a25d67",
                     "score_home": null,
                     "score_away": null,
-                    "ko": "2026-12-28T20:45:00Z"
+                    "ko": "2026-12-28T00:00:00Z"
                 },
                 "pick": {
-                    "team": "FC Porto",
+                    "team": "Montego Bay United",
                     "cells": "1111111111",
                     "hits": 10,
                     "n": 10,
-                    "run": 12,
-                    "prob": 95
+                    "run": 10,
+                    "prob": 62
+                },
+                "result": null,
+                "move": "new",
+                "market": "Matches: Over 2.5 Goals",
+                "scope": "match"
+            },
+            {
+                "f": {
+                    "league_id": 1127,
+                    "league": "Division One League",
+                    "country": "Ghana",
+                    "league_logo": "league/1127.9d895590",
+                    "flag": null,
+                    "time": "16:00",
+                    "state": "pre",
+                    "end_tag": null,
+                    "home": "Future Stars FC",
+                    "away": "Skyy",
+                    "home_crest": "team/1149835.9fde90a9",
+                    "away_crest": "team/921062.d0430956",
+                    "score_home": null,
+                    "score_away": null,
+                    "ko": "2026-12-28T15:00:00Z"
+                },
+                "pick": {
+                    "team": "Skyy",
+                    "cells": "1111111111",
+                    "hits": 10,
+                    "n": 10,
+                    "run": 10,
+                    "prob": 62
                 },
                 "result": null,
                 "move": "new",
                 "market": "Team or Draw",
-                "scope": "team"
-            },
-            {
-                "f": {
-                    "league_id": 10,
-                    "league": "Primeira Liga",
-                    "country": "Portugal",
-                    "league_logo": "league/10.3680ba3a",
-                    "flag": null,
-                    "time": "21:45",
-                    "state": "pre",
-                    "end_tag": null,
-                    "home": "FC Porto",
-                    "away": "Nacional",
-                    "home_crest": "team/572.5c2e2b05",
-                    "away_crest": "team/3936.08b2cd27",
-                    "score_home": null,
-                    "score_away": null,
-                    "ko": "2026-12-28T20:45:00Z"
-                },
-                "pick": {
-                    "team": "FC Porto",
-                    "cells": "1111111111",
-                    "hits": 10,
-                    "n": 10,
-                    "run": 12,
-                    "prob": 95
-                },
-                "result": null,
-                "move": "new",
-                "market": "Team Over 0.5 Goals",
                 "scope": "team"
             }
         ]
