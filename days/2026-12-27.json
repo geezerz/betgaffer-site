@@ -3,13 +3,13 @@
     "lagos_day": "2026-12-27",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-26T21:10:00Z",
-    "grades_as_of": "2026-12-27T03:10:00Z",
+    "grades_as_of": "2026-12-27T05:10:00Z",
     "prev_hash": "sha256:1e19e79ef8514ab845f40eb207b75f97050b5f749d7f88ba5ed2401de423d04a",
-    "picks_hash": "sha256:de8c90fb1939ec2e8b74e0c4516379267ffe319ca67492a3eae71b4d1a3993b4",
+    "picks_hash": "sha256:ab71181790c5aaccd07fcffc9ff680e61eb441755db4acb7c50ebd1efbdf9f13",
     "counts": {
         "fixtures": 114,
-        "priced": 114,
-        "recommended": 95,
+        "priced": 113,
+        "recommended": 97,
         "markets_per_fixture": 100
     },
     "accuracy": {
@@ -39,7 +39,7 @@
             "away": "LD Alajuelense",
             "home_id": 565946,
             "away_id": 5183,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -53,7 +53,14 @@
             "withdrawn": false,
             "state": "pick",
             "grade": "void",
-            "score": null
+            "score": {
+                "home": 3,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1842887,
@@ -64,7 +71,7 @@
             "away": "Gamba Osaka",
             "home_id": 7506,
             "away_id": 3588,
-            "status": "NS",
+            "status": "HT",
             "pick": {
                 "market": "over_0_5_2h",
                 "label": "Over 0.5 Goals (2H)",
@@ -89,7 +96,7 @@
             "away": "Sydney FC W",
             "home_id": 50017,
             "away_id": 50012,
-            "status": "NS",
+            "status": "HT",
             "pick": {
                 "market": "home_or_draw",
                 "label": "Home or Draw",
@@ -619,12 +626,19 @@
             "home_id": 752298,
             "away_id": 752935,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "ah_home_plus_1",
+                "label": "AH Home +1",
+                "pct": 81,
+                "price": 1.14,
+                "price_est": false,
+                "why": "Projected margin against the line"
+            },
+            "frozen_at": "2026-12-27T05:10:00Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
@@ -1606,12 +1620,19 @@
             "home_id": 759390,
             "away_id": 759392,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "under_3_5",
+                "label": "Under 3.5 Goals",
+                "pct": 81,
+                "price": 1.13,
+                "price_est": false,
+                "why": "Attacking output vs both defenses"
+            },
+            "frozen_at": "2026-12-27T05:10:00Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
@@ -2524,9 +2545,11 @@
             },
             "frozen_at": "2026-12-27T03:10:00Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
