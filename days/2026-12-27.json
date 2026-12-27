@@ -3,7 +3,7 @@
     "lagos_day": "2026-12-27",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-26T21:10:00Z",
-    "grades_as_of": "2026-12-27T22:15:00Z",
+    "grades_as_of": "2026-12-27T23:10:00Z",
     "prev_hash": "sha256:cde796602a02dae282a29b2bdc81194bec343acc59c6d7858a0c6f298ce2cb71",
     "picks_hash": "sha256:8095beb1104f4ef318662f9df9c854297adc04bb2bc020ffa4869e7c1deffe02",
     "counts": {
@@ -13,11 +13,11 @@
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 68,
+        "won": 69,
         "lost": 15,
         "pushes": 3,
-        "graded": 83,
-        "pct": 81.93
+        "graded": 84,
+        "pct": 82.14
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -3558,7 +3558,7 @@
             "away": "Portimonense",
             "home_id": 4446,
             "away_id": 3991,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -3571,8 +3571,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 1,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         }
     ]
 }
