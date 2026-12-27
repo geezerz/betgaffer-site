@@ -3,7 +3,7 @@
     "lagos_day": "2026-12-27",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-26T21:10:00Z",
-    "grades_as_of": "2026-12-27T21:10:00Z",
+    "grades_as_of": "2026-12-27T22:15:00Z",
     "prev_hash": "sha256:cde796602a02dae282a29b2bdc81194bec343acc59c6d7858a0c6f298ce2cb71",
     "picks_hash": "sha256:8095beb1104f4ef318662f9df9c854297adc04bb2bc020ffa4869e7c1deffe02",
     "counts": {
@@ -13,11 +13,11 @@
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 67,
-        "lost": 14,
+        "won": 68,
+        "lost": 15,
         "pushes": 3,
-        "graded": 81,
-        "pct": 82.72
+        "graded": 83,
+        "pct": 81.93
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -1754,7 +1754,7 @@
             "away": "Gazelle",
             "home_id": 1049344,
             "away_id": 1080898,
-            "status": "NS",
+            "status": "FT",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -1767,8 +1767,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 0,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1836569,
@@ -3419,7 +3426,7 @@
             "away": "Renaissance Berkane",
             "home_id": 8282,
             "away_id": 74331,
-            "status": "HT",
+            "status": "FT",
             "pick": {
                 "market": "away_over_0_5",
                 "label": "Away Over 0.5 Goals",
@@ -3432,8 +3439,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "lost",
+            "score": {
+                "home": 0,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1847501,
@@ -3444,14 +3458,21 @@
             "away": "Portmore United",
             "home_id": 73698,
             "away_id": 73703,
-            "status": "2H",
+            "status": "FT",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
             "state": "none",
             "grade": null,
-            "score": null
+            "score": {
+                "home": 1,
+                "away": 3,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1847502,
@@ -3462,14 +3483,21 @@
             "away": "Dunbeholden",
             "home_id": 73702,
             "away_id": 73707,
-            "status": "HT",
+            "status": "FT",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
             "state": "none",
             "grade": null,
-            "score": null
+            "score": {
+                "home": 1,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1847503,
@@ -3480,14 +3508,21 @@
             "away": "Tivoli Gardens",
             "home_id": 73711,
             "away_id": 73700,
-            "status": "HT",
+            "status": "FT",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
             "state": "none",
             "grade": null,
-            "score": null
+            "score": {
+                "home": 1,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1847504,
@@ -3498,14 +3533,21 @@
             "away": "Waterhouse",
             "home_id": 73699,
             "away_id": 73701,
-            "status": "HT",
+            "status": "FT",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
             "state": "none",
             "grade": null,
-            "score": null
+            "score": {
+                "home": 1,
+                "away": 6,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 173557,
@@ -3516,7 +3558,7 @@
             "away": "Portimonense",
             "home_id": 4446,
             "away_id": 3991,
-            "status": "1H",
+            "status": "2H",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
