@@ -3,7 +3,7 @@
     "lagos_day": "2026-12-28",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-27T21:10:00Z",
-    "grades_as_of": "2026-12-28T07:10:00Z",
+    "grades_as_of": "2026-12-28T09:10:00Z",
     "prev_hash": "sha256:79d2fd7da0fcc20061fd1e647f8915c39e29f94b7a2981870e3045d6e8c7ac13",
     "picks_hash": "sha256:2eeeb41aaad9db9391b0c55bd771938f0a0e2e3b14c5dc1868f788175557f6eb",
     "counts": {
@@ -13,11 +13,11 @@
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 0,
+        "won": 1,
         "lost": 0,
         "pushes": 0,
-        "graded": 0,
-        "pct": null
+        "graded": 1,
+        "pct": 100.0
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -64,7 +64,7 @@
             "away": "Canberra United W",
             "home_id": 50013,
             "away_id": 50019,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "ah_away_plus_1",
                 "label": "AH Away +1",
@@ -77,8 +77,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 1,
+                "away": 2,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 242200,
@@ -89,12 +96,12 @@
             "away": "Macarthur",
             "home_id": 7162,
             "away_id": 8404,
-            "status": "NS",
+            "status": "2H",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
-            "state": "coming",
+            "state": "none",
             "grade": null,
             "score": null
         },
@@ -107,7 +114,7 @@
             "away": "Persita",
             "home_id": 579282,
             "away_id": 579281,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "away_over_0_5",
                 "label": "Away Over 0.5 Goals",
