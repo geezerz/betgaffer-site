@@ -3,21 +3,21 @@
     "lagos_day": "2026-12-28",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-27T21:10:00Z",
-    "grades_as_of": "2026-12-28T11:10:00Z",
+    "grades_as_of": "2026-12-28T13:10:00Z",
     "prev_hash": "sha256:79d2fd7da0fcc20061fd1e647f8915c39e29f94b7a2981870e3045d6e8c7ac13",
-    "picks_hash": "sha256:9f48d3d0a094b9b393b3355f7897edd390b6f6abfc6ee98fd0dcbbccd1788221",
+    "picks_hash": "sha256:9abb59e07c00e7502d9ddf8fadfd9eb5d4d9023030e98fef77fbefc57114d256",
     "counts": {
         "fixtures": 100,
         "priced": 92,
-        "recommended": 87,
+        "recommended": 88,
         "markets_per_fixture": 100
     },
     "accuracy": {
         "won": 1,
-        "lost": 1,
+        "lost": 2,
         "pushes": 0,
-        "graded": 2,
-        "pct": 50.0
+        "graded": 3,
+        "pct": 33.33
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -153,7 +153,7 @@
             "away": "Romklao United",
             "home_id": 1061690,
             "away_id": 1061674,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "over_1_5",
                 "label": "Over 1.5 Goals",
@@ -166,8 +166,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "lost",
+            "score": {
+                "home": 1,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1821315,
@@ -178,7 +185,7 @@
             "away": "Persepam Madura Utd",
             "home_id": 302696,
             "away_id": 302698,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "home_or_draw",
                 "label": "Home or Draw",
@@ -203,7 +210,7 @@
             "away": "Al Jeel",
             "home_id": 303286,
             "away_id": 667290,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -228,7 +235,7 @@
             "away": "Al Ula",
             "home_id": 600057,
             "away_id": 8961,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "over_1_5",
                 "label": "Over 1.5 Goals",
@@ -253,13 +260,20 @@
             "away": "Halaba Ketema",
             "home_id": 752234,
             "away_id": 1061838,
-            "status": "NS",
-            "pick": null,
-            "frozen_at": null,
+            "status": "1H",
+            "pick": {
+                "market": "ah_home_plus_1",
+                "label": "AH Home +1",
+                "pct": 85,
+                "price": 1.01,
+                "price_est": false,
+                "why": "Projected margin against the line"
+            },
+            "frozen_at": "2026-12-28T13:10:00Z",
             "pre_ko": false,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
@@ -271,7 +285,7 @@
             "away": "Maldon & Tiptree",
             "home_id": 54592,
             "away_id": 6189,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "away_over_0_5",
                 "label": "Away Over 0.5 Goals",
@@ -296,7 +310,7 @@
             "away": "Bugesera",
             "home_id": 766454,
             "away_id": 766447,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -321,7 +335,7 @@
             "away": "Vipers",
             "home_id": 752945,
             "away_id": 562310,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "under_3_5",
                 "label": "Under 3.5 Goals",
