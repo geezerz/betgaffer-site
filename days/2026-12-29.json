@@ -3,13 +3,13 @@
     "lagos_day": "2026-12-29",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-28T21:10:00Z",
-    "grades_as_of": "2026-12-28T21:10:00Z",
+    "grades_as_of": "2026-12-28T23:10:00Z",
     "prev_hash": "sha256:2e8d1e68bf517e01bdf0aa395c3a30505f71b9eb6f45f522399bdfef3d475a57",
-    "picks_hash": "sha256:07b6c7b4a625f3ce1cd0d3d2c7666c6e7a447dbf69afa90303abe7ac87969dff",
+    "picks_hash": "sha256:2e89fde597deacace7d46eaab95dd57698e550e93f3b7d13b50a0bcc2234125a",
     "counts": {
         "fixtures": 99,
         "priced": 99,
-        "recommended": 82,
+        "recommended": 86,
         "markets_per_fixture": 100
     },
     "accuracy": {
@@ -126,12 +126,19 @@
             "home_id": 1008767,
             "away_id": 1008778,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "ah_home_plus_1",
+                "label": "AH Home +1",
+                "pct": 82,
+                "price": 1.14,
+                "price_est": false,
+                "why": "Projected margin against the line"
+            },
+            "frozen_at": "2026-12-28T23:10:00Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
@@ -312,12 +319,19 @@
             "home_id": 2171,
             "away_id": 2178,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "home_or_away",
+                "label": "Home or Away (No Draw)",
+                "pct": 80,
+                "price": 1.16,
+                "price_est": false,
+                "why": "Form, expected goals and home edge"
+            },
+            "frozen_at": "2026-12-28T23:10:00Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
@@ -498,12 +512,19 @@
             "home_id": 2137,
             "away_id": 2151,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "under_3_5",
+                "label": "Under 3.5 Goals",
+                "pct": 81,
+                "price": 1.11,
+                "price_est": false,
+                "why": "Attacking output vs both defenses"
+            },
+            "frozen_at": "2026-12-28T23:10:00Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
@@ -1224,12 +1245,19 @@
             "home_id": 8,
             "away_id": 35,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "ah_home_plus_1_5",
+                "label": "AH Home +1.5",
+                "pct": 81,
+                "price": 1.33,
+                "price_est": false,
+                "why": "Projected margin against the line"
+            },
+            "frozen_at": "2026-12-28T23:10:00Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
