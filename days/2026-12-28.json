@@ -3,21 +3,21 @@
     "lagos_day": "2026-12-28",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-27T21:10:00Z",
-    "grades_as_of": "2026-12-28T09:10:00Z",
+    "grades_as_of": "2026-12-28T11:10:00Z",
     "prev_hash": "sha256:79d2fd7da0fcc20061fd1e647f8915c39e29f94b7a2981870e3045d6e8c7ac13",
-    "picks_hash": "sha256:2eeeb41aaad9db9391b0c55bd771938f0a0e2e3b14c5dc1868f788175557f6eb",
+    "picks_hash": "sha256:9f48d3d0a094b9b393b3355f7897edd390b6f6abfc6ee98fd0dcbbccd1788221",
     "counts": {
         "fixtures": 100,
         "priced": 92,
-        "recommended": 86,
+        "recommended": 87,
         "markets_per_fixture": 100
     },
     "accuracy": {
         "won": 1,
-        "lost": 0,
+        "lost": 1,
         "pushes": 0,
-        "graded": 1,
-        "pct": 100.0
+        "graded": 2,
+        "pct": 50.0
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -96,14 +96,21 @@
             "away": "Macarthur",
             "home_id": 7162,
             "away_id": 8404,
-            "status": "2H",
+            "status": "FT",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
             "state": "none",
             "grade": null,
-            "score": null
+            "score": {
+                "home": 1,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1821314,
@@ -114,7 +121,7 @@
             "away": "Persita",
             "home_id": 579282,
             "away_id": 579281,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "away_over_0_5",
                 "label": "Away Over 0.5 Goals",
@@ -127,8 +134,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "lost",
+            "score": {
+                "home": 1,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1802758,
@@ -139,7 +153,7 @@
             "away": "Romklao United",
             "home_id": 1061690,
             "away_id": 1061674,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "over_1_5",
                 "label": "Over 1.5 Goals",
@@ -713,12 +727,19 @@
             "home_id": 50513,
             "away_id": 50523,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "ah_home_plus_1_5",
+                "label": "AH Home +1.5",
+                "pct": 85,
+                "price": 1.14,
+                "price_est": false,
+                "why": "Projected margin against the line"
+            },
+            "frozen_at": "2026-12-28T11:10:00Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
