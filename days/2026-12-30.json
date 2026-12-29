@@ -3,13 +3,13 @@
     "lagos_day": "2026-12-30",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-29T21:10:00Z",
-    "grades_as_of": "2026-12-29T21:10:00Z",
+    "grades_as_of": "2026-12-29T23:10:00Z",
     "prev_hash": "sha256:fc1f52b36b237268a887c45b18450d9251053c335b6479260107022f338f524f",
-    "picks_hash": "sha256:8a51208b99f502f8b59987ac826b7704ff3acd2fd56062c95be7798599f1b892",
+    "picks_hash": "sha256:038b529effec1dd34a2101dbfabacaa244572d1b678746ff0f93a650c9595161",
     "counts": {
         "fixtures": 83,
         "priced": 83,
-        "recommended": 59,
+        "recommended": 60,
         "markets_per_fixture": 100
     },
     "accuracy": {
@@ -978,12 +978,19 @@
             "home_id": 18873,
             "away_id": 74032,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "home_or_draw",
+                "label": "Home or Draw",
+                "pct": 85,
+                "price": 1.1,
+                "price_est": false,
+                "why": "Form, expected goals and home edge"
+            },
+            "frozen_at": "2026-12-29T23:10:00Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
