@@ -3,12 +3,12 @@
     "lagos_day": "2026-12-27",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-26T21:10:00Z",
-    "grades_as_of": "2026-12-28T05:10:00Z",
+    "grades_as_of": "2026-12-29T05:10:00Z",
     "prev_hash": "sha256:cde796602a02dae282a29b2bdc81194bec343acc59c6d7858a0c6f298ce2cb71",
-    "picks_hash": "sha256:79d2fd7da0fcc20061fd1e647f8915c39e29f94b7a2981870e3045d6e8c7ac13",
+    "picks_hash": "sha256:9b4829188b9960bbcc0a26d8af008d06333af362750d31b6c07251d48caf9d0e",
     "counts": {
         "fixtures": 119,
-        "priced": 115,
+        "priced": 114,
         "recommended": 101,
         "markets_per_fixture": 100
     },
@@ -2020,9 +2020,11 @@
             },
             "frozen_at": "2026-12-27T03:10:00Z",
             "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "pending",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
+            "grade": "withdrawn",
             "score": null
         },
         {
