@@ -3,21 +3,21 @@
     "lagos_day": "2026-12-28",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-27T21:10:00Z",
-    "grades_as_of": "2026-12-29T17:10:00Z",
+    "grades_as_of": "2026-12-30T05:10:00Z",
     "prev_hash": "sha256:9b4829188b9960bbcc0a26d8af008d06333af362750d31b6c07251d48caf9d0e",
-    "picks_hash": "sha256:62fbc1754d8aa0b0119d42a7376a3ed78b5d29ea84a028502baff8a38aff74fd",
+    "picks_hash": "sha256:bd4d8cd2322b1dbb55b00c6683c98bf8136979c99924cd611ecaccce6e5c5c3c",
     "counts": {
         "fixtures": 101,
-        "priced": 89,
+        "priced": 87,
         "recommended": 89,
         "markets_per_fixture": 100
     },
     "accuracy": {
         "won": 63,
-        "lost": 16,
+        "lost": 17,
         "pushes": 1,
-        "graded": 79,
-        "pct": 79.75
+        "graded": 80,
+        "pct": 78.75
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -2633,8 +2633,10 @@
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
-            "withdrawn": false,
-            "state": "none",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
             "grade": null,
             "score": null
         },
@@ -2678,8 +2680,10 @@
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
-            "withdrawn": false,
-            "state": "none",
+            "withdrawn": true,
+            "state": "withdrawn",
+            "withdrawn_reason": "rescheduled",
+            "reason_source": "platform",
             "grade": null,
             "score": null
         },
@@ -3061,7 +3065,7 @@
             "away": "Puebla",
             "home_id": 2987,
             "away_id": 2871,
-            "status": "NS",
+            "status": "FT",
             "pick": {
                 "market": "over_1_5",
                 "label": "Over 1.5 Goals",
@@ -3074,8 +3078,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "lost",
+            "score": {
+                "home": 0,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1847506,
