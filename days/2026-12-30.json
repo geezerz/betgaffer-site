@@ -3,21 +3,21 @@
     "lagos_day": "2026-12-30",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-29T21:10:00Z",
-    "grades_as_of": "2026-12-30T09:10:00Z",
+    "grades_as_of": "2026-12-30T11:10:00Z",
     "prev_hash": "sha256:fc1f52b36b237268a887c45b18450d9251053c335b6479260107022f338f524f",
-    "picks_hash": "sha256:038b529effec1dd34a2101dbfabacaa244572d1b678746ff0f93a650c9595161",
+    "picks_hash": "sha256:ff861b75ed5ec508eef7d1c69823b9aa775470a30d412e2084a3f4b86b0e023b",
     "counts": {
         "fixtures": 83,
         "priced": 83,
-        "recommended": 60,
+        "recommended": 61,
         "markets_per_fixture": 100
     },
     "accuracy": {
         "won": 0,
-        "lost": 0,
+        "lost": 1,
         "pushes": 0,
-        "graded": 0,
-        "pct": null
+        "graded": 1,
+        "pct": 0.0
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -64,7 +64,7 @@
             "away": "Perth Glory",
             "home_id": 7863,
             "away_id": 7083,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -77,8 +77,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "lost",
+            "score": {
+                "home": 1,
+                "away": 3,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1851799,
@@ -89,14 +96,21 @@
             "away": "Lebanon U20",
             "home_id": 958,
             "away_id": 3452,
-            "status": "1H",
+            "status": "FT",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
             "state": "none",
             "grade": null,
-            "score": null
+            "score": {
+                "home": 1,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1454396,
@@ -107,7 +121,7 @@
             "away": "Port FC",
             "home_id": 18822,
             "away_id": 8258,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "away_over_0_5",
                 "label": "Away Over 0.5 Goals",
@@ -132,13 +146,20 @@
             "away": "BG Pathum United",
             "home_id": 8216,
             "away_id": 3827,
-            "status": "NS",
-            "pick": null,
-            "frozen_at": null,
+            "status": "1H",
+            "pick": {
+                "market": "home_or_draw",
+                "label": "Home or Draw",
+                "pct": 85,
+                "price": 1.01,
+                "price_est": false,
+                "why": "Form, expected goals and home edge"
+            },
+            "frozen_at": "2026-12-30T11:10:00Z",
             "pre_ko": false,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
