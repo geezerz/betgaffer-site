@@ -3,7 +3,7 @@
     "lagos_day": "2026-12-31",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-30T21:10:00Z",
-    "grades_as_of": "2026-12-31T17:10:00Z",
+    "grades_as_of": "2026-12-31T19:10:00Z",
     "prev_hash": "sha256:c7fcb6fb5d179a3456f68d7672bce85fca6e7763d7414ee9144b4edcb9b446b4",
     "picks_hash": "sha256:bfc55e33f09a52226da3802069030798b34de18f83e52b88c29b5297c46c24e0",
     "counts": {
@@ -13,11 +13,11 @@
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 17,
-        "lost": 2,
+        "won": 26,
+        "lost": 4,
         "pushes": 1,
-        "graded": 19,
-        "pct": 89.47
+        "graded": 30,
+        "pct": 86.67
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -259,6 +259,38 @@
             "score": {
                 "home": 1,
                 "away": 2,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
+        },
+        {
+            "fx": 1289806,
+            "api_fx": 1628095,
+            "ko": "2026-12-31T11:15:00Z",
+            "comp": "Iraqi League (Iraq)",
+            "home": "Duhok",
+            "away": "Al Kahrabaa",
+            "home_id": 9201,
+            "away_id": 19058,
+            "status": "FT",
+            "pick": {
+                "market": "home_or_draw",
+                "label": "Home or Draw",
+                "pct": 82,
+                "price": 1.12,
+                "price_est": false,
+                "why": "Form, expected goals and home edge"
+            },
+            "frozen_at": "2026-12-30T21:10:00Z",
+            "pre_ko": true,
+            "withdrawn": false,
+            "state": "pick",
+            "grade": "won",
+            "score": {
+                "home": 1,
+                "away": 1,
                 "aet_home": null,
                 "aet_away": null,
                 "pen_home": null,
@@ -572,6 +604,38 @@
             "score": null
         },
         {
+            "fx": 1836341,
+            "api_fx": 1600857,
+            "ko": "2026-12-31T13:00:00Z",
+            "comp": "Ligi kuu Bara (Tanzania)",
+            "home": "Polisi Tanzania",
+            "away": "Simba",
+            "home_id": 621342,
+            "away_id": 6986,
+            "status": "FT",
+            "pick": {
+                "market": "home_or_away",
+                "label": "Home or Away (No Draw)",
+                "pct": 85,
+                "price": 1.13,
+                "price_est": true,
+                "why": "Form, expected goals and home edge"
+            },
+            "frozen_at": "2026-12-30T21:10:00Z",
+            "pre_ko": true,
+            "withdrawn": false,
+            "state": "pick",
+            "grade": "won",
+            "score": {
+                "home": 0,
+                "away": 2,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
+        },
+        {
             "fx": 1197958,
             "api_fx": 1603118,
             "ko": "2026-12-31T13:10:00Z",
@@ -604,38 +668,6 @@
             }
         },
         {
-            "fx": 1836341,
-            "api_fx": 1600857,
-            "ko": "2026-12-31T13:15:00Z",
-            "comp": "Ligi kuu Bara (Tanzania)",
-            "home": "Polisi Tanzania",
-            "away": "Simba",
-            "home_id": 621342,
-            "away_id": 6986,
-            "status": "FT",
-            "pick": {
-                "market": "home_or_away",
-                "label": "Home or Away (No Draw)",
-                "pct": 85,
-                "price": 1.13,
-                "price_est": true,
-                "why": "Form, expected goals and home edge"
-            },
-            "frozen_at": "2026-12-30T21:10:00Z",
-            "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "won",
-            "score": {
-                "home": 0,
-                "away": 2,
-                "aet_home": null,
-                "aet_away": null,
-                "pen_home": null,
-                "pen_away": null
-            }
-        },
-        {
             "fx": 1289808,
             "api_fx": 1628089,
             "ko": "2026-12-31T13:30:00Z",
@@ -661,38 +693,6 @@
             "score": {
                 "home": 0,
                 "away": 3,
-                "aet_home": null,
-                "aet_away": null,
-                "pen_home": null,
-                "pen_away": null
-            }
-        },
-        {
-            "fx": 1289806,
-            "api_fx": 1628095,
-            "ko": "2026-12-31T14:00:00Z",
-            "comp": "Iraqi League (Iraq)",
-            "home": "Duhok",
-            "away": "Al Kahrabaa",
-            "home_id": 9201,
-            "away_id": 19058,
-            "status": "FT",
-            "pick": {
-                "market": "home_or_draw",
-                "label": "Home or Draw",
-                "pct": 82,
-                "price": 1.12,
-                "price_est": false,
-                "why": "Form, expected goals and home edge"
-            },
-            "frozen_at": "2026-12-30T21:10:00Z",
-            "pre_ko": true,
-            "withdrawn": false,
-            "state": "pick",
-            "grade": "won",
-            "score": {
-                "home": 1,
-                "away": 1,
                 "aet_home": null,
                 "aet_away": null,
                 "pen_home": null,
@@ -897,7 +897,7 @@
             "away": "Al-Hazm",
             "home_id": 7708,
             "away_id": 6256,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "over_0_5_2h",
                 "label": "Over 0.5 Goals (2H)",
@@ -910,8 +910,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 1,
+                "away": 3,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1851806,
@@ -922,7 +929,7 @@
             "away": "Saham",
             "home_id": 74276,
             "away_id": 74283,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -935,8 +942,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 1,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 488106,
@@ -965,7 +979,7 @@
             "away": "Karbala",
             "home_id": 662114,
             "away_id": 662118,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "under_3_5",
                 "label": "Under 3.5 Goals",
@@ -978,8 +992,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "lost",
+            "score": {
+                "home": 2,
+                "away": 2,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1313170,
@@ -990,7 +1011,7 @@
             "away": "Maccabi Ashdod",
             "home_id": 673395,
             "away_id": 6690,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "over_0_5_2h",
                 "label": "Over 0.5 Goals (2H)",
@@ -1003,8 +1024,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 6,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1313177,
@@ -1015,7 +1043,7 @@
             "away": "Kfar Saba 1928",
             "home_id": 6860,
             "away_id": 673565,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -1028,8 +1056,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 4,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1313179,
@@ -1040,7 +1075,7 @@
             "away": "Hapoel Migdal HaEmek",
             "home_id": 673645,
             "away_id": 673380,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "over_0_5_2h",
                 "label": "Over 0.5 Goals (2H)",
@@ -1053,26 +1088,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
-        },
-        {
-            "fx": 1836342,
-            "api_fx": 1600858,
-            "ko": "2026-12-31T16:00:00Z",
-            "comp": "Ligi kuu Bara (Tanzania)",
-            "home": "JKT Tanzania",
-            "away": "Mashujaa",
-            "home_id": 628307,
-            "away_id": 621343,
-            "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
-            "withdrawn": false,
-            "state": "none",
-            "grade": null,
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 1,
+                "away": 4,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1843243,
@@ -1083,7 +1107,7 @@
             "away": "Kédia",
             "home_id": 1051605,
             "away_id": 1055818,
-            "status": "NS",
+            "status": "FT",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -1096,8 +1120,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 0,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1313187,
@@ -1108,7 +1139,7 @@
             "away": "Hapoel Marmorek",
             "home_id": 673672,
             "away_id": 301088,
-            "status": "HT",
+            "status": "FT",
             "pick": {
                 "market": "over_1_5",
                 "label": "Over 1.5 Goals",
@@ -1121,8 +1152,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "lost",
+            "score": {
+                "home": 1,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1197959,
@@ -1133,7 +1171,7 @@
             "away": "Al Taawon",
             "home_id": 5381,
             "away_id": 8260,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "home_or_draw",
                 "label": "Home or Draw",
@@ -1146,8 +1184,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 2,
+                "away": 2,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1313176,
@@ -1158,7 +1203,7 @@
             "away": "Maccabi Nujeidat Ahmed",
             "home_id": 673674,
             "away_id": 673392,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "over_1_5",
                 "label": "Over 1.5 Goals",
@@ -1171,8 +1216,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 2,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1843244,
@@ -1183,7 +1235,7 @@
             "away": "AC Douane",
             "home_id": 1073389,
             "away_id": 752788,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "ah_home_plus_1_5",
                 "label": "AH Home +1.5",
@@ -1196,7 +1248,32 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
+            "grade": "won",
+            "score": {
+                "home": 3,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
+        },
+        {
+            "fx": 1836342,
+            "api_fx": 1600858,
+            "ko": "2026-12-31T17:15:00Z",
+            "comp": "Ligi kuu Bara (Tanzania)",
+            "home": "JKT Tanzania",
+            "away": "Mashujaa",
+            "home_id": 628307,
+            "away_id": 621343,
+            "status": "PST",
+            "pick": null,
+            "frozen_at": null,
+            "pre_ko": false,
+            "withdrawn": false,
+            "state": "none",
+            "grade": null,
             "score": null
         },
         {
