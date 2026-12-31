@@ -19,10 +19,11 @@ import { PAGE_VARIANTS, VARIANTS, pathHash } from '../site/lib/founding.js';
 import * as privacy from '../site/content/privacy.js';
 import * as terms from '../site/content/terms.js';
 import * as refunds from '../site/content/refunds.js';
+import * as method from '../site/content/method.js';
 import { parse, find, findAll, textOf, visibleText, cspViolations } from './html-scan.js';
 import { findBanned } from '../site/lib/claims.js';
 import {
-  REPO_ROOT, testConfig, workspace, copyArtifact, addArchive, readJson, writeJson, snapshot, htmlFiles, rehash,
+  REPO_ROOT, testConfig, workspace, copyArtifact, addArchive, readJson, writeJson, snapshot, htmlFiles, rehash, sitemaps, deadLinks,
 } from './site-fixtures.js';
 
 const NOW = Date.parse('2026-10-07T22:30:00Z'); // 23:30 WAT on the fixture's today
@@ -462,19 +463,49 @@ describe('build of the fixture artifact', () => {
     }
   });
 
-  test('sitemap.xml lists every indexable page (never a noindex one); robots.txt points at it', async () => {
-    const sitemap = await read(ws, 'sitemap.xml');
-    assert.match(sitemap, /^<\?xml version="1\.0" encoding="UTF-8"\?>\n<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">\n/);
-    assert.match(sitemap, /<url><loc>https:\/\/betgaffer\.com\/<\/loc><\/url>/, 'home');
-    assert.match(sitemap, /<url><loc>https:\/\/betgaffer\.com\/day\/2026-10-07\/<\/loc><\/url>/, 'a day page');
-    for (const noindexed of ['/waitlist/thanks/', '/waitlist/invalid/', '/waitlist/slow-down/', '/waitlist/unavailable/', '/signin/', '/404.html', '/email/stop/', '/email/stopped/', '/email/bad-link/']) {
-      assert.doesNotMatch(sitemap, new RegExp(`<loc>https://betgaffer\\.com${noindexed}</loc>`), noindexed);
-    }
-    const locCount = (sitemap.match(/<loc>/g) || []).length;
-    assert.equal(locCount, PAGE_ROUTES.length - 9 + 1, 'every route but the 404, the four noindex result pages, /signin/ and the three /email/ pages, plus the graded-picks CSV');
-    for (const p of ['/methodology/', '/our-record/graded-picks.csv']) {
-      assert.match(sitemap, new RegExp(`<loc>https://betgaffer\\.com${p.replace('.', '\\.')}</loc><lastmod>\\d{4}-\\d{2}-\\d{2}</lastmod>`), `${p} carries a lastmod`);
-    }
+  test('sitemap.xml indexes core and results; every indexable page is in exactly one, sorted; robots.txt points at the index', async () => {
+    const xml = await read(ws, 'sitemap.xml');
+    assert.match(xml, /^<\?xml version="1\.0" encoding="UTF-8"\?>\n<sitemapindex xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">\n/);
+    const { index, child } = await sitemaps(ws.out);
+    assert.deepEqual(Object.keys(index), ['sitemap-core.xml', 'sitemap-results.xml'], 'no streaks and no blog here');
+    // today's day page names / as canonical, so it is not listed
+    assert.deepEqual(Object.keys(child['sitemap-results.xml']), ['/day/2026-10-08/']);
+    assert.deepEqual(Object.keys(child['sitemap-core.xml']), ['/', '/features/', '/methodology/', '/our-record/', '/our-record/graded-picks.csv', '/privacy/', '/refunds/', '/terms/', '/waitlist/']);
+    const selfCanonical = (await htmlFiles(ws.out)).map(({ rel, html }) => [`/${rel.replace(/index\.html$/, '')}`, html])
+      .filter(([p, html]) => html.includes(`<link rel="canonical" href="https://betgaffer.com${p}">`)).map(([p]) => p);
+    assert.deepEqual(Object.values(child).flatMap((c) => Object.keys(c)).sort(), [...selfCanonical, '/our-record/graded-picks.csv'].sort());
+  });
+
+  test('lastmod: the data\'s or the page\'s own date, none where there is none; a child\'s is its newest', async () => {
+    const { index, child } = await sitemaps(ws.out);
+    const latest = [D07.grades_as_of, D08.grades_as_of].sort().at(-1);
+    assert.deepEqual(child['sitemap-results.xml'], { '/day/2026-10-08/': D08.grades_as_of });
+    assert.deepEqual(child['sitemap-core.xml'], {
+      '/': INDEX.generated_at, '/features/': null, '/methodology/': [method.CHECKED, latest].sort().at(-1),
+      '/our-record/': latest, '/our-record/graded-picks.csv': latest,
+      '/privacy/': privacy.LAST_UPDATED, '/refunds/': refunds.LAST_UPDATED, '/terms/': terms.LAST_UPDATED, '/waitlist/': null,
+    });
+    for (const [name, lm] of Object.entries(index)) assert.equal(lm, Object.values(child[name]).filter(Boolean).sort().at(-1), name);
+  });
+
+  test('a published day joins sitemap-results on the next build, newest first, with its grading time', async () => {
+    const w = await workspace();
+    try {
+      await copyArtifact(w.root);
+      await run(w);
+      await addArchive(w.root);
+      await run(w);
+      const results = (await sitemaps(w.out)).child['sitemap-results.xml'];
+      assert.deepEqual(Object.keys(results), ['/day/2026-10-08/', '/day/2026-10-06/', '/day/2026-10-05/']);
+      assert.equal(results['/day/2026-10-05/'], '2026-10-06T03:00:00Z', 'a compacted day');
+    } finally { await w.cleanup(); }
+  });
+
+  test('every internal link leads to a page this build makes', async () => {
+    assert.deepEqual(await deadLinks(ws.out), []);
+  });
+
+  test('robots.txt names the one index; training crawlers are blocked', async () => {
     const robots = await read(ws, 'robots.txt');
     assert.match(robots, /^User-agent: \*\nContent-Signal: search=yes, ai-input=yes, ai-train=no\nAllow: \/\n/);
     assert.match(robots, /\nSitemap: https:\/\/betgaffer\.com\/sitemap\.xml\n$/);

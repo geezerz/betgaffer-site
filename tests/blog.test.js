@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { build, REPO_ROOT } from '../site/build.mjs';
 import { backdated, blogErrors, freshness, keepReading, pathOf, readBlog, receiptFooter, receipts } from '../site/lib/blog.js';
 import { lagosToday, addDays } from '../site/lib/time.js';
-import { workspace, copyArtifact, testConfig } from './site-fixtures.js';
+import { workspace, copyArtifact, testConfig, sitemaps } from './site-fixtures.js';
 import { parse, findAll, cspViolations, claimViolations, bareCounts, visibleText } from './html-scan.js';
 import { findBanned } from '../site/lib/claims.js';
 
@@ -262,10 +262,13 @@ describe('the built blog (fixture content)', () => {
         assert.ok(await exists(join(on.ws.out, rel)), `on: ${rel}`);
         assert.equal(await exists(join(off.ws.out, rel)), false, `off: ${rel}`);
       }
-      assert.match(await read(on.ws, 'robots.txt'), /Sitemap: https:\/\/betgaffer\.com\/sitemap-blog\.xml\n$/);
+      assert.match(await read(on.ws, 'robots.txt'), /\nSitemap: https:\/\/betgaffer\.com\/sitemap\.xml\n$/);
+      assert.equal((await read(on.ws, 'robots.txt')).match(/Sitemap:/g).length, 1, 'the index names the blog\'s');
+      const { index, child } = await sitemaps(on.ws.out);
+      assert.equal(index['sitemap-blog.xml'], Object.values(child['sitemap-blog.xml']).sort().at(-1));
       assert.match(await read(on.ws, 'llms.txt'), /## Blog\n\n- \[Title g1\]\(https:\/\/betgaffer\.com\/blog\/learn\/g1\/\): Card g1/);
       assert.match(await read(on.ws, 'index.html'), /<a href="\/blog\/learn\/">Learn<\/a>/);
-      assert.doesNotMatch(await read(on.ws, 'sitemap.xml'), /blog/, 'the main sitemap never lists blog urls');
+      assert.doesNotMatch(await read(on.ws, 'sitemap-core.xml'), /blog/, 'no other child lists blog urls');
       for (const rel of ['robots.txt', 'llms.txt', 'index.html', '404.html', 'features/index.html']) {
         assert.doesNotMatch(await read(off.ws, rel), /\/blog\/|Sitemap: .*blog|## Blog/, `off: ${rel}`);
       }

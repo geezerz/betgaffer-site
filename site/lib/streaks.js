@@ -238,7 +238,7 @@ function leaguePicker(leagues) {
 }
 
 /** bg.date_row: 7 day pills, the paging arrows and "Pick a date"; the states are static (data-states-url is empty). */
-function dateRow({ today, day, states, root }) {
+function dateRow({ today, day, states, root, made }) {
   const stateOf = (iso) => (states[iso] === undefined ? null : { m: states[iso], a: states[iso] === 'hollow' ? 'Today’s board' : 'A finished board' });
   const near = Object.fromEntries(Object.keys(states).sort().filter((k) => Math.abs(daysBetween(day, k)) <= 8).map((k) => [k, { ...stateOf(k), t: null }]));
   const home = day >= addDays(today, -5) && day <= addDays(today, 1);
@@ -249,10 +249,12 @@ function dateRow({ today, day, states, root }) {
     const c = d3(iso);
     const lbl = `${DOW[c.getUTCDay()]} ${c.getUTCDate()} ${MON[c.getUTCMonth()]}${st.a !== '' ? `, ${st.a}` : ''}`;
     const fig = st.m !== 'unknown' && iso <= today ? '–' : '';
-    return `<a class="bg-day" href="${escAttr(`${root}${iso === today ? '' : `${iso}/`}`)}" data-date="${iso}" data-days="${st.m}"${iso === today ? ' data-today=""' : ''}${iso === day ? ' aria-current="date"' : ''} aria-label="${escAttr(lbl)}" title="${escAttr(st.a)}"><span class="bg-day__dow">${DOW[c.getUTCDay()]}</span><span class="bg-day__dm"><span class="bg-day__num">${c.getUTCDate()}</span><span class="bg-day__mon">${MON[c.getUTCMonth()].slice(0, 3)} ’${String(c.getUTCFullYear()).slice(2)}</span></span><span class="bg-day__st"><span class="bg-day__state"></span><span class="bg-day__pct">${fig}</span></span></a>`;
+    // no board page for this day (tomorrow, or none was saved): the pill is not a link
+    const href = iso === today || made.includes(iso) ? `href="${escAttr(`${root}${iso === today ? '' : `${iso}/`}`)}"` : 'aria-disabled="true"';
+    return `<a class="bg-day" ${href} data-date="${iso}" data-days="${st.m}"${iso === today ? ' data-today=""' : ''}${iso === day ? ' aria-current="date"' : ''} aria-label="${escAttr(lbl)}" title="${escAttr(st.a)}"><span class="bg-day__dow">${DOW[c.getUTCDay()]}</span><span class="bg-day__dm"><span class="bg-day__num">${c.getUTCDate()}</span><span class="bg-day__mon">${MON[c.getUTCMonth()].slice(0, 3)} ’${String(c.getUTCFullYear()).slice(2)}</span></span><span class="bg-day__st"><span class="bg-day__state"></span><span class="bg-day__pct">${fig}</span></span></a>`;
   }).join('\n      ');
   return `  <div class="bg-dates mt-16" data-datepicker data-path="${escAttr(root)}" data-base=""
-       data-today="${today}" data-selected="${day}" data-floor="${addDays(today, -KEEP_DAYS)}" data-ceiling="${today}"
+       data-today="${today}" data-selected="${day}" data-floor="${made[0] ?? today}" data-ceiling="${today}"
        data-panel="#bg-calendar" data-states="${escAttr(JSON.stringify(near))}" data-states-url="">
     <button class="bg-dates__nav" type="button" data-dstep="-1" aria-label="Previous day">${icon('i-left')}</button>
     <button class="bg-dates__nav" type="button" data-step="-1" aria-label="Earlier days">${icon('i-left')}</button>
@@ -325,11 +327,10 @@ ${locked ? `${lockFrame(b.locked, { n, scope: ctx.scope, gated: ctx.gated })}\n`
  * Everything the build needs from the streaks data.
  * @param {object} s  readStreaks() result
  * @param {{origin: string, scripts: object}} o  scripts: the same-origin module paths build.mjs knows
- * @returns {{pages: object[], indexed: string[], lastmod: string, llms: string, redirects: string, copies: Array, lds: object[]}}
+ * @returns {{pages: object[], lastmod: string, llms: string, redirects: string, copies: Array, lds: object[]}}
  */
 export function renderStreaks({ board: b, markets, days, copies, gated }, { origin, scripts }) {
   const pages = [];
-  const indexed = [];
   const lds = [GATED_LD];
   // foundingPlaces (operator 12-21): every streak page counts the real waitlist places left, never a flat 500; waitlist.js fills it.
   // bannerBelow (operator 12-25): the free streaks come first, the founding card after them.
@@ -354,7 +355,6 @@ export function renderStreaks({ board: b, markets, days, copies, gated }, { orig
     title: 'Football streaks today: teams on a run, by market',
     fullTitle: 'Football streaks today: teams on a run, by market | BetGaffer',
     description: 'Every football market with teams on a run today: how many of their last 10 graded matches they came in, and our chance for their next game.',
-    noindex: teams === 0,
     body: pageBody(`${crumbs([['Streaks', '/streaks/']])}
   <div class="sk-hero">
     <p class="t-lbl">Streaks</p>
@@ -371,7 +371,6 @@ export function renderStreaks({ board: b, markets, days, copies, gated }, { orig
     scripts: [scripts.waitlist],
     ...shell,
   });
-  if (teams > 0) indexed.push('/streaks/');
 
   // Club.
   const c = b.club;
@@ -410,7 +409,7 @@ export function renderStreaks({ board: b, markets, days, copies, gated }, { orig
     const name = m.name;
     const plain = name.replace(/^Matches: /, ''); // titles and headings name the market plainly: never "Matches: X: teams on a run" (6c/Legal 12-21)
     const todayRoot = `/streaks/${slug}/`;
-    const statesOf = m.states;
+    const made = (dayFiles.get(slug) ?? []).map((d) => d.day); // oldest first (readStreaks sorts)
     for (const series of SERIES) {
       const s = m.series[series];
       const split = series !== 'last-10';
@@ -420,17 +419,16 @@ export function renderStreaks({ board: b, markets, days, copies, gated }, { orig
       const to = (win, vv) => `${todayRoot}${win === 10 && vv === 'any' ? '' : `last-${win}${vv === 'any' ? '' : `-${vv}`}/`}`;
       const path = split ? `${todayRoot}${series}/` : todayRoot;
       pages.push(marketPage({
-        path, slug, name, m, s, series, split, venue, w, v, to, root: todayRoot, today: b.day, past: false, day: b.day, gated, scripts, shell, next: b.next_up,
+        path, slug, name, m, s, series, split, venue, w, v, to, root: todayRoot, made, today: b.day, past: false, day: b.day, gated, scripts, shell, next: b.next_up,
         trail: [['Streaks', '/streaks/'], [plain, todayRoot]],
         title: `${plain} streaks today${split ? `, last ${w} ${{ home: 'home ', away: 'away ', any: '' }[v]}matches` : ''}: teams on a run | BetGaffer`,
-        noindex: split || !s || s.total === 0,
+        noindex: split,
         board: split ? `${slug}/${series}` : slug,
       }));
-      if (!split && s && s.total > 0) indexed.push(todayRoot);
     }
     for (const d of dayFiles.get(slug) ?? []) {
       pages.push(marketPage({
-        path: `${todayRoot}${d.day}/`, slug, name, m, s: d, series: 'last-10', split: false, venue: '', w: 10, v: 'any', to: () => todayRoot, root: todayRoot, today: b.day, past: true, day: d.day, gated, scripts, shell,
+        path: `${todayRoot}${d.day}/`, slug, name, m, s: d, series: 'last-10', split: false, venue: '', w: 10, v: 'any', to: () => todayRoot, root: todayRoot, made, today: b.day, past: true, day: d.day, gated, scripts, shell,
         trail: [['Streaks', '/streaks/'], [plain, todayRoot], [fmtDmy(d.day), `${todayRoot}${d.day}/`]],
         title: `${plain} streaks, ${fmtDmy(d.day)}: teams on a run | BetGaffer`,
         noindex: true,
@@ -448,11 +446,11 @@ export function renderStreaks({ board: b, markets, days, copies, gated }, { orig
   const llms = `## Streaks\n\n- [Streaks](${origin}/streaks/): teams on a run for the same market in their recent graded matches\n`
     + b.markets.map((m) => `- [${m.name}](${origin}/streaks/${m.slug}/): teams that came in for this market in their recent graded matches\n`).join('')
     + '\n';
-  return { pages, indexed, lastmod: b.generated_at, llms, redirects: `${redirects.join('\n')}\n`, copies, lds };
+  return { pages, lastmod: b.generated_at, llms, redirects: `${redirects.join('\n')}\n`, copies, lds };
 }
 
 /** One /streaks/<slug>/…/ page: today's board, a split, or a finished day (the app's market page). */
-function marketPage({ path, slug, name, m, s, series, split, venue, w, v, to, root, today, past, day, gated, scripts, shell, trail, title, noindex, board, next }) {
+function marketPage({ path, slug, name, m, s, series, split, venue, w, v, to, root, made, today, past, day, gated, scripts, shell, trail, title, noindex, board, next }) {
   const rows = s?.rows ?? [];
   // A match market's page words its market plainly (the app, W8 12-21); its cards keep the full name ("Matches: …") as their selection label.
   const plain = name.replace(/^Matches: /, '');
@@ -468,7 +466,7 @@ function marketPage({ path, slug, name, m, s, series, split, venue, w, v, to, ro
       <div class="bg-seg bg-seg--picks sk-seg" role="group" aria-label="Venue">${seg('Any', to(w, 'any'), v === 'any')}${seg('Home', to(w, 'home'), v === 'home')}${seg('Away', to(w, 'away'), v === 'away')}</div>`}
     </div>
     <div class="bg-nav sk-daynav">
-${dateRow({ today, day, states: m.states, root })}
+${dateRow({ today, day, states: m.states, root, made })}
     </div>
   </div>`;
   const body = boardBody({

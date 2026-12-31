@@ -52,6 +52,28 @@ export async function workspace() {
 export const readJson = async (p) => JSON.parse(await readFile(p, 'utf8'));
 export const writeJson = (p, v) => writeFile(p, `${JSON.stringify(v, null, 2)}\n`);
 
+/** The built sitemap index and its children: { index: {name: lastmod}, child: {name: {path: lastmod}} } (no lastmod: null). */
+export async function sitemaps(out) {
+  const entries = async (name, tag) => [...(await readFile(join(out, name), 'utf8')).matchAll(new RegExp(`<${tag}><loc>https://betgaffer\\.com([^<]*)</loc>(?:<lastmod>([^<]*)</lastmod>)?</${tag}>`, 'g'))].map((m) => [m[1], m[2] ?? null]);
+  const index = Object.fromEntries((await entries('sitemap.xml', 'sitemap')).map(([p, lm]) => [p.slice(1), lm]));
+  const child = Object.fromEntries(await Promise.all(Object.keys(index).map(async (n) => [n, Object.fromEntries(await entries(n, 'url'))])));
+  return { index, child };
+}
+
+/** Internal links of the built pages that lead to no file and no _redirects rule, as "page -> href". */
+export async function deadLinks(out) {
+  const files = new Set((await readdir(out, { recursive: true })).map((f) => f.replaceAll('\\', '/')));
+  const redirects = files.has('_redirects') ? (await readFile(join(out, '_redirects'), 'utf8')).split('\n').map((l) => l.split(' ')[0]) : [];
+  const dead = [];
+  for (const { rel, html } of await htmlFiles(out)) {
+    for (const [, href] of html.matchAll(/<a\s[^>]*?href="(\/[^"#?]*)/g)) {
+      const file = href.endsWith('/') ? `${href.slice(1)}index.html` : href.slice(1);
+      if (!files.has(file) && !redirects.includes(href)) dead.push(`${rel} -> ${href}`);
+    }
+  }
+  return dead;
+}
+
 /** Copy the fixture artifact (index.json + days/) into root. */
 export async function copyArtifact(root) {
   await cp(ARTIFACT, root, { recursive: true });

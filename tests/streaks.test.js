@@ -13,7 +13,7 @@ import { checkRow, cardHtml, moveChip, NO_CHANCE } from '../site/lib/streak-card
 import { PAGE_VARIANTS, VARIANTS, pathHash } from '../site/lib/founding.js';
 import { claimViolations, cspViolations, find, findAll, parse, textOf } from './html-scan.js';
 import { fakeDocument, fire, serialize } from './fake-dom.js';
-import { REPO_ROOT, testConfig, workspace, copyArtifact, readJson, writeJson, snapshot, htmlFiles, encryptGated } from './site-fixtures.js';
+import { REPO_ROOT, testConfig, workspace, copyArtifact, readJson, writeJson, snapshot, htmlFiles, encryptGated, sitemaps, deadLinks } from './site-fixtures.js';
 
 const FIX = join(REPO_ROOT, 'tests/fixtures/streaks-v2');
 const PLAIN = await readJson(join(FIX, 'gated.plain.json'));
@@ -38,6 +38,7 @@ async function site(mutate = async () => {}, { gated = true } = {}) {
 const edit = async (file, fn) => { const o = await readJson(file); await fn(o); await writeJson(file, o); };
 
 const MARKETS = ['team-over-1-5-goals', 'over-2-5-goals', 'both-teams-to-score', 'team-win', 'team-or-draw', 'team-over-0-5-goals', 'team-scores-1st-half', 'team-scores-2nd-half', 'over-0-5-goals-ht', 'team-clean-sheet', 'over-8-5-corners'];
+const SERIES = ['last-10', 'last-5', 'last-10-home', 'last-10-away', 'last-5-home', 'last-5-away'];
 const SPLITS = ['last-5', 'last-10-home', 'last-10-away', 'last-5-home', 'last-5-away'];
 const PAST = ['over-2-5-goals/2026-12-20', 'over-2-5-goals/2026-12-19', 'team-win/2026-12-20'];
 const ROUTES = ['/streaks/', '/streaks/10-10-club/', ...MARKETS.flatMap((m) => [`/streaks/${m}/`, ...SPLITS.map((s) => `/streaks/${m}/${s}/`)]), ...PAST.map((p) => `/streaks/${p}/`)].sort();
@@ -75,23 +76,31 @@ describe('build of the fixture feed', () => {
     assert.deepEqual(result.routes.filter((p) => p.startsWith('/streaks')).sort(), ROUTES);
   });
 
-  test('robots: the hub and a market with teams are indexed with a canonical; the club, splits, finished days and an empty market are noindex', async () => {
+  test('robots: the hub and a market with teams are indexed with a canonical; the club, splits, finished days are noindex (an empty market stays indexed)', async () => {
     for (const p of ROUTES) {
       const html = await pageOf(p);
-      const indexed = p === '/streaks/' || (MARKETS.some((m) => p === `/streaks/${m}/`) && p !== '/streaks/team-scores-1st-half/');
+      const indexed = p === '/streaks/' || MARKETS.some((m) => p === `/streaks/${m}/`);
       assert.equal(/<meta name="robots" content="noindex">/.test(html), !indexed, p);
       assert.equal(html.includes(`<link rel="canonical" href="https://betgaffer.com${p}">`), indexed, p);
     }
   });
 
-  test('sitemap lists the hub and the 10 markets with teams (lastmod = generated_at); llms.txt names the hub and all 11 markets; no split, day, club or retired slug', async () => {
-    const sm = await read(ws, 'sitemap.xml');
-    const locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].replace('https://betgaffer.com', '')).filter((p) => p.startsWith('/streaks'));
-    assert.deepEqual(locs.sort(), ['/streaks/', ...MARKETS.filter((m) => m !== 'team-scores-1st-half').map((m) => `/streaks/${m}/`)].sort());
-    assert.match(sm, /<loc>https:\/\/betgaffer\.com\/streaks\/over-2-5-goals\/<\/loc><lastmod>2026-12-21T09:05:00Z<\/lastmod>/);
+  test('sitemap-streaks lists the hub and all 11 markets (lastmod = generated_at); llms.txt names the same; no split, day, club or retired slug', async () => {
+    const { index, child } = await sitemaps(ws.out);
+    const at = '2026-12-21T09:05:00Z';
+    assert.equal(index['sitemap-streaks.xml'], at);
+    assert.deepEqual(child['sitemap-streaks.xml'], Object.fromEntries(['/streaks/', ...MARKETS.map((m) => `/streaks/${m}/`)].sort().map((p) => [p, at])));
+    const sm = Object.values(child).flatMap((c) => Object.keys(c)).join('\n');
     const llms = await read(ws, 'llms.txt');
     assert.deepEqual([...llms.matchAll(/\]\(https:\/\/betgaffer\.com(\/streaks\/[^)]*)\)/g)].map((m) => m[1]), ['/streaks/', ...MARKETS.map((m) => `/streaks/${m}/`)]);
     assert.doesNotMatch(sm + llms, /streaks\/over-1-5-goals|10-10-club|last-5|streaks\/[a-z0-9-]+\/2026/);
+  });
+
+  test('no link leads to a missing page: the day row links only the days this build makes', async () => {
+    assert.deepEqual(await deadLinks(ws.out), []);
+    const row = find(parse(await pageOf('/streaks/over-2-5-goals/')), (n) => n.attrs['data-datepicker'] !== undefined);
+    const tomorrow = find(row, (n) => n.attrs['data-date'] === '2026-12-22');
+    assert.deepEqual([tomorrow.attrs.href, tomorrow.attrs['aria-disabled']], [undefined, 'true']);
   });
 
   test('_redirects: every retired slug (both slash forms), the old club day pages, and each history day', async () => {
@@ -268,7 +277,7 @@ describe('build of the fixture feed', () => {
     const html = await pageOf('/streaks/over-2-5-goals/');
     const row = find(parse(html), (n) => n.attrs['data-datepicker'] !== undefined);
     assert.equal(row.attrs['data-states-url'], '');
-    assert.deepEqual([row.attrs['data-today'], row.attrs['data-selected'], row.attrs['data-floor'], row.attrs['data-ceiling'], row.attrs['data-path'], row.attrs['data-base']], ['2026-12-21', '2026-12-21', '2026-12-07', '2026-12-21', '/streaks/over-2-5-goals/', '']);
+    assert.deepEqual([row.attrs['data-today'], row.attrs['data-selected'], row.attrs['data-floor'], row.attrs['data-ceiling'], row.attrs['data-path'], row.attrs['data-base']], ['2026-12-21', '2026-12-21', '2026-12-19', '2026-12-21', '/streaks/over-2-5-goals/', '']);
     assert.deepEqual(JSON.parse(row.attrs['data-states']), { '2026-12-19': { m: 'dot', a: 'A finished board', t: null }, '2026-12-20': { m: 'dot', a: 'A finished board', t: null }, '2026-12-21': { m: 'hollow', a: 'Today’s board', t: null } });
     const pills = findAll(row, (n) => cls(n, 'bg-day'));
     assert.deepEqual(pills.map((p) => p.attrs['data-date']), ['2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19', '2026-12-20', '2026-12-21', '2026-12-22']);
@@ -474,6 +483,24 @@ describe('D795: board.json next_up says when the next day’s boards go up (the 
   });
 });
 
+describe('an evening with every board empty (kick-offs passed)', () => {
+  test('the hub and each market stay indexed and listed, with the honest empty line; splits stay noindex', async () => {
+    const none = { updated: '22:01', geo: null, total: 0, dropped: null, joined: null, locked: null, rows: [] };
+    const { ws } = await site(async (dir) => {
+      await edit(join(dir, 'board.json'), (b) => { for (const m of b.markets) Object.assign(m, { teams: 0, best: 0, top: [] }); });
+      for (const m of MARKETS) await edit(join(dir, 'm', `${m}.json`), (o) => { for (const s of SERIES) if (o.series[s]) o.series[s] = none; });
+    });
+    try {
+      const listed = ['/streaks/', ...MARKETS.map((m) => `/streaks/${m}/`)];
+      assert.deepEqual(Object.keys((await sitemaps(ws.out)).child['sitemap-streaks.xml']), [...listed].sort());
+      for (const p of listed) assert.ok((await read(ws, `${p.slice(1)}index.html`)).includes(`<link rel="canonical" href="https://betgaffer.com${p}">`), p);
+      assert.match(await read(ws, 'streaks/over-2-5-goals/index.html'), /This board has finished\. <a href="\/streaks\/">See the other boards/);
+      assert.match(await read(ws, 'streaks/index.html'), /<b>0<\/b> teams on a run today/);
+      assert.match(await read(ws, 'streaks/over-2-5-goals/last-5/index.html'), /<meta name="robots" content="noindex">/);
+    } finally { await ws.cleanup(); }
+  });
+});
+
 describe('every other page is what origin/main builds', () => {
   test('byte for byte: each file outside /streaks, and each shared stylesheet section', async () => {
     const { ws } = await site();
@@ -486,7 +513,7 @@ describe('every other page is what origin/main builds', () => {
       }
       const known = new Set(Object.keys(MAIN.files));
       const added = Object.keys(now).filter((f) => !known.has(f) && !f.startsWith('streaks/') && !f.startsWith('assets/streaks/') && !f.startsWith('assets/crests/'));
-      assert.deepEqual(added.sort(), ['_headers', '_redirects', 'assets/css/site.css', 'assets/css/streaks-app.css', 'assets/js/app-bg-datepicker.js', 'assets/js/app-bg-dropdown.js', 'assets/js/app-bg-menu.js', 'assets/js/lib/streak-card.js', 'assets/js/streaks-prepaint.js', 'assets/js/streaks.js', 'llms.txt', 'methodology/index.html', 'our-record/graded-picks.csv', 'sitemap.xml'], 'the only files that are not main\'s are the streak ones');
+      assert.deepEqual(added.sort(), ['_headers', '_redirects', 'assets/css/site.css', 'assets/css/streaks-app.css', 'assets/js/app-bg-datepicker.js', 'assets/js/app-bg-dropdown.js', 'assets/js/app-bg-menu.js', 'assets/js/lib/streak-card.js', 'assets/js/streaks-prepaint.js', 'assets/js/streaks.js', 'llms.txt', 'methodology/index.html', 'our-record/graded-picks.csv', 'sitemap-core.xml', 'sitemap-results.xml', 'sitemap-streaks.xml', 'sitemap.xml'], 'the only files that are not main\'s are the streak ones');
       const css = await read(ws, 'assets/css/site.css');
       const sections = css.split(/\/\* site\/assets\/css\/([\w-]+\.css) \*\/\n/);
       const got = Object.fromEntries(Array.from({ length: (sections.length - 1) / 2 }, (_, i) => [sections[1 + 2 * i], sections[2 + 2 * i]]));
@@ -507,7 +534,7 @@ describe('no streaks/v2/board.json', () => {
       const r = await run(ws);
       assert.deepEqual(r.routes.filter((p) => p.startsWith('/streaks')), []);
       assert.equal(await read(ws, '_headers'), HEADERS);
-      for (const f of ['sitemap.xml', 'llms.txt']) assert.doesNotMatch(await read(ws, f), /streaks/i);
+      for (const f of ['sitemap.xml', 'sitemap-core.xml', 'sitemap-results.xml', 'llms.txt']) assert.doesNotMatch(await read(ws, f), /streaks/i);
       await assert.rejects(read(ws, '_redirects'));
       await assert.rejects(read(ws, 'assets/css/streaks-app.css'));
       assert.doesNotMatch(await read(ws, 'index.html'), /bg-topbar__streaks/);

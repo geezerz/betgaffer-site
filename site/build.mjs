@@ -430,8 +430,9 @@ async function filesIn(dir) {
 }
 
 const routeFile = (path) => (path.endsWith('/') ? `${path.slice(1)}index.html` : path.slice(1));
-/** layout.js's own noindex tag (page()): the one source of truth a page is excluded from sitemap.xml. */
-const NOINDEX_META = /<meta name="robots" content="noindex">/;
+const sitemapXml = (root, tag, entries) => `<?xml version="1.0" encoding="UTF-8"?>\n<${root} xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`
+  + entries.map(([loc, lm]) => `  <${tag}><loc>${escHtml(loc)}</loc>${lm ? `<lastmod>${lm}</lastmod>` : ''}</${tag}>`).join('\n') + `\n</${root}>\n`;
+const newest = (dates) => dates.filter(Boolean).sort().at(-1);
 
 // ------------------------------------------------------------------ build
 
@@ -504,7 +505,7 @@ async function buildLocked({ rootAbs, outAbs, config, now = Date.now(), warn, be
 
   // 4–5. Render every page in memory first: a renderer that throws stops the build before disk.
   const pages = new Map();
-  const blogPages = new Map(); // not in sitemap.xml: the blog has its own
+  const blogPages = new Map(); // not in the sitemaps built here: the blog has its own
   const add = (o, into = pages) => {
     if (pages.has(o.path) || blogPages.has(o.path)) throw new Error(`build: route ${o.path} rendered twice`);
     into.set(o.path, page({ config, year, blog: blog !== null, streaks: streaks !== null, receiptLine, ...o }));
@@ -634,16 +635,27 @@ async function buildLocked({ rootAbs, outAbs, config, now = Date.now(), warn, be
   copies.push([join(assets, 'css', NOJS_CSS_FILE), `assets/css/${NOJS_CSS_FILE}`]);
   const css = (await Promise.all(CSS_ORDER.map(async (f) => `/* site/assets/css/${f} */\n${await readFile(join(assets, 'css', f), 'utf8')}`))).join('\n');
 
-  // sitemap.xml / robots.txt (SEO 2026-10-19): every rendered page that is NOT noindex (the page()
-  // meta tag already written into its own html is the one source of truth here, so a page can
-  // never drift out of sync with its sitemap listing).
-  const sitemapUrls = [...pages].filter(([, html]) => !NOINDEX_META.test(html)).map(([path]) => config.origin + path).concat(config.origin + CSV_PATH);
-  // A lastmod is stated only where it is true: the streak pages (their feed's time) and the method page and CSV (the later of the copy date and the data's publish date).
-  const dataDay = [method.CHECKED, index?.generated_at?.slice(0, 10)].filter(Boolean).sort().at(-1);
-  const lastmods = new Map((streaks?.indexed ?? []).map((p) => [config.origin + p, streaks.lastmod]));
-  for (const p of [method.PATH, CSV_PATH]) lastmods.set(config.origin + p, dataDay);
-  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`
-    + sitemapUrls.map((u) => `  <url><loc>${escHtml(u)}</loc>${lastmods.has(u) ? `<lastmod>${lastmods.get(u)}</lastmod>` : ''}</url>`).join('\n') + '\n</urlset>\n';
+  // sitemap.xml (SEO 2026-10-19) is an index of one child per section, named as on the app. A page is listed only
+  // when its own html names itself canonical (a noindex page has no canonical), so it cannot drift from the page.
+  const indexable = [...pages].filter(([path, html]) => html.includes(`<link rel="canonical" href="${escAttr(config.origin + path)}">`)).map(([path]) => path).concat(CSV_PATH);
+  // A lastmod is stated only where it is true, never the build's time.
+  const latestDay = newest([...days.values()].map((d) => d.grades_as_of));
+  const dated = new Map([
+    ['/', index?.generated_at], ['/our-record/', latestDay], [CSV_PATH, latestDay], [method.PATH, newest([method.CHECKED, latestDay])],
+    ...[privacy, terms, refunds].map((m) => [m.META.path, m.LAST_UPDATED]),
+  ]);
+  const lastmodOf = (path) => {
+    if (path.startsWith('/day/')) return days.get(path.split('/')[2]).grades_as_of;
+    return path.startsWith('/streaks/') ? streaks.lastmod : dated.get(path);
+  };
+  const groups = { core: [], results: [], streaks: [] };
+  for (const path of indexable.sort()) groups[path.startsWith('/day/') ? 'results' : path.startsWith('/streaks/') ? 'streaks' : 'core'].push(path);
+  groups.results.reverse(); // newest first
+  const children = Object.entries(groups).filter(([, paths]) => paths.length)
+    .map(([name, paths]) => [`sitemap-${name}.xml`, paths.map((p) => [config.origin + p, lastmodOf(p)])])
+    .map(([file, urls]) => ({ file, xml: sitemapXml('urlset', 'url', urls), lastmod: newest(urls.map(([, lm]) => lm)) }));
+  if (blog) children.push({ file: 'sitemap-blog.xml', xml: blog.sitemap, lastmod: newest([...blog.sitemap.matchAll(/<lastmod>([^<]+)</g)].map((m) => m[1])) });
+  const sitemap = sitemapXml('sitemapindex', 'sitemap', children.map((c) => [`${config.origin}/${c.file}`, c.lastmod]));
   // AI policy OD-SEO-1 "B+" (operator 2026-11-10): answer engines may read and cite us live; training-only
   // crawlers may not, because a trained model repeats a dated figure without its period. Google-Extended
   // stays allowed so the Gemini app can ground on us (the operator accepted Gemini training for that).
@@ -651,7 +663,7 @@ async function buildLocked({ rootAbs, outAbs, config, now = Date.now(), warn, be
   const robots = `User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=no\nAllow: /\n\n`
     + ['GPTBot', 'ClaudeBot', 'anthropic-ai', 'Applebot-Extended', 'CCBot', 'Meta-ExternalAgent', 'Bytespider',
       'cohere-training-data-crawler', 'Amazonbot', 'Diffbot', 'omgili'].map((b) => `User-agent: ${b}\n`).join('')
-    + `Disallow: /\n\nSitemap: ${config.origin}/sitemap.xml\n${blog ? `Sitemap: ${config.origin}/sitemap-blog.xml\n` : ''}`;
+    + `Disallow: /\n\nSitemap: ${config.origin}/sitemap.xml\n`;
   // llms.txt (SEO spec §5): a charter-checked description for agents that read it. NO figures: a number
   // here would go stale and travel without its period.
   const llms = `# BetGaffer\n\n> BetGaffer publishes football predictions as model probabilities and grades every recommended pick in public. It is not a bookmaker and takes no bets.\n\n`
@@ -678,10 +690,8 @@ async function buildLocked({ rootAbs, outAbs, config, now = Date.now(), warn, be
       fileCount++;
     };
     for (const [path, html] of [...pages, ...blogPages]) await write(routeFile(path), html);
-    if (blog) {
-      await write('sitemap-blog.xml', blog.sitemap);
-      await write('blog/feed.xml', blog.feed);
-    }
+    if (blog) await write('blog/feed.xml', blog.feed);
+    for (const c of children) await write(c.file, c.xml);
     await write('assets/css/site.css', css);
     await write('sitemap.xml', sitemap);
     await write(CSV_PATH.slice(1), gradedCsv(graded));
