@@ -3,21 +3,21 @@
     "lagos_day": "2027-01-01",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-31T21:10:00Z",
-    "grades_as_of": "2027-01-01T17:10:00Z",
+    "grades_as_of": "2027-01-01T19:10:00Z",
     "prev_hash": "sha256:e8bc9f0b39f763fa527ed6ba86e6e034d8a04512604208df5dc76edaa2d42b69",
-    "picks_hash": "sha256:19f48dbe3e17f7df74568bb7eaaea78815760552bfb37e9f50caa134099bc1c2",
+    "picks_hash": "sha256:6ba8ebbec6bb8b07518c9bfc59c4f4c4a1c8e3e8310f1dd981041a4032f2378c",
     "counts": {
-        "fixtures": 98,
-        "priced": 95,
+        "fixtures": 99,
+        "priced": 96,
         "recommended": 82,
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 46,
-        "lost": 12,
+        "won": 48,
+        "lost": 13,
         "pushes": 4,
-        "graded": 58,
-        "pct": 79.31
+        "graded": 61,
+        "pct": 78.69
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -458,6 +458,31 @@
             "score": {
                 "home": 0,
                 "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
+        },
+        {
+            "fx": 1313180,
+            "api_fx": 1621444,
+            "ko": "2027-01-01T11:00:00Z",
+            "comp": "Liga Alef (Israel)",
+            "home": "Ironi Baka El Garbiya",
+            "away": "Hapoel Bnei Musmus",
+            "home_id": 673385,
+            "away_id": 673391,
+            "status": "FT",
+            "pick": null,
+            "frozen_at": null,
+            "pre_ko": false,
+            "withdrawn": false,
+            "state": "none",
+            "grade": null,
+            "score": {
+                "home": 0,
+                "away": 4,
                 "aet_home": null,
                 "aet_away": null,
                 "pen_home": null,
@@ -2092,7 +2117,7 @@
             "away": "Portsmouth",
             "home_id": 20,
             "away_id": 37,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "home_or_draw",
                 "label": "Home or Draw",
@@ -2105,8 +2130,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 2,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 719564,
@@ -2440,7 +2472,7 @@
             "away": "Armagh City",
             "home_id": 3156,
             "away_id": 3764,
-            "status": "NS",
+            "status": "FT",
             "pick": {
                 "market": "over_2_5",
                 "label": "Over 2.5 Goals",
@@ -2453,8 +2485,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 3,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1289810,
@@ -2694,14 +2733,21 @@
             "away": "Rathfriland",
             "home_id": 6300,
             "away_id": 5387,
-            "status": "NS",
+            "status": "FT",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
             "state": "none",
             "grade": null,
-            "score": null
+            "score": {
+                "home": 3,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1844890,
@@ -2712,14 +2758,21 @@
             "away": "Kaédi",
             "home_id": 1066114,
             "away_id": 1055816,
-            "status": "2H",
+            "status": "FT",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
             "state": "none",
             "grade": null,
-            "score": null
+            "score": {
+                "home": 4,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1197960,
@@ -2730,7 +2783,7 @@
             "away": "Al-Hilal Saudi FC",
             "home_id": 6527,
             "away_id": 4627,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "over_0_5_2h",
                 "label": "Over 0.5 Goals (2H)",
@@ -2743,8 +2796,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "lost",
+            "score": {
+                "home": 0,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1098178,
@@ -2755,7 +2815,7 @@
             "away": "Caernarfon Town",
             "home_id": 2973,
             "away_id": 1515,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -2780,7 +2840,7 @@
             "away": "Sheffield Utd",
             "home_id": 25,
             "away_id": 19,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "ah_home_plus_1_5",
                 "label": "AH Home +1.5",
@@ -2805,7 +2865,7 @@
             "away": "Tevragh-Zeïne",
             "home_id": 1051606,
             "away_id": 1066115,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
