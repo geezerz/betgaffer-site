@@ -3,21 +3,21 @@
     "lagos_day": "2027-01-01",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-31T21:10:00Z",
-    "grades_as_of": "2027-01-01T09:10:00Z",
+    "grades_as_of": "2027-01-01T11:10:00Z",
     "prev_hash": "sha256:e8bc9f0b39f763fa527ed6ba86e6e034d8a04512604208df5dc76edaa2d42b69",
-    "picks_hash": "sha256:e927de75ea4d3238b4048d2b6709ebe477d6362ff296111e6ce264b688357170",
+    "picks_hash": "sha256:19f48dbe3e17f7df74568bb7eaaea78815760552bfb37e9f50caa134099bc1c2",
     "counts": {
         "fixtures": 98,
         "priced": 95,
-        "recommended": 81,
+        "recommended": 82,
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 2,
-        "lost": 1,
+        "won": 6,
+        "lost": 2,
         "pushes": 1,
-        "graded": 3,
-        "pct": 66.67
+        "graded": 8,
+        "pct": 75.0
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -167,7 +167,7 @@
             "away": "Macarthur",
             "home_id": 7161,
             "away_id": 8404,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "over_1_5",
                 "label": "Over 1.5 Goals",
@@ -180,8 +180,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 3,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1836594,
@@ -192,7 +199,7 @@
             "away": "PWD Sports Club",
             "home_id": 563174,
             "away_id": 563175,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -205,8 +212,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 1,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1836595,
@@ -217,7 +231,7 @@
             "away": "Bashundhara Kings",
             "home_id": 563048,
             "away_id": 18872,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "over_1_5_early",
                 "label": "Over 1.5 (Early)",
@@ -230,8 +244,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "lost",
+            "score": {
+                "home": 1,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1836596,
@@ -267,7 +288,7 @@
             "away": "Brothers Union",
             "home_id": 563051,
             "away_id": 563052,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "over_1_5",
                 "label": "Over 1.5 Goals",
@@ -280,8 +301,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 4,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1851808,
@@ -292,7 +320,7 @@
             "away": "Yangon United",
             "home_id": 763083,
             "away_id": 19052,
-            "status": "1H",
+            "status": "FT",
             "pick": {
                 "market": "home_or_away",
                 "label": "Home or Away (No Draw)",
@@ -305,8 +333,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 1,
+                "away": 6,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1313171,
@@ -317,7 +352,7 @@
             "away": "Nordia Jerusalem",
             "home_id": 6620,
             "away_id": 275968,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "over_0_5_2h",
                 "label": "Over 0.5 Goals (2H)",
@@ -342,12 +377,12 @@
             "away": "Holon Yermiyahu",
             "home_id": 6365,
             "away_id": 303705,
-            "status": "NS",
+            "status": "1H",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
-            "state": "coming",
+            "state": "none",
             "grade": null,
             "score": null
         },
@@ -360,7 +395,7 @@
             "away": "Maccabi K. Ata Bialik",
             "home_id": 673315,
             "away_id": 673389,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "home_or_draw",
                 "label": "Home or Draw",
@@ -385,7 +420,7 @@
             "away": "Ironi Nesher",
             "home_id": 6178,
             "away_id": 673384,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "over_1_5",
                 "label": "Over 1.5 Goals",
@@ -410,13 +445,20 @@
             "away": "Hapoel Ironi Arraba",
             "home_id": 673524,
             "away_id": 673383,
-            "status": "NS",
-            "pick": null,
-            "frozen_at": null,
+            "status": "1H",
+            "pick": {
+                "market": "home_or_away",
+                "label": "Home or Away (No Draw)",
+                "pct": 85,
+                "price": 1.04,
+                "price_est": false,
+                "why": "Form, expected goals and home edge"
+            },
+            "frozen_at": "2027-01-01T11:10:00Z",
             "pre_ko": false,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
@@ -428,7 +470,7 @@
             "away": "Maccabi Neve Sha'anan",
             "home_id": 673542,
             "away_id": 673571,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "away_over_0_5",
                 "label": "Away Over 0.5 Goals",
