@@ -3,7 +3,7 @@
     "lagos_day": "2027-01-01",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-31T21:10:00Z",
-    "grades_as_of": "2027-01-01T21:10:00Z",
+    "grades_as_of": "2027-01-01T22:15:00Z",
     "prev_hash": "sha256:e8bc9f0b39f763fa527ed6ba86e6e034d8a04512604208df5dc76edaa2d42b69",
     "picks_hash": "sha256:6ba8ebbec6bb8b07518c9bfc59c4f4c4a1c8e3e8310f1dd981041a4032f2378c",
     "counts": {
@@ -13,11 +13,11 @@
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 50,
-        "lost": 13,
+        "won": 51,
+        "lost": 14,
         "pushes": 5,
-        "graded": 63,
-        "pct": 79.37
+        "graded": 65,
+        "pct": 78.46
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -2911,7 +2911,7 @@
             "away": "Queen's University",
             "home_id": 3181,
             "away_id": 3485,
-            "status": "NS",
+            "status": "FT",
             "pick": {
                 "market": "away_over_0_5",
                 "label": "Away Over 0.5 Goals",
@@ -2924,8 +2924,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "lost",
+            "score": {
+                "home": 2,
+                "away": 0,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 714363,
@@ -2936,7 +2943,7 @@
             "away": "Everton",
             "home_id": 35,
             "away_id": 46,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "home_or_draw",
                 "label": "Home or Draw",
@@ -2949,8 +2956,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 3,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         }
     ]
 }
