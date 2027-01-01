@@ -3,7 +3,7 @@
     "lagos_day": "2027-01-01",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-31T21:10:00Z",
-    "grades_as_of": "2027-01-01T05:10:00Z",
+    "grades_as_of": "2027-01-01T07:10:00Z",
     "prev_hash": "sha256:e8bc9f0b39f763fa527ed6ba86e6e034d8a04512604208df5dc76edaa2d42b69",
     "picks_hash": "sha256:e927de75ea4d3238b4048d2b6709ebe477d6362ff296111e6ce264b688357170",
     "counts": {
@@ -15,7 +15,7 @@
     "accuracy": {
         "won": 0,
         "lost": 0,
-        "pushes": 0,
+        "pushes": 1,
         "graded": 0,
         "pct": null
     },
@@ -39,7 +39,7 @@
             "away": "Adelaide United",
             "home_id": 7678,
             "away_id": 8693,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -52,8 +52,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "push",
+            "score": {
+                "home": 1,
+                "away": 2,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1851807,
@@ -64,7 +71,7 @@
             "away": "Gamba Osaka",
             "home_id": 3980,
             "away_id": 3588,
-            "status": "1H",
+            "status": "ET",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -89,7 +96,7 @@
             "away": "Wellington Phoenix W",
             "home_id": 50011,
             "away_id": 50016,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "away_over_0_5",
                 "label": "Away Over 0.5 Goals",
@@ -114,7 +121,7 @@
             "away": "Eastern",
             "home_id": 43240,
             "away_id": 18927,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "away_over_0_5",
                 "label": "Away Over 0.5 Goals",
