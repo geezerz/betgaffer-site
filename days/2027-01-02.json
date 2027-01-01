@@ -3,13 +3,13 @@
     "lagos_day": "2027-01-02",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2027-01-01T21:10:00Z",
-    "grades_as_of": "2027-01-01T21:10:00Z",
+    "grades_as_of": "2027-01-01T23:10:00Z",
     "prev_hash": "sha256:6ba8ebbec6bb8b07518c9bfc59c4f4c4a1c8e3e8310f1dd981041a4032f2378c",
-    "picks_hash": "sha256:602900e9c610525f0fc2c1b6c238c62a1408b73e5b9599228f978771f2aa0eae",
+    "picks_hash": "sha256:d606d87cb721fd148fec9128219db7687f0495fc0fffe7ca76565aadcef26157",
     "counts": {
         "fixtures": 309,
         "priced": 308,
-        "recommended": 257,
+        "recommended": 260,
         "markets_per_fixture": 100
     },
     "accuracy": {
@@ -2923,12 +2923,19 @@
             "home_id": 24,
             "away_id": 21,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "home_or_draw",
+                "label": "Home or Draw",
+                "pct": 82,
+                "price": 1.26,
+                "price_est": false,
+                "why": "Form, expected goals and home edge"
+            },
+            "frozen_at": "2027-01-01T23:10:00Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
@@ -3863,12 +3870,19 @@
             "home_id": 3810,
             "away_id": 3811,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "ah_away_plus_1",
+                "label": "AH Away +1",
+                "pct": 85,
+                "price": 1.11,
+                "price_est": false,
+                "why": "Projected margin against the line"
+            },
+            "frozen_at": "2027-01-01T23:10:00Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
@@ -5110,12 +5124,19 @@
             "home_id": 909,
             "away_id": 510,
             "status": "NS",
-            "pick": null,
-            "frozen_at": null,
-            "pre_ko": false,
+            "pick": {
+                "market": "corners_away_more",
+                "label": "Away Most Corners",
+                "pct": 85,
+                "price": 1.13,
+                "price_est": false,
+                "why": "Match tempo and wide play"
+            },
+            "frozen_at": "2027-01-01T23:10:00Z",
+            "pre_ko": true,
             "withdrawn": false,
-            "state": "coming",
-            "grade": null,
+            "state": "pick",
+            "grade": "pending",
             "score": null
         },
         {
