@@ -3,7 +3,7 @@
     "lagos_day": "2027-01-02",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2027-01-01T21:10:00Z",
-    "grades_as_of": "2027-01-02T05:10:00Z",
+    "grades_as_of": "2027-01-02T07:10:00Z",
     "prev_hash": "sha256:6ba8ebbec6bb8b07518c9bfc59c4f4c4a1c8e3e8310f1dd981041a4032f2378c",
     "picks_hash": "sha256:165bbb0e49cbf8fdab9e061eae4bc79a7f26c7b1d421ce1842ecfc984734d835",
     "counts": {
@@ -13,11 +13,11 @@
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 0,
+        "won": 1,
         "lost": 0,
         "pushes": 0,
-        "graded": 0,
-        "pct": null
+        "graded": 1,
+        "pct": 100.0
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -39,7 +39,7 @@
             "away": "Newcastle Jets",
             "home_id": 8127,
             "away_id": 8262,
-            "status": "2H",
+            "status": "FT",
             "pick": {
                 "market": "ah_home_plus_1_5",
                 "label": "AH Home +1.5",
@@ -52,8 +52,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 2,
+                "away": 3,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1836415,
@@ -64,7 +71,7 @@
             "away": "Brisbane Roar FC W",
             "home_id": 50012,
             "away_id": 50021,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "ah_away_plus_1_5",
                 "label": "AH Away +1.5",
@@ -89,7 +96,7 @@
             "away": "Melbourne Victory W",
             "home_id": 50019,
             "away_id": 50020,
-            "status": "NS",
+            "status": "2H",
             "pick": {
                 "market": "ah_home_plus_1",
                 "label": "AH Home +1",
@@ -114,7 +121,7 @@
             "away": "Warriors",
             "home_id": 43204,
             "away_id": 6948,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "away_or_draw",
                 "label": "Away or Draw",
@@ -139,7 +146,7 @@
             "away": "Adelaide United W",
             "home_id": 50013,
             "away_id": 50018,
-            "status": "NS",
+            "status": "1H",
             "pick": {
                 "market": "ah_home_plus_1_5",
                 "label": "AH Home +1.5",
