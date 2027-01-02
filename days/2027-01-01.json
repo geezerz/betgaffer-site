@@ -3,7 +3,7 @@
     "lagos_day": "2027-01-01",
     "strategy": "edge_reliability",
     "picks_frozen_at": "2026-12-31T21:10:00Z",
-    "grades_as_of": "2027-01-01T22:15:00Z",
+    "grades_as_of": "2027-01-02T03:10:00Z",
     "prev_hash": "sha256:e8bc9f0b39f763fa527ed6ba86e6e034d8a04512604208df5dc76edaa2d42b69",
     "picks_hash": "sha256:6ba8ebbec6bb8b07518c9bfc59c4f4c4a1c8e3e8310f1dd981041a4032f2378c",
     "counts": {
@@ -13,11 +13,11 @@
         "markets_per_fixture": 100
     },
     "accuracy": {
-        "won": 51,
+        "won": 52,
         "lost": 14,
         "pushes": 5,
-        "graded": 65,
-        "pct": 78.46
+        "graded": 66,
+        "pct": 78.79
     },
     "accuracy_rule": 2,
     "pick_source": {
@@ -263,7 +263,7 @@
             "away": "Chattogram",
             "home_id": 563101,
             "away_id": 934309,
-            "status": "NS",
+            "status": "FT",
             "pick": {
                 "market": "over_0_5_2h",
                 "label": "Over 0.5 Goals (2H)",
@@ -276,8 +276,15 @@
             "pre_ko": true,
             "withdrawn": false,
             "state": "pick",
-            "grade": "pending",
-            "score": null
+            "grade": "won",
+            "score": {
+                "home": 2,
+                "away": 2,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1836597,
@@ -2400,14 +2407,21 @@
             "away": "PAC Academy",
             "home_id": 921036,
             "away_id": 921051,
-            "status": "NS",
+            "status": "FT",
             "pick": null,
             "frozen_at": null,
             "pre_ko": false,
             "withdrawn": false,
             "state": "none",
             "grade": null,
-            "score": null
+            "score": {
+                "home": 1,
+                "away": 1,
+                "aet_home": null,
+                "aet_away": null,
+                "pen_home": null,
+                "pen_away": null
+            }
         },
         {
             "fx": 1533948,
